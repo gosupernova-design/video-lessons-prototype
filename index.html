@@ -23,7 +23,7 @@
     font:700 12px/1.4 'Onest',sans-serif;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
   .compare .ba-label{display:block}
   .ba-label.b{background:rgba(255,183,77,.92);color:#12151e}
-  .ba-label.a{background:rgba(117,234,190,.92);color:#12151e}
+  .ba-label.a{background:rgba(66,186,140,.92);color:#12151e}
   /* ---------- phone ---------- */
   .stage{width:360px;height:800px;flex:none;transform-origin:center}
   .phone{position:relative;width:360px;height:800px;background:#dcbafd;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
@@ -54,14 +54,16 @@
   .pb-checkpoints .prog-cps{display:block}
   .cp{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#333952;box-shadow:0 0 0 2px #12151e;
     display:flex;align-items:center;justify-content:center;font:700 11px/1 'Onest',sans-serif;color:#8c94ae;transition:background .3s,color .3s}
-  .cp.done{background:#75eabe;color:#12151e}
+  .cp.done{background:#42ba8c;color:#12151e}
   .cp.hit{animation:cpHit .5s cubic-bezier(.3,1.5,.5,1)}
   @keyframes cpHit{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
   /* control panel (side panel) */
-  .panel .ctrl{margin:0 0 14px;padding:10px;border-radius:10px;background:#232323}
-  .panel .ctrl b{display:block;color:#fff;font-size:12px;font-weight:600;margin-bottom:8px}
-  .seg{display:flex;background:#151515;border-radius:8px;padding:3px;gap:3px}
-  .seg button{flex:1;border:0;border-radius:6px;padding:6px 8px;background:none;color:#aaa;font:inherit;font-size:12px;cursor:pointer}
+  /* settings: one compact box, one row per setting (label left, 2-way switch right) */
+  .panel .ctrls{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:8px 8px 8px 10px;border-radius:10px;background:#232323}
+  .panel .ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .panel .ctrl b{color:#fff;font-size:11px;font-weight:600}
+  .seg{display:flex;width:140px;flex:none;background:#151515;border-radius:6px;padding:2px;gap:2px}
+  .seg button{flex:1;border:0;border-radius:4px;padding:3px 6px;background:none;color:#aaa;font:inherit;font-size:11px;line-height:1.4;cursor:pointer}
   .seg button.on{background:#3b3570;color:#fff}
   .prog-fx{position:absolute;left:50%;top:60px;width:144px;height:8px;transform:translateX(-50%);z-index:6;pointer-events:none}
   .sparkle{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0}
@@ -70,7 +72,7 @@
   .prog-fx.on .sparkle{animation:sparkle .7s .1s cubic-bezier(.3,1.4,.5,1) both}
   .prog-fx.on .sparkle.s2{animation-delay:.22s}
   @keyframes sparkle{0%{opacity:0;transform:translateY(0) scale(0) rotate(-45deg)}45%{opacity:1;transform:translateY(-9px) scale(1.15) rotate(10deg)}75%{opacity:1;transform:translateY(-11px) scale(.9) rotate(30deg)}100%{opacity:0;transform:translateY(-13px) scale(0) rotate(60deg)}}
-  .fill{height:8px;width:0;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s;background:#75eabe;border-radius:100px}
+  .fill{height:8px;width:0;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s;background:#42ba8c;border-radius:100px}
 
   .replay{position:absolute;left:308px;top:100px;width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s}
   .replay img{width:20px;height:20px;display:block}
@@ -90,19 +92,11 @@
   /* ---------- quiz card (all question screens, Figma 5606:10887 / 10922 / 10960) ---------- */
   .card.quiz-card{left:19px;width:321px;min-height:352px;bottom:18px;border-radius:30px;padding:37px 19px 34px;gap:0;overflow:visible}
   /* quiz card outline: blue #40B9F8, 1.5px inside stroke */
-  .card.quiz-card{box-shadow:inset 0 0 0 1.5px #40b9f8,0 8px 24px rgba(18,20,31,.25)}
+  .card.quiz-card{box-shadow:inset 0 0 0 1.5px #333952,0 8px 24px rgba(18,20,31,.25)}
   .card.rule-card{box-shadow:inset 0 0 0 1.5px #333952,0 8px 24px rgba(18,20,31,.25)}   /* rule cards: #333952 1.5px outline by default */
   .rule-yellow .card.rule-card{box-shadow:inset 0 0 0 1.5px #ffc700,0 8px 24px rgba(18,20,31,.25)}   /* "Yellow" rule card option: yellow 1.5px inside stroke (default is the grey 4px outline) */
-  /* one-time shimmer that runs around the outline when the quiz card loads (masked to the 1.5px ring) */
-  .card.quiz-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;
-    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:120% 0;
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-    opacity:0;animation:qzOutline 1.1s .45s ease-in-out both}
-  @keyframes qzOutline{0%{background-position:120% 0;opacity:1}90%{opacity:1}100%{background-position:-20% 0;opacity:0}}
-  @media (prefers-reduced-motion:reduce){.card.quiz-card::after{animation:none}}
-  .qz-tag{position:absolute;z-index:2;left:28px;top:-13px;width:86px;height:28px;border-radius:64.86px;background:#333952;padding-left:34px;display:flex;align-items:center;font:600 22px/normal 'Barlow Condensed',sans-serif;color:#40b9f8;white-space:nowrap}
-  .qz-tag .qz-lbl{position:relative;top:-2px}   /* Figma 5721:21758: text sits 2px above the pill centre */
+  .qz-tag{position:absolute;z-index:2;left:28px;top:-13px;width:86px;height:28px;border-radius:64.86px;background:#333952;padding-left:34px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
+  .qz-tag .qz-lbl{position:relative}
   .qz-ico{position:absolute;left:-9px;top:-8px;width:38.104px;height:44.913px;display:flex;align-items:center;justify-content:center}
   .qz-ico span{position:relative;width:31.741px;height:40.094px;transform:rotate(-9.8deg);flex:none}
   .qz-ico img{position:absolute;left:0;top:0;width:33.7946px;height:42.1475px;display:block}
@@ -117,7 +111,7 @@
   .opt{position:relative;height:48px;width:288px;border-radius:50px;background:#23293b;border:1.5px solid #333952;display:flex;align-items:center;justify-content:center;font:600 16px 'Onest',sans-serif;color:#fff;cursor:pointer;padding:0 24px;flex:none;transition:width .3s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s}
   .opt:disabled{cursor:default}
   .opt>span{white-space:nowrap}
-  .opt.long{font-size:14.5px}
+  .opt.long{}   /* long answers keep 16px; only the tick padding changes */
   .opt.long.right{padding:0 40px 0 12px}   /* long answers: keep text clear of the tick */
   .quiz-card.answered .opt{width:270px}
   .opt.right{border-color:#3cdb9e;color:#67c5a1}
@@ -131,7 +125,7 @@
   @keyframes qzShake{0%,100%{transform:none}15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
   @keyframes qzTick{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:rotate(var(--rot,0deg))}}
   .fill.right{background:#3cdb9e}
-  .btn{height:50px;width:100%;border:0;border-radius:64px;background:#fff;color:#12151e;font:700 16px 'Onest',sans-serif;letter-spacing:.16px;cursor:pointer;transition:background .25s,color .25s}
+  .btn{height:50px;width:100%;border:0;border-radius:64px;background:#42ba8c;color:#12151e;font:600 16px 'Onest',sans-serif;letter-spacing:.16px;cursor:pointer;transition:background .25s,color .25s}
   /* ---------- title card (Intro, Figma 5618:11400) ---------- */
   .card.title-card{left:19px;width:321px;height:222px;bottom:18px;border-radius:30px;padding:36px 16.5px 34px;gap:0;overflow:visible;align-items:center}
   .tc-icon{position:absolute;left:50%;top:-19px;width:48px;height:48px;scale:1.25;margin-left:-27.5px;border-radius:50%;background:#23293b;border:3px solid #12151e;overflow:hidden;box-sizing:border-box}
@@ -140,7 +134,7 @@
   .tc-title{font:600 28px/normal 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
   .tc-sub{font:400 16px/normal 'Onest','Noto Sans Devanagari',sans-serif;color:#8c94ae}
   .title-card .btn{width:288px;margin-top:auto;align-self:flex-start;margin-left:2.5px}
-  .title-card .btn:not(:disabled){background:#75eabe;color:#12151e}
+  .title-card .btn:not(:disabled){background:#42ba8c;color:#12151e}
   /* one-time entrance: icon pops in with a small wobble, then title and subtitle rise in */
   .title-card.intro-anim .tc-icon{animation:tcIcon .7s .3s cubic-bezier(.3,1.4,.5,1) both}
   .title-card.intro-anim .tc-icon img{animation:tcGlyph .6s .5s ease-out both}
@@ -152,14 +146,52 @@
   @media (prefers-reduced-motion:reduce){.title-card.intro-anim *{animation:none!important}}
   /* ---------- rule card (all rule screens, Figma 5622:11595). [words] in the text show in blue ---------- */
   .card.rule-card{left:19px;width:321px;min-height:250px;bottom:18px;border-radius:30px;padding:45px 19px 34px;gap:0;overflow:visible}
-  .rl-tag{position:absolute;left:34px;top:-12px;min-width:109px;height:29px;border-radius:30px;background:#ffc700;padding:0 13px 0 40.75px;display:flex;align-items:center;font:600 20px/normal 'Barlow Condensed',sans-serif;color:#000;white-space:nowrap}
-  .rl-ico{position:absolute;left:-7px;top:-5px;width:44px;height:44px}
-  .rl-ico img{position:absolute;left:3.67px;top:0;width:37.4957px;height:44.0004px;display:block}
+  /* Rule badge (Figma QcCRm0MHLKZ5JRN6mEUKvZ node 5852:1740, 114x44): 107x29 #333952 box, 5px radius, Onest SemiBold 14px
+     #FCC21B text at x=40; 44px book-with-bulb icon overhangs at (-7,-5). Icon layers are in assets/rule-badge/. */
+  .rl-tag{position:absolute;left:34px;top:-12px;min-width:107px;height:29px;border-radius:5px;background:#333952;padding:0 13px 0 40px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
+  .rl-ico{position:absolute;left:-7px;top:-5px;width:44px;height:44px;overflow:hidden}
+  .rl-ico > *{position:absolute;display:block}
+  .rb-union{left:3.718px;top:0;width:36.934px;height:40.977px}
+  .rb-bulb{left:10px;top:4px;width:24.904px;height:24.781px;display:flex!important;align-items:center;justify-content:center}
+  .rb-bulb span{flex:none;position:relative;width:22.427px;height:22.287px;transform:rotate(-6.79deg);
+    -webkit-mask:url(assets/rule-badge/bulb-mask.svg) 0 -.002px/24.922px 24.922px no-repeat;mask:url(assets/rule-badge/bulb-mask.svg) 0 -.002px/24.922px 24.922px no-repeat alpha}
+  .rb-bulb img{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rb-p1,.rb-p2{display:flex!important;align-items:center;justify-content:center}
+  .rb-p1{left:8.457px;top:31.068px;width:32.705px;height:8.241px}
+  .rb-p1 img{flex:none;width:32.372px;height:4.88682px;transform:rotate(-5.98deg)}
+  .rb-p2{left:11.999px;top:35.002px;width:8.364px;height:8.906px}
+  .rb-p2 img{flex:none;width:7.75313px;height:8.34184px;transform:rotate(-4.36deg)}
+  .rb-spine{left:3.665px;top:2.376px;width:7.88327px;height:34.1063px}
   .rl-text{display:flex;flex-direction:column;gap:24px;width:260px;margin-left:14px;color:#fff}
   .rl-title{font:700 18px/normal 'Onest',sans-serif;letter-spacing:.18px}
   .rl-ex{font:400 16px/normal 'Onest',sans-serif}
   .rule-card .hl{color:#40b9f8}
   .rule-card .btn{margin-top:auto;width:288px}
+  /* option (side panel "Rule content" → Image): rule's example picture in a 288px frame (CTA width), height follows the
+     image. Outside stroke #A3B3FF – 2px left/top/right, 5px bottom – radius 4px. Replaces the title and "Ex." text. */
+  .rl-img{display:none;position:relative;isolation:isolate;width:288px;margin:24px 0}
+  .rl-paper{position:relative;z-index:1;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #a3b3ff,0 3px 0 2px #a3b3ff}
+  .rl-paper img{display:block;width:100%;height:auto;border-radius:4px}
+  /* straight paper clip slid onto the picture's top edge near the left: the same drawing twice – the full clip behind
+     the picture (only its top shows above the edge) and just the inner loop in front, so the clip grips the "paper" */
+  .rl-clip{position:absolute;left:4px;top:-15px;width:14px;height:42px;pointer-events:none;overflow:visible}
+  .rl-clip path{fill:none;stroke:#a3b3ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rl-clip{display:none}
+  .rule-clip .rl-clip{display:block}   /* paper clip is an option: side panel "Clip" → On */
+  .rl-clip.back{z-index:0}
+  .rl-clip.front{z-index:2;filter:drop-shadow(0 1px 1px rgba(18,21,30,.25))}
+  /* attention nudge: once, as the card lands, the picture lifts slightly with a small wiggle and settles */
+  .rule-img .rl-img{display:block;transform-origin:50% 100%;animation:rlNudge .85s .5s cubic-bezier(.3,1.3,.5,1) 1 both}
+  @keyframes rlNudge{
+    0%{transform:none}
+    25%{transform:translateY(-6px) scale(1.03)}
+    42%{transform:translateY(-6px) scale(1.03) rotate(-1.5deg)}
+    58%{transform:translateY(-6px) scale(1.03) rotate(1.5deg)}
+    75%{transform:translateY(-3px) scale(1.015) rotate(-.6deg)}
+    100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.rule-img .rl-img{animation:none}}
+  .rule-img .rl-text.has-img{display:none}   /* Image mode: picture only, no title or "Ex." text */
+  .rule-img .rl-text.has-img + .rl-img{margin-top:0}
   /* ---------- all-rules recap card (screen 14) — built in the Rule card style, no Figma frame yet ---------- */
   .card.sum-card{left:19px;width:321px;bottom:18px;border-radius:30px;padding:33px 16px 34px;gap:0;overflow:visible}
   .sum-card .hl{color:#40b9f8}
@@ -176,18 +208,33 @@
   .sum-row:nth-child(3){animation-delay:.55s}.sum-row:nth-child(4){animation-delay:.65s}
   @keyframes sumIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.sum-row{animation:none}}
+  /* Image mode ("Rule content" → Image): the recap shows the 4 rule pictures (same stroked frame) instead of text rows */
+  /* the 4 pictures scroll: 2 fully visible, the 3rd cut off under a fade into the card colour, the 4th reached by scrolling.
+     The fade hides once scrolled to the end. 2px side/top padding keeps the outside stroke from being clipped. */
+  .sum-imgs-wrap{display:none;position:relative;margin:8px -2px 29px}
+  .sum-imgs{display:flex;flex-direction:column;align-items:center;gap:15px;max-height:214px;overflow-y:auto;padding:2px 2px 7px;
+    overscroll-behavior:contain;scrollbar-width:none}
+  .sum-imgs::-webkit-scrollbar{display:none}
+  .sum-imgs-wrap::after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:46px;pointer-events:none;
+    background:linear-gradient(rgba(18,21,30,0),rgba(18,21,30,.85) 70%,#12151e);transition:opacity .25s}
+  .sum-imgs-wrap.at-end::after{opacity:0}
+  .rule-img .sum-card .sum-list{display:none}
+  .rule-img .sum-card .sum-imgs-wrap{display:block}
+  .sum-img{width:288px;animation:sumIn .4s cubic-bezier(.2,.8,.2,1) both}
+  .sum-img:nth-child(1){animation-delay:.35s}.sum-img:nth-child(2){animation-delay:.45s}
+  .sum-img:nth-child(3){animation-delay:.55s}.sum-img:nth-child(4){animation-delay:.65s}
+  @media (prefers-reduced-motion:reduce){.sum-img{animation:none}}
   .btn.pending{max-height:0;opacity:0;transform:translateY(40px);margin-top:-24px;pointer-events:none}
   .btn.pop{max-height:60px;transition:max-height .35s cubic-bezier(.2,.8,.2,1),margin-top .35s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.3,1.4,.5,1),opacity .25s}
   .btn:disabled{background:#333952;color:#8c94ae;cursor:default}
   /* shimmer: a light sweep across the CTA once the video has ended and the CTA is active (nudge to tap) */
   .btn.shimmer:not(:disabled){position:relative;overflow:hidden;isolation:isolate}
   .btn.shimmer:not(:disabled)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:linear-gradient(105deg,transparent 30%,var(--shim,rgba(18,21,30,.12)) 50%,transparent 70%);
+    background:linear-gradient(105deg,transparent 30%,var(--shim,rgba(255,255,255,.75)) 50%,transparent 70%);
     transform:translateX(-120%);animation:btnShimmer 2.2s .2s ease-in-out infinite}
   /* option (side panel "Rule card" → Yellow): yellow Continue on rule cards */
   .rule-yellow .rule-card .btn:not(:disabled){background:#ffc700;color:#12151e}
   .rule-yellow .rule-card .btn.shimmer{--shim:rgba(255,255,255,.6)}
-  .title-card .btn.shimmer{--shim:rgba(255,255,255,.75)}   /* neon Start button keeps a white sweep; white CTAs get a slight grey one */
   @keyframes btnShimmer{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
 
   /* ---------- side panel (outside the phone) ---------- */
@@ -198,7 +245,7 @@
   .panel li{padding:8px 10px;border-radius:10px;background:#2a2a2a;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
   .panel li.on{background:#3b3570;color:#fff}
   .panel li em{font-style:normal;font-size:11px;color:#888;white-space:nowrap}
-  .panel li em.ok{color:#75eabe}
+  .panel li em.ok{color:#42ba8c}
   .panel li .caret{background:none;border:0;color:#aaa;font:inherit;cursor:pointer;padding:0 4px 0 0;transition:transform .2s;display:inline-block}
   .panel li.open .caret{transform:rotate(90deg)}
   .panel li .row{display:flex;justify-content:space-between;gap:8px;width:100%}
@@ -277,7 +324,7 @@
   .px-table .v2{color:#6a2ff2;padding-left:14px}
   .px-table b{color:#62d86a;font-weight:400}
   .px-opts{display:flex;flex-direction:column;gap:15px;padding:14px 22px 0}
-  .px-opt{height:46px;border-radius:14px;background:transparent;border:2px solid #2e3350;color:#fff;font:700 15px 'Onest',sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+  .px-opt{height:46px;border-radius:14px;background:transparent;border:2px solid #2e3350;color:#fff;font:600 16px 'Onest',sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
   .px-opt.sel{border-color:#12b8f0;background:rgba(18,184,240,.1)}
   .px-opt.right{border-color:#3de8b4;background:rgba(61,232,180,.12);color:#3de8b4}
   .px-opt.wrong{border-color:#ff6b6b;background:rgba(255,107,107,.12);color:#ff6b6b}
@@ -310,7 +357,7 @@
     <div class="close" id="closeBtn" role="button" tabindex="0" aria-label="Close lesson"><img src="assets/close.svg?v=2" alt=""></div>
     <div class="track"><div class="fill" id="fill"></div></div>
     <div class="prog-cps" id="progCps"></div>
-    <div class="prog-fx" id="progFx"><span class="sparkle s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#fff"/></svg></span><span class="sparkle s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#75eabe"/></svg></span></div>
+    <div class="prog-fx" id="progFx"><span class="sparkle s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#fff"/></svg></span><span class="sparkle s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#42ba8c"/></svg></span></div>
 
     <button class="replay hidden" id="replay" aria-label="Replay"><img src="assets/replay.svg" alt=""></button>
 
@@ -373,17 +420,17 @@
 <aside class="panel">
   <h1>Video lessons – floating card</h1>
   <p class="sub">Click a step to jump. Steps without a video use a 3-second timer in place of Nova speaking.</p>
-  <div class="ctrl">
-    <b>Progress bar</b>
-    <div class="seg" id="pbStyle"><button data-v="classic">Classic</button><button data-v="checkpoints">Checkpoints</button></div>
-  </div>
-  <div class="ctrl">
-    <b>Before / After</b>
-    <div class="seg" id="baMode"><button data-v="off">After only</button><button data-v="on">Before + After</button></div>
-  </div>
-  <div class="ctrl">
-    <b>Rule card</b>
-    <div class="seg" id="ruleCta"><button data-v="white">Grey</button><button data-v="yellow">Yellow</button></div>
+  <div class="ctrls">
+    <div class="ctrl"><b>Progress</b>
+      <div class="seg" id="pbStyle"><button data-v="classic">Classic</button><button data-v="checkpoints">Steps</button></div></div>
+    <div class="ctrl"><b>Before</b>
+      <div class="seg" id="baMode"><button data-v="off">Hide</button><button data-v="on">Show</button></div></div>
+    <div class="ctrl"><b>Card</b>
+      <div class="seg" id="ruleCta"><button data-v="white">Grey</button><button data-v="yellow">Yellow</button></div></div>
+    <div class="ctrl"><b>Content</b>
+      <div class="seg" id="ruleBody"><button data-v="text">Text</button><button data-v="image">Image</button></div></div>
+    <div class="ctrl"><b>Clip</b>
+      <div class="seg" id="ruleClip"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
   </div>
   <ol id="steps"></ol>
   <button class="restart" id="restart">Restart flow</button>
@@ -393,7 +440,7 @@
 /* ===== Flow config — videos get added here one by one ===== */
 const NO_VIDEO_MS = 3000;
 const QUESTION_IDLE = "assets/v5-idle.mp4"; // loops after every question video
-const CTA_DELAY_MS = 3000; // CTA becomes active this long after a video starts   // stand-in "speaking" time when a step has no video yet
+const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the video ends
 
 const STEPS = [
   { name: "Start lesson", screen: "start" },
@@ -408,24 +455,24 @@ const STEPS = [
   { name: "Theory – at, on, in", video: "assets/v3-rule.mp4",
     card: { type: "rule", tag: "Theory", title: "Most important prepositions are [at, on, and in.]", btn: "Continue", lockUntilEnd: false } },
   { name: "Rule 1 – at for definite time", video: "assets/v4-explain.mp4",
-    card: { type: "rule", title: "Use [\"at\"] to express definite time.", ex: "Ex. Meet me [at] 3 PM.", btn: "Continue", lockUntilEnd: false } },
+    card: { type: "rule", title: "Use [\"at\"] to express definite time.", ex: "Ex. Meet me [at] 3 PM.", img: "assets/rule-images/rule1.png", btn: "Continue", lockUntilEnd: false } },
   { name: "Question 2", video: "assets/v6-question2.mp4", unlockAfterMs: 2000,
     correctVideo: "assets/v6-correct.mp4", wrongVideo: "assets/v6-wrong.mp4",
     card: { type: "mcq", q: "This preposition comes before exact time.",
             options: [ { t: "at", correct: true }, { t: "on" } ], btn: "Next" } },
   { name: "Rule 2 – on for day/date", video: "assets/v7-rule2.mp4",
-    card: { type: "rule", title: "For day or date, use [\"on\"].", ex: "Ex. See you [on] Friday.", btn: "Continue", lockUntilEnd: false } },
+    card: { type: "rule", title: "For day or date, use [\"on\"].", ex: "Ex. See you [on] Friday.", img: "assets/rule-images/rule2.png", btn: "Continue", lockUntilEnd: false } },
   { name: "Question – day or date", video: "assets/v10-qdaydate.mp4", unlockAfterMs: 2000,
     card: { type: "mcq", q: "What comes before day or date?",
             options: [ { t: "at" }, { t: "on", correct: true } ], btn: "Next" } },
   { name: "Rule 3 – in for month/year", video: "assets/v9-rule3.mp4",
-    card: { type: "rule", title: "Before month or year, use [\"in\"].", ex: "Ex. I was born [in] 2000.", btn: "Continue", lockUntilEnd: false } },
+    card: { type: "rule", title: "Before month or year, use [\"in\"].", ex: "Ex. I was born [in] 2000.", img: "assets/rule-images/rule3.png", btn: "Continue", lockUntilEnd: false } },
   { name: "Question 3", video: "assets/v8-question3.mp4", unlockAfterMs: 2000,
     correctVideo: "assets/v8-correct.mp4", wrongVideo: "assets/v8-wrong.mp4",
     card: { type: "mcq", q: "Which preposition comes before month or year?",
             options: [ { t: "in", correct: true }, { t: "on" } ], btn: "Next" } },
   { name: "Rule 4 – no preposition", video: "assets/v11-rule4.mp4",
-    card: { type: "rule", title: "No preposition before [today, tomorrow and yesterday.]", ex: "Ex. I'll see you [tomorrow].", btn: "Continue", lockUntilEnd: false } },
+    card: { type: "rule", title: "No preposition before [today, tomorrow and yesterday.]", ex: "Ex. I'll see you [tomorrow].", img: "assets/rule-images/rule4.png", btn: "Continue", lockUntilEnd: false } },
   { name: "Question 4 – no preposition", video: "assets/v12-question4.mp4", unlockAfterMs: 2000,
     correctVideo: "assets/v12-correct.mp4", wrongVideo: "assets/v12-wrong.mp4",
     card: { type: "mcq", q: "Which time expressions don't need a preposition?",
@@ -466,6 +513,7 @@ function load(src, loop = false){
 }
 const replayBtn = $("#replay");
 let cur = 0, timer = null, ctaTimer = null, ended = false, answered = false;
+let ctaEarly = null;   // { src, fn }: run fn once the clip `src` is within CTA_EARLY_S of its end
 
 function fit(){
   const cmp = document.body.classList.contains("compare"), panel = innerWidth > 760 ? 300 : 0;
@@ -532,6 +580,7 @@ $("#restart").onclick = () => go(0);
 $("#closeBtn").onclick = () => go(0);
 $("#closeBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(0); } };
 
+const RULE_BADGE_ICON = `<span class="rl-ico"><img class="rb-union" src="assets/rule-badge/union.svg" alt=""><span class="rb-bulb"><span><img src="assets/rule-badge/bulb.svg" alt=""></span></span><span class="rb-p1"><img src="assets/rule-badge/page-1.svg" alt=""></span><span class="rb-p2"><img src="assets/rule-badge/page-2.svg" alt=""></span><img class="rb-spine" src="assets/rule-badge/spine.svg" alt=""></span>`;
 function cardHTML(c){
   if (c.type === "title")
     return `<div class="tc-icon"><img src="${c.icon}" alt=""></div>
@@ -541,17 +590,21 @@ function cardHTML(c){
     return `${c.html ? `<p class="q">${c.html}</p>` : ""}<button class="btn" id="cta">${c.btn}</button>`;
   if (c.type === "summary"){
     const hl = t => t.replace(/\[([^\]]+)\]/g, '<span class="hl">$1</span>');
-    return `<div class="rl-tag"><span class="rl-ico"><img src="assets/rule-icon-theory.svg" alt=""></span>${c.tag}</div>
+    return `<div class="rl-tag">${RULE_BADGE_ICON}${c.tag}</div>
       <div class="sum-list">${c.items.map(it => `<div class="sum-row">
         <span class="sum-chip${it.chip === "none" ? " none" : ""}">${it.chip}</span>
         <div><p class="sum-t">${hl(it.t)}</p><p class="sum-ex">Ex. ${hl(it.ex)}</p></div></div>`).join("")}
-      </div><button class="btn" id="cta">${c.btn}</button>`;
+      </div>
+      <div class="sum-imgs-wrap"><div class="sum-imgs">${STEPS.filter(x => x.card && x.card.type === "rule" && x.card.img).map(x =>
+        `<div class="sum-img rl-paper"><img src="${x.card.img}" alt="${x.card.ex ? x.card.ex.replace(/[\[\]"]/g, "") : ""}"></div>`).join("")}
+      </div></div><button class="btn" id="cta">${c.btn}</button>`;
   }
   if (c.type === "rule"){
     const rs = STEPS.filter(x => x.card && x.card.type === "rule" && !x.card.tag), n = rs.indexOf(STEPS[cur]) + 1;
     const hl = t => t.replace(/\[([^\]]+)\]/g, '<span class="hl">$1</span>');
-    return `<div class="rl-tag"><span class="rl-ico"><img src="assets/rule-icon-theory.svg" alt=""></span>${c.tag || `Rule ${n}/${rs.length}`}</div>
-      <div class="rl-text"><p class="rl-title">${hl(c.title)}</p>${c.ex ? `<p class="rl-ex">${hl(c.ex)}</p>` : ""}</div>
+    return `<div class="rl-tag">${RULE_BADGE_ICON}${c.tag || `Rule ${n}/${rs.length}`}</div>
+      <div class="rl-text${c.img ? " has-img" : ""}"><p class="rl-title">${hl(c.title)}</p>${c.ex ? `<p class="rl-ex${c.img ? " has-img" : ""}">${hl(c.ex)}</p>` : ""}</div>
+      ${c.img ? `<div class="rl-img"><svg class="rl-clip back" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V6A4.5 4.5 0 0 1 13 6V35A6 6 0 0 1 1 35V12"/></svg><div class="rl-paper"><img src="${c.img}" alt="${c.ex ? c.ex.replace(/[\[\]"]/g, "") : ""}"></div><svg class="rl-clip front" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V15"/></svg></div>` : ""}
       <button class="btn" id="cta">${c.btn}</button>`;
   }
   if (c.type === "mcq"){
@@ -576,7 +629,7 @@ function startSpeaking(){
   if (s.unlockAfterMs){   // options become tappable shortly after the video starts
     timer = setTimeout(() => { if (!answered) card.querySelectorAll(".opt").forEach(o => o.disabled = false); }, s.unlockAfterMs);
   }
-  if (s.card && s.card.type !== "mcq") ctaTimer = setTimeout(() => setCta(true), CTA_DELAY_MS);
+  if (s.card && s.card.type !== "mcq" && s.video) ctaEarly = { src: s.video, fn: () => setCta(true) };
   if (s.video) load(s.video);
   else timer = setTimeout(onSpeechEnd, NO_VIDEO_MS);
 }
@@ -628,6 +681,10 @@ function setProgress(){   // only the video-lesson steps count
   progTimers.push(setTimeout(() => updateCheckpoints(parseFloat(w), true), PROG_GROW_MS + PROG_SLIDE_MS * .8));
   progTimers.push(setTimeout(() => track.classList.remove("grow"), PROG_GROW_MS + PROG_SLIDE_MS));
 }
+for (const v of [video, back]) v.addEventListener("timeupdate", e => {
+  if (e.target !== video || !ctaEarly || video.getAttribute("src") !== ctaEarly.src) return;
+  if (isFinite(video.duration) && video.duration - video.currentTime <= CTA_EARLY_S){ const f = ctaEarly.fn; ctaEarly = null; f(); }
+});
 for (const v of [video, back]) v.addEventListener("ended", e => {
   if (e.target !== video) return;
   const s = STEPS[cur];
@@ -641,7 +698,7 @@ function go(i, opt = {}){
   if (i >= STEPS.length) i = 0;
   cur = i; answered = false; ended = false; qState = 0;
   $("#fill").classList.remove("right");
-  clearTimeout(timer); clearTimeout(ctaTimer); video.pause(); video.loop = false;
+  clearTimeout(timer); clearTimeout(ctaTimer); ctaEarly = null; video.pause(); video.loop = false;
   setProgress();
   const s = STEPS[cur];
   renderPanel();
@@ -672,14 +729,17 @@ function go(i, opt = {}){
     if (!s.card){ card.innerHTML = ""; }
     else {
       card.innerHTML = cardHTML(s.card);
+      const sc = card.querySelector(".sum-imgs");   // All rules pictures: hide the fade once scrolled to the end
+      if (sc){ const upd = () => sc.parentElement.classList.toggle("at-end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
+        sc.addEventListener("scroll", upd, { passive: true }); upd();
+        const ro = new ResizeObserver(upd); ro.observe(sc); [...sc.children].forEach(f => ro.observe(f)); }   // recheck once laid out / images load
       card.classList.toggle("rule-card", s.card.type === "rule");
       card.classList.toggle("sum-card", s.card.type === "summary");
       card.classList.toggle("title-card", s.card.type === "title");
-      card.classList.remove("quiz-card"); void card.offsetWidth;   // restart the one-time outline shimmer on every quiz load
-      card.classList.toggle("quiz-card", s.card.type === "mcq");
+            card.classList.toggle("quiz-card", s.card.type === "mcq");
       card.classList.remove("answered", "got-wrong");
       card.classList.toggle("intro-anim", s.card.type === "title");   // plays once as the card enters, never loops
-      setCta(false);   // unlocks CTA_DELAY_MS after the video starts
+      setCta(false);   // unlocks CTA_EARLY_S before the video ends
       wireCard(s.card);
       requestAnimationFrame(() => card.classList.remove("out"));
       // jumped straight to x.1 / x.2 from the panel: answer right away
@@ -763,7 +823,7 @@ function answer(picked){
   if (ok){ playCorrectSound(); cheerProgress(); } else playWrongSound();
   qState = ok ? 1 : 2; renderPanel(); renderBefore();
   const fb = ok ? s.correctVideo : s.wrongVideo;
-  if (fb){ media.classList.add("has-video"); load(fb); ctaTimer = setTimeout(revealCta, CTA_DELAY_MS); }
+  if (fb){ media.classList.add("has-video"); ctaEarly = { src: fb, fn: revealCta }; load(fb); }
   else revealCta();
 }
 
@@ -819,6 +879,22 @@ function setRuleCta(v){
   document.querySelectorAll("#ruleCta button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
 setRuleCta(ruleCta);
+let ruleBody = localStorage.getItem("ruleBody") || "text";
+function setRuleBody(v){
+  ruleBody = v; localStorage.setItem("ruleBody", v);
+  document.body.classList.toggle("rule-img", v === "image");
+  document.querySelectorAll("#ruleBody button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+setRuleBody(ruleBody);
+document.querySelectorAll("#ruleBody button").forEach(b => b.onclick = () => setRuleBody(b.dataset.v));
+let ruleClip = localStorage.getItem("ruleClip") || "off";
+function setRuleClip(v){
+  ruleClip = v; localStorage.setItem("ruleClip", v);
+  document.body.classList.toggle("rule-clip", v === "on");
+  document.querySelectorAll("#ruleClip button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+setRuleClip(ruleClip);
+document.querySelectorAll("#ruleClip button").forEach(b => b.onclick = () => setRuleClip(b.dataset.v));
 document.querySelectorAll("#ruleCta button").forEach(b => b.onclick = () => setRuleCta(b.dataset.v));
 document.querySelectorAll("#baMode button").forEach(b => b.onclick = () => setBaMode(b.dataset.v));
 document.querySelectorAll("#pbStyle button").forEach(b => b.onclick = () => setPbStyle(b.dataset.v));

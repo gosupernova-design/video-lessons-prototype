@@ -25,15 +25,15 @@ Everything is driven by the `STEPS` array near the top of the `<script>`. Each s
 - `video` – main Nova video. Plays automatically; muted until first tap (browser rule).
 - `card` – floating card: `type: "text" | "rule" | "mcq" | "title"`.
 - `title` card (Intro, Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `5618:11400`): round icon on the card edge, Barlow Condensed
-  heading + subtitle (16px, Hinglish in Devanagari, Noto Sans Devanagari fallback). Icon is shown at 1.25x (60px). Icon pops in and the text rises in once as the card enters (no loop). CTA "Start" in neon green #75EABE (progress-bar colour).
-- `rule` card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `5622:11595`): yellow "Rule k/N" tag with book icon
+  heading + subtitle (16px, Hinglish in Devanagari, Noto Sans Devanagari fallback). Icon is shown at 1.25x (60px). Icon pops in and the text rises in once as the card enters (no loop). CTA "Start" in neon green #42BA8C (progress-bar colour).
+- `rule` card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `5622:11595`): "Rule k/N" badge (Figma `5852:1740`: 107x29 #333952 box, 5px radius, Onest SemiBold 14px white, book-with-bulb icon from `assets/rule-badge/`)
   (numbered automatically), bold rule + "Ex." line. Wrap words in `[...]` in `title` / `ex` to show them in blue.
   `tag: "Theory"` replaces the "Rule k/N" text (not counted in the numbering); leaving out `ex` shows the title only.
 - `summary` card (screen 14, "All rules" recap before practice): one row per rule with a blue chip (at / on / in /
   none), the rule and its example; rows slide in once. CTA "Let's practise". No Figma frame yet – built in the Rule card style.
 - `mcq` extras: `unlockAfterMs` (options tappable after N ms), `correctVideo`, `wrongVideo`.
 - `mcq` = quiz card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` nodes `5606:10887` question, `5606:10922` right,
-  `5606:10960` wrong): "QUIZ" tag (Figma `5721:21758`: pill 86×28 #333952, Barlow 22px text #40B9F8 at 34px from the left and 2px above centre); its icon SVG is inlined and only the "?" (path `#Union`) scales 1.5x → 1x and then wiggles abruptly once, like landing on a surface when the card appears (the card shape stays still), Barlow
+  `5606:10960` wrong): "QUIZ" tag (Figma `5721:21758`: pill 86×28 #333952, Onest SemiBold 14px white text at 34px from the left, same as the Rule badge); its icon SVG is inlined and only the "?" (path `#Union`) scales 1.5x → 1x and then wiggles abruptly once, like landing on a surface when the card appears (the card shape stays still), Barlow
   Condensed question. Each question has three states, listed as x.0 / x.1 / x.2 in a dropdown in the
   side panel; clicking x.1 or x.2 jumps straight to that answer and plays its video.
 - `before` – path to the old app screen for that step (in `assets/before/`), shown on the left when the side panel's
@@ -52,9 +52,9 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
   the other on a loop; grey "Preparing your lesson..." under LEARN with three pulsing dots. Opened from file:// the icon
   shows without the letter animation.
 - Every floating card has a 4px #23293B inside stroke (inset box-shadow, so inner layout is unchanged).
-  Quiz cards instead have a 1.5px #40B9F8 inside stroke, and a white shimmer runs along that outline once each time a quiz card loads.
-- CTA buttons turn active 3 s after a video starts (`CTA_DELAY_MS`).
-- Once the main video has ended and the CTA is active, a shimmer sweeps across the CTA on a loop (`shimmerCta`) – slight grey on white CTAs, white on the neon Start;
+  Quiz cards instead have a 1.5px #333952 inside stroke (same as rule cards), no shimmer.
+- CTA buttons are neon green #42BA8C, text Onest SemiBold 16px dark when active, #333952 when disabled; they turn active 1 s before the video ends (`CTA_EARLY_S`, checked on `timeupdate`; also for the right/wrong answer videos).
+- Once the main video has ended and the CTA is active, a shimmer sweeps across the CTA on a loop (`shimmerCta`) – white sweep on the neon green CTAs;
   it stops if the video is replayed. On questions it starts after the right/wrong video ends.
 - On questions, Next is shown greyed out until an answer is picked, then turns active
   3 s after the right/wrong video starts.
@@ -63,11 +63,20 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
 - Answer options shrink from 288 to 270 px wide once answered (as in Figma).
 - Replay (top right) replays the main video, then returns to the idle loop.
 - Videos swap with two `<video>` players (`load()`), so there is never a purple flash.
-- "Rule card" control in the side panel (saved in localStorage): default = #333952 1.5px outline + white Continue;
+- "Card" control in the side panel (saved in localStorage): default = #333952 1.5px outline + green Continue;
   Yellow = 1.5px #FFC700 outline + #FFC700 Continue with dark text (body class `rule-yellow`).
+- "Content" control in the side panel (saved in localStorage, body class `rule-img`): Text (default) shows the
+  "Ex." line; Image hides the title and "Ex." text and shows only the rule's `img` (`assets/rule-images/rule1–4.png`) in a 288px frame (CTA width,
+  image at 100% width, height follows the image) with an outside stroke #A3B3FF (2px left/top/right, 5px bottom) and
+  4px radius. Optional (side panel "Clip" → On, saved in localStorage, body class `rule-clip`, off by default):
+  a straight lavender paper clip (inline SVG, `.rl-clip`) grips the top edge near the left:
+  the full clip sits behind the picture and only its inner loop is drawn in front. To catch attention
+  the picture lifts 6px with a small wiggle once as the card lands (`rlNudge`; off with reduced motion). In Image mode the All rules recap (screen 14) shows the 4 rule pictures in
+  the same frame instead of the text rows, in a scroll area (`.sum-imgs`, 214px): 2 fully visible, the 3rd cut off under a
+  fade to #12151E, the 4th by scrolling; the fade hides at the end. Theory has no image, so it stays text-only.
 - Progress bar has two styles, picked in the side panel's "Progress bar" control (Classic / Checkpoints, saved in
   localStorage). Checkpoints: the bar is 200px wide and each numbered rule (Rule 1–4) is a numbered circle on it,
-  placed where the fill ends on that rule's screen; it turns #75EABE and pops when the fill reaches it (`buildCheckpoints`,
+  placed where the fill ends on that rule's screen; it turns #42BA8C and pops when the fill reaches it (`buildCheckpoints`,
   `updateCheckpoints`). Restart clears the bar.
 - Progress bar counts only steps that have a video and moves one notch per screen: it grows to 1.5x height,
   the fill slides to the new width, then it settles back to 1x (`setProgress`).

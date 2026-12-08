@@ -1,0 +1,78 @@
+# Video lessons – floating card prototype (Supernova)
+
+Clickable prototype of the new Supernova video lesson: Nova teaches **prepositions of time** through
+short videos, with a dark "floating card" at the bottom for headings, rules and questions.
+
+Live version: https://claude.ai/artifact/BnPgLS6M9qcccWT4ikP8M8
+Figma: file `G4v8PK7CVSaM2HdydtKviN`, section node `5164:240` (lesson screens);
+file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197` (LEARN transition).
+
+## Files
+- `index.html` – the whole prototype (HTML + CSS + JS in one file). No build step.
+- `book-intro.html` – separate 360 × 360 animated screen: vector "Superfluency Method" book (CSS shapes, Source Serif 4)
+  pops in → cover opens and 3 pages flip → photo (`assets/book-intro/friends.png`) hops onto the book → "Describe Past
+  actions" + subtitle rise in. ~4 s, plays once; Replay button under it.
+- `lesson-card.html` – iOS screen (390 × 844) with the "Describe Past actions" lesson card as a bottom sheet over a
+  dimmed lesson map; the book component from `book-intro.html` (narrower pages, scaled .828) sits half outside the top of
+  the card and plays its open/flip/photo-hop animation, then the title, 4 steps and "Start Lesson" rise in.
+- `assets/` – Nova videos (`v1-…` to `v12-…`; Intro now uses `v1-intro-new.mp4`, old `v1-intro.mp4` kept), idle loop (`v5-idle.mp4`), icons, start screen image.
+
+Run it: open `index.html` in a browser, or `python3 -m http.server` in this folder.
+
+## How the flow is set up
+Everything is driven by the `STEPS` array near the top of the `<script>`. Each step is one screen:
+- `screen: "start" | "transition" | "practice"` – special full-screen layers (no video).
+- `video` – main Nova video. Plays automatically; muted until first tap (browser rule).
+- `card` – floating card: `type: "text" | "rule" | "mcq" | "title"`.
+- `title` card (Intro, Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `5618:11400`): round icon on the card edge, Barlow Condensed
+  heading + subtitle (16px, Hinglish in Devanagari, Noto Sans Devanagari fallback). Icon is shown at 1.25x (60px). Icon pops in and the text rises in once as the card enters (no loop). CTA "Start" in neon green #75EABE (progress-bar colour).
+- `rule` card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `5622:11595`): yellow "Rule k/N" tag with book icon
+  (numbered automatically), bold rule + "Ex." line. Wrap words in `[...]` in `title` / `ex` to show them in blue.
+  `tag: "Theory"` replaces the "Rule k/N" text (not counted in the numbering); leaving out `ex` shows the title only.
+- `summary` card (screen 14, "All rules" recap before practice): one row per rule with a blue chip (at / on / in /
+  none), the rule and its example; rows slide in once. CTA "Let's practise". No Figma frame yet – built in the Rule card style.
+- `mcq` extras: `unlockAfterMs` (options tappable after N ms), `correctVideo`, `wrongVideo`.
+- `mcq` = quiz card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` nodes `5606:10887` question, `5606:10922` right,
+  `5606:10960` wrong): "QUIZ" tag (Figma `5721:21758`: pill 86×28 #333952, Barlow 22px text #40B9F8 at 34px from the left and 2px above centre); its icon SVG is inlined and only the "?" (path `#Union`) scales 1.5x → 1x and then wiggles abruptly once, like landing on a surface when the card appears (the card shape stays still), Barlow
+  Condensed question. Each question has three states, listed as x.0 / x.1 / x.2 in a dropdown in the
+  side panel; clicking x.1 or x.2 jumps straight to that answer and plays its video.
+- `before` – path to the old app screen for that step (in `assets/before/`), shown on the left when the side panel's
+  "Before / After" control is set to "Before + After" (saved in localStorage). Steps without one show a placeholder.
+  Without `before`, `beforeFor()` picks by card type: every quiz → `quiz.webp` (x.0 and x.1) / `quiz-wrong.webp` (x.2),
+  every rule card incl. Theory → `rule.webp`, summary → `practice.webp`. Intro uses `intro.webp`. Start, LEARN and the
+  practice question have no before screen yet.
+- `idleVideo` – loops after the main video (every question uses `QUESTION_IDLE` by default).
+- `small: true, card: null` – "explaining" screen; auto-advances when the video ends.
+
+Current order: Start → LEARN → Intro → Q1 → Theory (at, on, in) → Rule 1 (at) → Q2 → Rule 2 →
+Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's practise (all rules) → Practice question.
+
+## Behaviour rules (agreed with the designer)
+- LEARN transition: book icon is `assets/learn-book.svg` loaded inline (fetch) so the "A" and "a" jump one after
+  the other on a loop; grey "Preparing your lesson..." under LEARN with three pulsing dots. Opened from file:// the icon
+  shows without the letter animation.
+- Every floating card has a 4px #23293B inside stroke (inset box-shadow, so inner layout is unchanged).
+  Quiz cards instead have a 1.5px #40B9F8 inside stroke, and a white shimmer runs along that outline once each time a quiz card loads.
+- CTA buttons turn active 3 s after a video starts (`CTA_DELAY_MS`).
+- Once the main video has ended and the CTA is active, a shimmer sweeps across the CTA on a loop (`shimmerCta`) – slight grey on white CTAs, white on the neon Start;
+  it stops if the video is replayed. On questions it starts after the right/wrong video ends.
+- On questions, Next is shown greyed out until an answer is picked, then turns active
+  3 s after the right/wrong video starts.
+- Right answer: a short two-note chime plays (Web Audio, `playCorrectSound`), the progress bar pulses to 2x height and back without moving and two sparkles pop on it (`cheerProgress`), option scales to 1.1x and back (.4 s), then outline #3CDB9E, green text, big tick pops in over the right edge, progress fill turns green.
+- Wrong answer: a soft two-note falling "uh-oh" plays (`playWrongSound`), picked option shakes sideways once with outline #FFB74D; the right one turns green with the tick.
+- Answer options shrink from 288 to 270 px wide once answered (as in Figma).
+- Replay (top right) replays the main video, then returns to the idle loop.
+- Videos swap with two `<video>` players (`load()`), so there is never a purple flash.
+- "Rule card" control in the side panel (saved in localStorage): default = grey #8C94AE 1.5px outline + white Continue;
+  Yellow = 1.5px #FFC700 outline + #FFC700 Continue with dark text (body class `rule-yellow`).
+- Progress bar has two styles, picked in the side panel's "Progress bar" control (Classic / Checkpoints, saved in
+  localStorage). Checkpoints: the bar is 200px wide and each numbered rule (Rule 1–4) is a numbered circle on it,
+  placed where the fill ends on that rule's screen; it turns #75EABE and pops when the fill reaches it (`buildCheckpoints`,
+  `updateCheckpoints`). Restart clears the bar.
+- Progress bar counts only steps that have a video and moves one notch per screen: it grows to 1.5x height,
+  the fill slides to the new width, then it settles back to 1x (`setProgress`).
+
+## Open items
+- "What comes before day or date?" question has no right/wrong answer videos yet.
+- Start screen is a Figma export image; its banner still shows the past-tense picture.
+- Rule 1 heading uses "at, on, and in" (designer said "the" – confirm).

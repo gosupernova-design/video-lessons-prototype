@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book intro – Superfluency (360 × 360)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Barlow+Condensed:wght@600&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#1e1e1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'Onest',sans-serif;color:#fff}
+
+  /* ---------- the 1:1 screen (360 × 360) ---------- */
+  .screen{position:relative;width:360px;height:360px;background:#12151e;border-radius:24px;overflow:hidden}
+
+  /* page / cover size */
+  .screen{--W:116px;--H:150px}
+
+  /* everything that moves up a little when the text arrives */
+  .group{position:absolute;inset:0;transform:translateY(24px)}
+  .play .group{animation:groupUp .55s 3.15s cubic-bezier(.3,.9,.3,1) both}
+  @keyframes groupUp{to{transform:translateY(0)}}
+
+  /* ---------- book (vector, built from shapes) ---------- */
+  .scene{position:absolute;left:0;right:0;top:84px;height:var(--H);perspective:900px}
+  .book{position:absolute;left:50%;top:0;width:calc(var(--W) * 2);height:var(--H);transform-style:preserve-3d;
+    transform:translateX(calc(-50% - var(--W) / 2))}           /* closed: the right half sits in the centre */
+  .play .book{animation:bookIn .6s .1s cubic-bezier(.3,1.4,.5,1) both, bookCenter .8s .95s cubic-bezier(.6,0,.3,1) forwards}
+  @keyframes bookIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+  @keyframes bookCenter{from{transform:translateX(calc(-50% - var(--W) / 2))}to{transform:translateX(-50%)}}
+
+  .shadow{position:absolute;left:50%;top:calc(var(--H) + 2px);width:calc(var(--W) * 1.1);height:14px;margin-left:calc(var(--W) * -.55);
+    border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);transform:translateX(0)}
+  .play .shadow{animation:bookIn .6s .1s both, shadowWide .8s .95s cubic-bezier(.6,0,.3,1) forwards}
+  @keyframes shadowWide{to{width:calc(var(--W) * 2.2);margin-left:calc(var(--W) * -1.1)}}
+
+  /* red back cover peeking around the right page */
+  .back-cover{position:absolute;left:var(--W);top:-4px;width:calc(var(--W) + 4px);height:calc(var(--H) + 8px);
+    background:#a50f22;border-radius:0 7px 7px 0;transform:translateZ(0)}
+  /* right page */
+  .page-r{position:absolute;left:var(--W);top:0;width:var(--W);height:var(--H);border-radius:0 4px 4px 0;transform:translateZ(.5px);
+    background:linear-gradient(90deg,#d9d9d9 0,#f1f1f1 14%,#fafafa 60%,#f2f2f2 100%)}
+
+  /* front cover: two faces, hinged on the spine (its left edge) */
+  .cover{position:absolute;left:var(--W);top:-4px;width:calc(var(--W) + 4px);height:calc(var(--H) + 8px);
+    transform-origin:0 50%;transform-style:preserve-3d;transform:translateZ(5px) rotateY(0)}
+  .play .cover{animation:coverOpen .85s .95s cubic-bezier(.55,0,.35,1) forwards}
+  @keyframes coverOpen{to{transform:translateZ(.6px) rotateY(-180deg)}}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .cover .front{border-radius:3px 7px 7px 3px;overflow:hidden;
+    background:linear-gradient(135deg,#9c0f23 0%,#860b1d 55%,#6d0716 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:14px}
+  .cover .front::before{content:"";position:absolute;left:0;top:0;bottom:0;width:13px;     /* spine band */
+    background:linear-gradient(90deg,#5c0512 0,#7a0819 35%,#5f0613 70%,#8e0d20 100%)}
+  .cover .front::after{content:"";position:absolute;left:15px;top:0;bottom:0;width:1px;background:rgba(0,0,0,.25)}
+  .title-1{font:600 16.5px/1.05 'Source Serif 4',Georgia,serif;color:#f4dcb6;letter-spacing:-.2px;position:relative}
+  .title-2{font:500 12.5px/1.3 'Source Serif 4',Georgia,serif;color:#f4dcb6;opacity:.92;position:relative}
+  /* inside of the cover = left page once the book is open */
+  .cover .back{transform:rotateY(180deg);background:#a50f22;border-radius:7px 0 0 7px}
+  .cover .back::after{content:"";position:absolute;left:4px;top:4px;bottom:4px;right:0;border-radius:4px 0 0 4px;
+    background:linear-gradient(90deg,#f2f2f2 0,#fafafa 40%,#f1f1f1 86%,#d6d6d6 100%)}
+
+  /* pages that flip after the cover opens */
+  .leaf{position:absolute;left:var(--W);top:1px;width:calc(var(--W) - 2px);height:calc(var(--H) - 2px);
+    transform-origin:0 50%;transform-style:preserve-3d;transform:translateZ(var(--z)) rotateY(0)}
+  .leaf .face{border-radius:0 4px 4px 0;background:linear-gradient(90deg,#dcdcdc 0,#f4f4f4 16%,#fbfbfb 100%)}
+  .leaf .back{transform:rotateY(180deg);border-radius:4px 0 0 4px;background:linear-gradient(90deg,#fbfbfb 0,#f4f4f4 84%,#d8d8d8 100%)}
+  /* shading on a turning page so it reads against the white pages under it */
+  .leaf .face{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.10)}
+  .leaf .face::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
+    background:linear-gradient(90deg,rgba(20,24,40,.38),rgba(20,24,40,.12) 70%,rgba(20,24,40,.22))}
+  .play .leaf .face::after{animation:leafShade .55s forwards}
+  .play .leaf.l3 .face::after{animation-delay:1.65s}.play .leaf.l2 .face::after{animation-delay:1.85s}.play .leaf.l1 .face::after{animation-delay:2.05s}
+  @keyframes leafShade{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+  .leaf.l1{--z:1px}.leaf.l2{--z:1.5px}.leaf.l3{--z:2px}
+  .play .leaf{animation:flip .55s cubic-bezier(.5,0,.3,1) forwards}
+  .play .leaf.l3{animation-delay:1.65s}.play .leaf.l2{animation-delay:1.85s}.play .leaf.l1{animation-delay:2.05s}
+  @keyframes flip{0%{transform:translateZ(var(--z)) rotateY(0)}50%{transform:translateZ(calc(var(--z) + 6px)) rotateY(-95deg)}100%{transform:translateZ(calc(3.5px - var(--z))) rotateY(-180deg)}}
+  /* soft crease in the middle of the open book */
+  .crease{position:absolute;left:calc(var(--W) - 6px);top:0;width:12px;height:var(--H);transform:translateZ(4px);opacity:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(0,0,0,.10) 50%,transparent)}
+  .play .crease{animation:fadeIn .3s 2.5s forwards}
+
+  /* ---------- photo hops onto the book ---------- */
+  .photo{position:absolute;left:50%;top:10px;width:204px;margin-left:-102px;opacity:0;transform-origin:50% 100%}
+  .photo img{display:block;width:100%}
+  .play .photo{animation:hop .75s 2.55s both}
+  @keyframes hop{
+    0%  {opacity:0;transform:translateY(-70px) scale(.55)}
+    40% {opacity:1;transform:translateY(6px) scale(1.02,.94);animation-timing-function:cubic-bezier(.3,0,.3,1)}
+    62% {transform:translateY(-14px) scale(.98,1.03)}
+    82% {transform:translateY(2px) scale(1.01,.98)}
+    100%{opacity:1;transform:none}}
+
+  /* ---------- text ---------- */
+  .copy{position:absolute;left:40px;right:40px;top:252px;text-align:center}
+  .copy h2{font:600 26px/1.1 'Barlow Condensed',sans-serif;color:#fff}
+  .copy p{margin-top:6px;font:400 14px/1.45 'Onest',sans-serif;color:#8c94ae}
+  .copy h2,.copy p{opacity:0}
+  .play .copy h2{animation:rise .5s 3.3s cubic-bezier(.2,.8,.2,1) both}
+  .play .copy p{animation:rise .5s 3.45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{to{opacity:1}}
+
+  .replay{background:none;border:1px solid #555;color:#ddd;border-radius:8px;padding:6px 14px;cursor:pointer;font:500 13px 'Onest',sans-serif}
+  .note{font-size:12px;color:#777}
+
+  @media (prefers-reduced-motion:reduce){
+    .play *{animation-duration:.01s!important;animation-delay:0s!important}
+  }
+</style>
+</head>
+<body>
+  <div class="screen play" id="screen">
+    <div class="group">
+      <div class="scene">
+        <div class="shadow"></div>
+        <div class="book">
+          <div class="back-cover"></div>
+          <div class="page-r"></div>
+          <div class="leaf l1"><div class="face"></div><div class="face back"></div></div>
+          <div class="leaf l2"><div class="face"></div><div class="face back"></div></div>
+          <div class="leaf l3"><div class="face"></div><div class="face back"></div></div>
+          <div class="cover">
+            <div class="face front"><span class="title-1">Superfluency</span><span class="title-2">Method</span></div>
+            <div class="face back"></div>
+          </div>
+          <div class="crease"></div>
+        </div>
+      </div>
+      <div class="photo"><img src="assets/book-intro/friends.png" alt="Two friends chatting"></div>
+    </div>
+    <div class="copy">
+      <h2>Describe Past actions</h2>
+      <p>Learn the basics of simple Past tense and learn about.</p>
+    </div>
+  </div>
+  <button class="replay" id="replay">Replay</button>
+  <p class="note">360 × 360 · Frame 1 book → Frame 2 opens, pages flip → Frame 3 photo hops on, text appears</p>
+<script>
+  const sc = document.getElementById("screen");
+  document.getElementById("replay").onclick = () => { sc.classList.remove("play"); void sc.offsetWidth; sc.classList.add("play"); };
+</script>
+</body>
+</html>

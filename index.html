@@ -72,6 +72,7 @@
   .prog-fx.on .sparkle{animation:sparkle .7s .1s cubic-bezier(.3,1.4,.5,1) both}
   .prog-fx.on .sparkle.s2{animation-delay:.22s}
   @keyframes sparkle{0%{opacity:0;transform:translateY(0) scale(0) rotate(-45deg)}45%{opacity:1;transform:translateY(-9px) scale(1.15) rotate(10deg)}75%{opacity:1;transform:translateY(-11px) scale(.9) rotate(30deg)}100%{opacity:0;transform:translateY(-13px) scale(0) rotate(60deg)}}
+  .thumb-fly{position:absolute;left:0;top:0;z-index:30;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(18,21,30,.35))}
   .fill{height:8px;width:0;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s;background:#42ba8c;border-radius:100px}
 
   .replay{position:absolute;left:308px;top:100px;width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s}
@@ -106,7 +107,7 @@
   .qz-ico #Union{transform-box:fill-box;transform-origin:50% 90%;animation:qzIco .75s .3s both}
   @keyframes qzIco{0%{transform:scale(1.5);animation-timing-function:cubic-bezier(.5,0,.9,.5)}38%{transform:scale(1);animation-timing-function:linear}46%{transform:rotate(-9deg)}54%{transform:rotate(7deg)}62%{transform:rotate(-4deg)}70%{transform:rotate(2deg)}78%,100%{transform:none}}
   @media (prefers-reduced-motion:reduce){.qz-ico #Union{animation:none}}
-  .qz-q{font:600 28px/normal 'Barlow Condensed',sans-serif;color:#fff;width:260px;margin-left:8px}
+  .qz-q{font:600 24px/normal 'Barlow Condensed',sans-serif;color:#fff;width:260px;margin-left:8px}
   .opts{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 36px;width:288px;align-self:flex-start}
   .opt{position:relative;height:48px;width:288px;border-radius:50px;background:#23293b;border:1.5px solid #333952;display:flex;align-items:center;justify-content:center;font:600 16px 'Onest',sans-serif;color:#fff;cursor:pointer;padding:0 24px;flex:none;transition:width .3s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s}
   .opt:disabled{cursor:default}
@@ -431,6 +432,8 @@
       <div class="seg" id="ruleBody"><button data-v="text">Text</button><button data-v="image">Image</button></div></div>
     <div class="ctrl"><b>Clip</b>
       <div class="seg" id="ruleClip"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+    <div class="ctrl"><b>Delight</b>
+      <div class="seg" id="delight"><button data-v="off">Off</button><button data-v="thumb">👍</button><button data-v="tick">Tick</button></div></div>
   </div>
   <ol id="steps"></ol>
   <button class="restart" id="restart">Restart flow</button>
@@ -808,6 +811,34 @@ function cheerProgress(){
   void track.offsetWidth;
   track.classList.add("cheer"); fx.classList.add("on");
 }
+// Delight option: on a right answer a 👍 pops out of the correct option and flies in an arc to the end of the
+// progress-bar fill; the bar cheers when it lands
+let delight = localStorage.getItem("delight") || "off";
+function setDelight(v){
+  delight = v; localStorage.setItem("delight", v);
+  document.querySelectorAll("#delight button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+setDelight(delight);
+document.querySelectorAll("#delight button").forEach(b => b.onclick = () => setDelight(b.dataset.v));
+function flyThumb(fromEl, done, delay = 0, bow = 60, kind = delight){
+  const phone = $(".phone"), pr = phone.getBoundingClientRect(), k = pr.width / phone.offsetWidth;   // undo the stage scale
+  const at = el => { const b = el.getBoundingClientRect(); return { x: (b.left - pr.left) / k, y: (b.top - pr.top) / k, w: b.width / k, h: b.height / k }; };
+  const o = at(fromEl), t = at($(".track")), fill = $("#fill");
+  const pct = (parseFloat(fill.style.width) || 0) / 100;
+  const x0 = o.x + o.w - 40, y0 = o.y + o.h / 2 - 17;                  // starts at the right end of the option
+  const x1 = t.x + t.w * pct - 17, y1 = t.y + t.h / 2 - 17;            // lands on the end of the green fill
+  const mx = (x0 + x1) / 2 + bow, my = Math.min(y0, y1) + (y0 - y1) * .35; // control point bows the path out to the right
+  const el = document.createElement("span"); el.className = "thumb-fly";
+  if (kind === "tick") el.innerHTML = '<img src="assets/quiz-tick.svg" alt="" style="width:40px;height:40px;display:block">'; else el.textContent = "👍"; phone.appendChild(el);
+  const pt = (u) => { const a = 1 - u; return [a*a*x0 + 2*a*u*mx + u*u*x1, a*a*y0 + 2*a*u*my + u*u*y1]; };
+  const frames = [{ transform: `translate(${x0}px,${y0}px) scale(0) rotate(-30deg)`, opacity: 0, offset: 0 },
+                  { transform: `translate(${x0}px,${y0 - 14}px) scale(1.35) rotate(12deg)`, opacity: 1, offset: .2 },
+                  { transform: `translate(${x0}px,${y0 - 10}px) scale(1.1) rotate(-6deg)`, opacity: 1, offset: .32 }];
+  for (let n = 1; n <= 6; n++){ const u = n / 6, [x, y] = pt(u);
+    frames.push({ transform: `translate(${x}px,${y - 10 * (1 - u)}px) scale(${1.1 - .7 * u}) rotate(${-6 + 16 * u}deg)`, opacity: n === 6 ? .9 : 1, offset: .32 + .68 * u }); }
+  const anim = el.animate(frames, { duration: 1100, delay, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
+  anim.onfinish = () => { el.animate([{ opacity: .9, transform: frames.at(-1).transform }, { opacity: 0, transform: frames.at(-1).transform.replace(/scale\([^)]*\)/, "scale(.2)") }], { duration: 140, fill: "forwards" }).onfinish = () => el.remove(); done && done(); };
+}
 function answer(picked){
   const s = STEPS[cur], c = s.card;
   if (answered || !c || c.type !== "mcq") return; answered = true;
@@ -820,7 +851,15 @@ function answer(picked){
     else if (k === picked) o.classList.add("wrong");
   });
   $("#fill").classList.toggle("right", ok);
-  if (ok){ playCorrectSound(); cheerProgress(); } else playWrongSound();
+  if (ok){
+    playCorrectSound();
+    const rightOpt = card.querySelectorAll(".opt")[c.options.findIndex(o => o.correct)];
+    const lastQ = cur === STEPS.map(x => x.card && x.card.type).lastIndexOf("mcq");
+    const fly = (delight === "thumb" || delight === "tick") && rightOpt;
+    if (fly && lastQ){   // last question: a stream of 10, one after another
+      for (let n = 0; n < 10; n++) flyThumb(rightOpt, n === 0 || n === 9 ? cheerProgress : null, n * 120, 30 + (n % 3) * 35);
+    } else if (fly) flyThumb(rightOpt, cheerProgress); else cheerProgress();
+  } else playWrongSound();
   qState = ok ? 1 : 2; renderPanel(); renderBefore();
   const fb = ok ? s.correctVideo : s.wrongVideo;
   if (fb){ media.classList.add("has-video"); ctaEarly = { src: fb, fn: revealCta }; load(fb); }

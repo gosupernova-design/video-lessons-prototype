@@ -34,7 +34,7 @@ Everything is driven by the `STEPS` array near the top of the `<script>`. Each s
 - `mcq` extras: `unlockAfterMs` (options tappable after N ms), `correctVideo`, `wrongVideo`.
 - `mcq` = quiz card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` nodes `5606:10887` question, `5606:10922` right,
   `5606:10960` wrong): "QUIZ" tag (Figma `5721:21758`: pill 86×28 #333952, Onest SemiBold 14px white text at 34px from the left, same as the Rule badge); its icon SVG is inlined and only the "?" (path `#Union`) scales 1.5x → 1x and then wiggles abruptly once, like landing on a surface when the card appears (the card shape stays still), Barlow
-  Condensed question. Each question has three states, listed as x.0 / x.1 / x.2 in a dropdown in the
+  Condensed SemiBold 24px question. Each question has three states, listed as x.0 / x.1 / x.2 in a dropdown in the
   side panel; clicking x.1 or x.2 jumps straight to that answer and plays its video.
 - `before` – path to the old app screen for that step (in `assets/before/`), shown on the left when the side panel's
   "Before / After" control is set to "Before + After" (saved in localStorage). Steps without one show a placeholder.
@@ -74,6 +74,10 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
   the picture lifts 6px with a small wiggle once as the card lands (`rlNudge`; off with reduced motion). In Image mode the All rules recap (screen 14) shows the 4 rule pictures in
   the same frame instead of the text rows, in a scroll area (`.sum-imgs`, 214px): 2 fully visible, the 3rd cut off under a
   fade to #12151E, the 4th by scrolling; the fade hides at the end. Theory has no image, so it stays text-only.
+- "Delight" control in the side panel (Off / 👍 / Tick, saved in localStorage as `delight`, off by default): on a right
+  answer a 👍 emoji (or, with Tick, the green answer tick `assets/quiz-tick.svg`) pops out of the correct option and flies in an arc to the end of the progress-bar fill (`flyThumb`,
+  ~1.1s, Web Animations); the bar's cheer and sparkles play when it lands instead of right away.
+  On the last question a right answer sends 10 of them, 120ms apart, on slightly different arcs; the bar cheers on the first and last landing.
 - Progress bar has two styles, picked in the side panel's "Progress bar" control (Classic / Checkpoints, saved in
   localStorage). Checkpoints: the bar is 200px wide and each numbered rule (Rule 1–4) is a numbered circle on it,
   placed where the fill ends on that rule's screen; it turns #42BA8C and pops when the fill reaches it (`buildCheckpoints`,

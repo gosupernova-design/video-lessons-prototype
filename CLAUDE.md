@@ -63,7 +63,7 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
 - Answer options shrink from 288 to 270 px wide once answered (as in Figma).
 - Replay (top right) replays the main video, then returns to the idle loop.
 - Videos swap with two `<video>` players (`load()`), so there is never a purple flash.
-- "Rule card" control in the side panel (saved in localStorage): default = grey #8C94AE 1.5px outline + white Continue;
+- "Rule card" control in the side panel (saved in localStorage): default = #333952 1.5px outline + white Continue;
   Yellow = 1.5px #FFC700 outline + #FFC700 Continue with dark text (body class `rule-yellow`).
 - Progress bar has two styles, picked in the side panel's "Progress bar" control (Classic / Checkpoints, saved in
   localStorage). Checkpoints: the bar is 200px wide and each numbered rule (Rule 1–4) is a numbered circle on it,

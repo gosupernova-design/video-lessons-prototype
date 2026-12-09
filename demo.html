@@ -345,7 +345,17 @@
   html,body{height:100dvh}
   body{background:#000;gap:0}
   .panel,.before{display:none !important}
-  .phone{border-radius:0 !important;box-shadow:none !important}
+  .phone{border-radius:0 !important;box-shadow:none !important;background:#0d0f16 !important}
+
+  /* /demo: the Nova img is a leftover from the Nova prototype — hide by default, and only show
+     per-step chat images in the media area (step.image), contained with letterbox. */
+  .media > img{display:none}
+  .media.img-step{background:#0d0f16}
+  .media.img-step > img{display:block;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;max-width:100%;transform:none}
+
+  /* /demo: in Image mode, the default CSS hides the rule title/ex text. Tamil cards have no
+     Nova narration, so the text has to stay visible alongside the paper-clip picture. */
+  .rule-img .rl-text.has-img{display:flex}
 </style>
 </head>
 <body>
@@ -428,49 +438,54 @@ const NO_VIDEO_MS = 3000;
 const QUESTION_IDLE = "assets/v5-idle.mp4"; // loops after every question video
 const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the video ends
 
+// /demo content: Tamil "Prepositions of Time" lesson — real content from the production chat_lesson.
+// One Tamil intro video plays on the Intro step; everything after is image + card, no video.
+const V_TA_INTRO = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/01a212fa-844b-75ff-9822-a72de3381cd0-6ad3ddf3dbfe5e440d377a7b5b5498a9.mp4";
+const IMG_CHART   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/800e661b-7516-41d8-80a3-66130b792026-OpenAI-Playground-2025-11-12-at-18.17.24-(1).png";
+const IMG_AT      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/1628308a-19f7-42d3-bd31-da30f17e443a-Prepositions-of-time---specific.png";
+const IMG_ON      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/eb11febe-4a43-4a88-a89b-9f797d7ed444-Prepositions-of-time---day.png";
+const IMG_IN      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/a5ae5661-9264-4c19-8898-dc3dfc9c0afd-Prepositions-of-time---month.png";
+const IMG_NONE    = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/6bdf2550-9453-430e-acc5-1a77367cb65c-Prepositions-of-place---country-(1).png";
+const IMG_PRACT   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/4e4fe8a9-6b36-4791-a689-3eeef7bfb939-Prepositions-of-time---month-(2).png";
+
 const STEPS = [
   { name: "Start lesson", screen: "start" },
   { name: "Transition – Learn Rule", screen: "transition", autoMs: 1800 },
-  { name: "Intro – Nova speaking", video: "assets/v1-intro-new.mp4", before: "assets/before/intro.webp", replayAfterEnd: true,
+  { name: "Intro – Tamil video", video: V_TA_INTRO, replayAfterEnd: true,
     card: { type: "title", icon: "assets/intro-icon-theory.svg", title: "Prepositions of Time",
-            sub: "in, on और at के basics सीखें", btn: "Start", lockUntilEnd: true } },
-  { name: "Question", video: "assets/v2-question.mp4",
-    unlockAfterMs: 2000, correctVideo: "assets/v2-correct.mp4", wrongVideo: "assets/v2-wrong.mp4",
-    card: { type: "mcq", q: "What does preposition of time tell us?",
-            options: [ { t: "What happens where" }, { t: "What happens when", correct: true } ], btn: "Next" } },
-  { name: "Theory – at, on, in", video: "assets/v3-rule.mp4",
-    card: { type: "rule", tag: "Theory", title: "Most important prepositions are [at, on, and in.]", btn: "Continue", lockUntilEnd: false } },
-  { name: "Rule 1 – at for definite time", video: "assets/v4-explain.mp4",
-    card: { type: "rule", title: "Use [\"at\"] to express definite time.", ex: "Ex. Meet me [at] 3 PM.", img: "assets/rule-images/rule1.png", btn: "Continue", lockUntilEnd: false } },
-  { name: "Question 2", video: "assets/v6-question2.mp4", unlockAfterMs: 2000,
-    correctVideo: "assets/v6-correct.mp4", wrongVideo: "assets/v6-wrong.mp4",
-    card: { type: "mcq", q: "This preposition comes before exact time.",
+            sub: "Time பத்தின prepositions அ கத்துக்கலாம்", btn: "Start", lockUntilEnd: true } },
+  { name: "Msg 1 – What are prepositions of time", image: IMG_CHART,
+    card: { type: "text", html: "Prepositions of Time பத்தி கத்துக்கலாம். இந்த words எப்போ ஏதோ ஒண்ணு நடக்குதுன்னு நமக்கு சொல்லும். உதாரணமா [\"at 5 PM\"] ல இங்க [\"at\"] தான் preposition of time.", btn: "Got it!" } },
+  { name: "MCQ 1 – What does prep of time tell us",
+    card: { type: "mcq", q: "Preposition of time நமக்கு என்ன சொல்லுது?",
+            options: [ { t: "எங்கே ஒன்று happen ஆகிறது" }, { t: "ஏதாவது happen ஆகும்போது", correct: true } ], btn: "Next" } },
+  { name: "Msg 3 – Three prepositions", image: IMG_CHART,
+    card: { type: "text", html: "[\"at\"], [\"on\"], [\"in\"] — இந்த மூணும் தான் ரொம்ப முக்கியமான prepositions. எப்போ என்ன use பண்றதுன்னு பாக்கலாம் 👇", btn: "Okay!" } },
+  { name: "Rule 1 – at for exact times",
+    card: { type: "rule", title: "Exact times முன்னாடி [\"at\"] அ use பண்ணுங்க.", ex: "Ex. Meet me [at] 3 PM.", img: IMG_AT, btn: "Understood!" } },
+  { name: "MCQ Rule 1 – exact time", image: IMG_AT,
+    card: { type: "mcq", q: "Exact time க்கு முன்னாடி எந்த preposition வரும்?",
             options: [ { t: "at", correct: true }, { t: "on" } ], btn: "Next" } },
-  { name: "Rule 2 – on for day/date", video: "assets/v7-rule2.mp4",
-    card: { type: "rule", title: "For day or date, use [\"on\"].", ex: "Ex. See you [on] Friday.", img: "assets/rule-images/rule2.png", btn: "Continue", lockUntilEnd: false } },
-  { name: "Question – day or date", video: "assets/v10-qdaydate.mp4", unlockAfterMs: 2000,
-    card: { type: "mcq", q: "What comes before day or date?",
+  { name: "Rule 2 – on for day/date",
+    card: { type: "rule", title: "Day அல்லது date முன்னாடி [\"on\"] use பண்ணுங்க.", ex: "Ex. See you [on] Friday.", img: IMG_ON, btn: "Got it!" } },
+  { name: "MCQ Rule 2 – day/date", image: IMG_ON,
+    card: { type: "mcq", q: "Day அல்லது date முன்னாடி எந்த preposition வரும்?",
             options: [ { t: "at" }, { t: "on", correct: true } ], btn: "Next" } },
-  { name: "Rule 3 – in for month/year", video: "assets/v9-rule3.mp4",
-    card: { type: "rule", title: "Before month or year, use [\"in\"].", ex: "Ex. I was born [in] 2000.", img: "assets/rule-images/rule3.png", btn: "Continue", lockUntilEnd: false } },
-  { name: "Question 3", video: "assets/v8-question3.mp4", unlockAfterMs: 2000,
-    correctVideo: "assets/v8-correct.mp4", wrongVideo: "assets/v8-wrong.mp4",
-    card: { type: "mcq", q: "Which preposition comes before month or year?",
+  { name: "Rule 3 – in for month/year",
+    card: { type: "rule", title: "Month அல்லது year முன்னாடி [\"in\"] அ use பண்ணுங்க.", ex: "Ex. I was born [in] 2000.", img: IMG_IN, btn: "Continue" } },
+  { name: "MCQ Rule 3 – month/year", image: IMG_IN,
+    card: { type: "mcq", q: "மாசம் அல்லது வருஷம் முன்னாடி எந்த preposition use பண்றோம்?",
             options: [ { t: "in", correct: true }, { t: "on" } ], btn: "Next" } },
-  { name: "Rule 4 – no preposition", video: "assets/v11-rule4.mp4",
-    card: { type: "rule", title: "No preposition before [today, tomorrow and yesterday.]", ex: "Ex. I'll see you [tomorrow].", img: "assets/rule-images/rule4.png", btn: "Continue", lockUntilEnd: false } },
-  { name: "Question 4 – no preposition", video: "assets/v12-question4.mp4", unlockAfterMs: 2000,
-    correctVideo: "assets/v12-correct.mp4", wrongVideo: "assets/v12-wrong.mp4",
-    card: { type: "mcq", q: "Which time expressions don't need a preposition?",
-            options: [ { t: "Today, tomorrow, yesterday", correct: true }, { t: "5 PM, Monday, June" } ], btn: "Next" } },
-  { name: "Let's practise – all rules", video: "assets/v5-practice.mp4", idleVideo: "assets/v5-idle.mp4",
-    card: { type: "summary", tag: "All rules", btn: "Let's practise", lockUntilEnd: false, items: [
-      { chip: "at",   t: "Use [at] for definite time.",               ex: "Meet me [at] 3 PM." },
-      { chip: "on",   t: "Use [on] for day or date.",                 ex: "See you [on] Friday." },
-      { chip: "in",   t: "Use [in] for month or year.",               ex: "I was born [in] 2000." },
-      { chip: "none", t: "No preposition before [today, tomorrow, yesterday].", ex: "I'll see you [tomorrow]." },
-    ] } },
-  { name: "Practice – choose answer", screen: "practice" },
+  { name: "Rule 4 – no preposition",
+    card: { type: "rule", title: "today, tomorrow, yesterday — இதுக்கு [preposition தேவையில்ல].", ex: "Ex. I'll see you [tomorrow].", img: IMG_NONE, btn: "Continue" } },
+  { name: "MCQ Rule 4 – no preposition", image: IMG_NONE,
+    card: { type: "mcq", q: "எந்த time expressions க்கு preposition வேண்டாம்?",
+            options: [ { t: "today, tomorrow, yesterday", correct: true }, { t: "5 PM, Monday, June" } ], btn: "Next" } },
+  { name: "Wrap-up – rules done",
+    card: { type: "text", html: "Cool, நீங்க rules ஐ புரிஞ்சுக்கிட்டீங்க. இப்போ மறக்காம இருக்கணும்னா [practice] பண்ணலாம்.", btn: "Continue" } },
+  { name: "Practice – I will sleep at 11PM", image: IMG_PRACT,
+    card: { type: "mcq", q: "கீழ இருக்க image ஐ பாத்து preposition ஐ சரியா use பண்ற sentence ஐ choose பண்ணுங்க.",
+            options: [ { t: "I will sleep at 11PM", correct: true }, { t: "I will sleep in 11PM" } ], btn: "Check" } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */
@@ -702,6 +717,12 @@ function go(i, opt = {}){
   // media
   media.classList.toggle("small", !!s.small);
   media.classList.toggle("has-video", !!s.video);
+  // /demo: show the step's chat image above the card when there's no video for this step
+  media.classList.toggle("img-step", !!s.image && !s.video);
+  if (s.image && !s.video){
+    const mImg = media.querySelector("img");
+    if (mImg && mImg.getAttribute("src") !== s.image) mImg.src = s.image;
+  }
   if (!s.video) loadId++;   // cancel any pending clip
 
   // top buttons

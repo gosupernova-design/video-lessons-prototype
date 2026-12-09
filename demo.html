@@ -377,6 +377,10 @@
   .track,.prog-cps,.prog-fx{top:30px}
   .replay{top:68px}
 
+  /* /demo: the LEARN transition reused the top strip of start.png, which carries a stale
+     "5:13 PM / wifi / battery" status bar. Hide it and let the dark bg sit flush against the real status bar. */
+  .ov-trans .st2{display:none}
+
   /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
      artwork and show a simple dark screen with a real styled START LESSON button. */
   .ov-start img.bg{display:none}

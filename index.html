@@ -75,8 +75,8 @@
   .thumb-fly{position:absolute;left:0;top:0;z-index:30;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(18,21,30,.35))}
   .fill{height:8px;width:0;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s;background:#42ba8c;border-radius:100px}
 
-  .replay{position:absolute;left:308px;top:100px;width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s}
-  .replay img{width:20px;height:20px;display:block}
+  .replay{position:absolute;left:308px;top:100px;width:36px;height:36px;border-radius:18px;background:#333952;display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s}
+  .replay img{width:20px;height:20px;display:block}   /* assets/replay-grey.svg: #8C94AE icon on the #333952 button */
   .replay.hidden{opacity:0;pointer-events:none}
 
   .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s,transform .25s}
@@ -360,7 +360,7 @@
     <div class="prog-cps" id="progCps"></div>
     <div class="prog-fx" id="progFx"><span class="sparkle s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#fff"/></svg></span><span class="sparkle s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#42ba8c"/></svg></span></div>
 
-    <button class="replay hidden" id="replay" aria-label="Replay"><img src="assets/replay.svg" alt=""></button>
+    <button class="replay hidden" id="replay" aria-label="Replay"><img src="assets/replay-grey.svg" alt=""></button>
 
     <div class="card out" id="card"></div>
 

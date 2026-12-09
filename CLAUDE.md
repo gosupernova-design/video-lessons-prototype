@@ -61,7 +61,7 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
 - Right answer: a short two-note chime plays (Web Audio, `playCorrectSound`), the progress bar pulses to 2x height and back without moving and two sparkles pop on it (`cheerProgress`), option scales to 1.1x and back (.4 s), then outline #3CDB9E, green text, big tick pops in over the right edge, progress fill turns green.
 - Wrong answer: a soft two-note falling "uh-oh" plays (`playWrongSound`), picked option shakes sideways once with outline #FFB74D; the right one turns green with the tick.
 - Answer options shrink from 288 to 270 px wide once answered (as in Figma).
-- Replay (top right) replays the main video, then returns to the idle loop.
+- Replay (top right, 36px #333952 circle with the #8C94AE icon `assets/replay-grey.svg`) replays the main video, then returns to the idle loop.
 - Videos swap with two `<video>` players (`load()`), so there is never a purple flash.
 - "Card" control in the side panel (saved in localStorage): default = #333952 1px outline + green Continue;
   Yellow = 1px #FFC700 outline + #FFC700 Continue with dark text (body class `rule-yellow`).

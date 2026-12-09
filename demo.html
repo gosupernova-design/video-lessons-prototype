@@ -357,8 +357,9 @@
      so the card's own title/ex text was redundant). Default CSS already hides .rl-text.has-img
      when body has .rule-img — no override needed here. */
 
-  /* /demo: inline "Ex: ..." subtext inside a text card */
-  .card .q .hint{display:block;margin-top:10px;font-size:14px;font-weight:400;color:#8c94ae}
+  /* /demo: text card — 18px semibold title (default .card .q) + 16px regular description with 20px gap */
+  .card .q{font:600 18px/1.3 'Onest',sans-serif}
+  .card .q .hint{display:block;margin-top:20px;font:400 16px/1.4 'Onest','Noto Sans Devanagari','Anek Telugu',sans-serif;color:#8c94ae}
 
   /* /demo: intro title card is left-aligned (not centered) */
   .title-card .tc-text{align-items:flex-start;text-align:left;margin-left:2.5px;width:288px}
@@ -504,31 +505,31 @@ const STEPS = [
   { name: "What is an opinion?", video: V_WHAT_OPI,
     card: { type: "text", html: "Opinion-ன்னா என்ன?<span class='hint'>Ex: I think the movie is good.</span>", btn: "Got it!" } },
 
-  // 3. MCQ – which is an opinion?  (correct at index 0)
+  // 3. MCQ – which is an opinion?  (original order matches the Nova narration: a, b where b is correct)
   { name: "MCQ – Which is an opinion?", video: V_MCQ_OPI_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_OPI_OK, wrongVideo: V_MCQ_OPI_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which of the following is an opinion?",
-            options: [ { t: "I think the food is tasty.", correct: true }, { t: "I feel tired." } ], btn: "Next" } },
+            options: [ { t: "I feel tired." }, { t: "I think the food is tasty.", correct: true } ], btn: "Next" } },
 
   // 4. What is a feeling?
   { name: "What is a feeling?", video: V_WHAT_FEEL,
     card: { type: "text", html: "Feeling-ன்னா என்ன?<span class='hint'>Ex: I feel happy after running.</span>", btn: "Got it!" } },
 
-  // 5. MCQ – which is a feeling?  (correct at index 1)
+  // 5. MCQ – which is a feeling?  (original order matches narration: a is correct)
   { name: "MCQ – Which is a feeling?", video: V_MCQ_FEEL_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_FEEL_OK, wrongVideo: V_MCQ_FEEL_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which of the following is a feeling?",
-            options: [ { t: "I think the phone is expensive." }, { t: "I feel scared.", correct: true } ], btn: "Next" } },
+            options: [ { t: "I feel scared.", correct: true }, { t: "I think the phone is expensive." } ], btn: "Next" } },
 
   // 6. Adjectives help us…
   { name: "Adjectives help us express", video: V_ADJ,
     card: { type: "text", html: "Adjectives, opinions-யும் feelings-யும் express பண்ணறதுக்கு help பண்ணது.<span class='hint'>Ex: good, happy, tasty, scared</span>", btn: "Okay!" } },
 
-  // 7. MCQ – which is an adjective?  (correct at index 0)
+  // 7. MCQ – which is an adjective?  (original order matches narration: b is correct)
   { name: "MCQ – Which is an adjective?", video: V_MCQ_ADJ_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_ADJ_OK, wrongVideo: V_MCQ_ADJ_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which one is an adjective?",
-            options: [ { t: "happy", correct: true }, { t: "movie" } ], btn: "Next" } },
+            options: [ { t: "movie" }, { t: "happy", correct: true } ], btn: "Next" } },
 
   // 8. Rule 1 — opinion structure (cheat sheet #26)
   { name: "Rule 1 – Opinion structure", video: V_RULE_OPI,
@@ -548,11 +549,11 @@ const STEPS = [
             ex: "Ex. I feel calm after meditating.",
             img: SHEET_FEEL, btn: "Understood!" } },
 
-  // 11. MCQ – correct feeling  (correct at index 0)
+  // 11. MCQ – correct feeling  (original order matches narration: b is correct)
   { name: "MCQ – Correct feeling", video: V_MCQ_R2_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_R2_OK, wrongVideo: V_MCQ_R2_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which is the correct way to express a feeling?",
-            options: [ { t: "I feel happy after shopping.", correct: true }, { t: "I am feel happy after shopping." } ], btn: "Next" } },
+            options: [ { t: "I am feel happy after shopping." }, { t: "I feel happy after shopping.", correct: true } ], btn: "Next" } },
 
   // 12. Let's practise
   { name: "Let's practise", video: V_PRACTICE,
@@ -589,15 +590,13 @@ let ctaEarly = null;   // { src, fn }: run fn once the clip `src` is within CTA_
 
 function fit(){
   // Demo: fit the 360x800 phone to the viewport.
-  // Mobile: fill the WIDTH (Math.max) so there's no side letterbox on narrow phones;
-  //   any vertical overflow is clipped evenly by the body's overflow:hidden.
+  // Mobile: contain mode — scale so the whole phone (incl. progress bar at top) is visible,
+  //   with ~1px breathing room; a bit of side letterbox is accepted so nothing gets cropped.
   // Desktop: cap at 1x and center with a small margin.
   const vw = innerWidth, vh = innerHeight;
   const mobile = vw <= 760;
-  const pad = mobile ? 0 : 32;
-  const s = mobile
-    ? Math.max(vw / 360, vh / 800)                      // mobile: fill viewport, no side gap
-    : Math.min(1, (vh - pad) / 800, (vw - pad) / 360);  // desktop: cap at native size
+  const pad = mobile ? 2 : 32;
+  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad) / 800, (vw - pad) / 360);
   const el = $("#stage");
   el.style.transform = `scale(${s})`;
   el.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;

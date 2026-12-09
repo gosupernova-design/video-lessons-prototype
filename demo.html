@@ -368,8 +368,13 @@
   /* /demo: MCQ option text is left-aligned inside each pill (default was centered) */
   .opt{justify-content:flex-start}
 
-  /* /demo: hide the fake wifi/battery icons in the phone status bar (just show the time) */
-  .status img{display:none}
+  /* /demo: drop the fake in-phone status bar entirely (9:30 clock + wifi icons were a double
+     status bar against the real device chrome). Shift the top-anchored chrome (close, progress
+     bar, replay) up into that reclaimed space so the lesson area starts higher. */
+  .status{display:none}
+  .close{top:22px}
+  .track,.prog-cps,.prog-fx{top:30px}
+  .replay{top:68px}
 
   /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
      artwork and show a simple dark screen with a real styled START LESSON button. */

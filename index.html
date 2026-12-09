@@ -84,7 +84,7 @@
   .play.hidden{opacity:0;transform:translate(-50%,-50%) scale(.6);pointer-events:none}
 
   /* ---------- floating card ---------- */
-  .card{position:absolute;left:12px;width:336px;bottom:50px;background:#12151e;border-radius:28px;box-shadow:inset 0 0 0 4px #23293b,0 8px 24px rgba(18,20,31,.25);padding:20px 24px;display:flex;flex-direction:column;gap:24px;z-index:6;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .card{position:absolute;left:12px;width:336px;bottom:50px;background:#12151e;border-radius:28px;box-shadow:inset 0 0 0 1px #23293b,0 8px 24px rgba(18,20,31,.25);padding:20px 24px;display:flex;flex-direction:column;gap:24px;z-index:6;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
   .card.out{transform:translateY(calc(100% + 60px));opacity:0}
   .card .q{font-weight:600;font-size:18px;line-height:normal;color:#fff}
   .card .q .te{font-family:'Anek Telugu',sans-serif;font-weight:600}
@@ -92,10 +92,10 @@
   .card .ex{font-weight:400;font-size:14px;color:#a0a4b8}
   /* ---------- quiz card (all question screens, Figma 5606:10887 / 10922 / 10960) ---------- */
   .card.quiz-card{left:19px;width:321px;min-height:352px;bottom:18px;border-radius:30px;padding:37px 19px 34px;gap:0;overflow:visible}
-  /* quiz card outline: blue #40B9F8, 1.5px inside stroke */
-  .card.quiz-card{box-shadow:inset 0 0 0 1.5px #333952,0 8px 24px rgba(18,20,31,.25)}
-  .card.rule-card{box-shadow:inset 0 0 0 1.5px #333952,0 8px 24px rgba(18,20,31,.25)}   /* rule cards: #333952 1.5px outline by default */
-  .rule-yellow .card.rule-card{box-shadow:inset 0 0 0 1.5px #ffc700,0 8px 24px rgba(18,20,31,.25)}   /* "Yellow" rule card option: yellow 1.5px inside stroke (default is the grey 4px outline) */
+  /* quiz card outline: #333952, 1px inside stroke */
+  .card.quiz-card{box-shadow:inset 0 0 0 1px #333952,0 8px 24px rgba(18,20,31,.25)}
+  .card.rule-card{box-shadow:inset 0 0 0 1px #333952,0 8px 24px rgba(18,20,31,.25)}   /* rule cards: #333952 1px outline by default */
+  .rule-yellow .card.rule-card{box-shadow:inset 0 0 0 1px #ffc700,0 8px 24px rgba(18,20,31,.25)}   /* "Yellow" rule card option: yellow 1px inside stroke */
   .qz-tag{position:absolute;z-index:2;left:28px;top:-13px;width:86px;height:28px;border-radius:64.86px;background:#333952;padding-left:34px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
   .qz-tag .qz-lbl{position:relative}
   .qz-ico{position:absolute;left:-9px;top:-8px;width:38.104px;height:44.913px;display:flex;align-items:center;justify-content:center}
@@ -423,7 +423,7 @@
   <p class="sub">Click a step to jump. Steps without a video use a 3-second timer in place of Nova speaking.</p>
   <div class="ctrls">
     <div class="ctrl"><b>Progress</b>
-      <div class="seg" id="pbStyle"><button data-v="classic">Classic</button><button data-v="checkpoints">Steps</button></div></div>
+      <div class="seg" id="pbStyle"><button data-v="classic">Classic</button><button data-v="checkpoints">Rules</button><button data-v="questions">Quiz</button></div></div>
     <div class="ctrl"><b>Before</b>
       <div class="seg" id="baMode"><button data-v="off">Hide</button><button data-v="on">Show</button></div></div>
     <div class="ctrl"><b>Card</b>
@@ -654,14 +654,18 @@ const PROG_GROW_MS = 200, PROG_SLIDE_MS = 450;
 let progTimers = [];
 // Checkpoints style: every numbered rule (rule cards without a tag) is a circle on the bar, placed where the fill
 // ends on that rule's screen. A circle turns green (and pops) once the fill reaches it.
+// Questions style ("Quiz"): the same circles, numbered per question instead of per rule. A question's circle turns
+// green when that question is answered right (with the bar's cheer), or once the learner has moved past it.
 function buildCheckpoints(){
   const L = STEPS.filter(x => x.video), box = $("#progCps"); let n = 0;
-  box.innerHTML = L.map((x, k) => x.card && x.card.type === "rule" && !x.card.tag
-    ? `<span class="cp" data-at="${(k + 1) / L.length * 100}" style="left:${(k + 1) / L.length * 100}%">${++n}</span>` : "").join("");
+  const isCp = pbStyle === "questions" ? (x => x.card && x.card.type === "mcq") : (x => x.card && x.card.type === "rule" && !x.card.tag);
+  box.innerHTML = L.map((x, k) => isCp(x)
+    ? `<span class="cp" data-at="${(k + 1) / L.length * 100}" data-step="${STEPS.indexOf(x)}" style="left:${(k + 1) / L.length * 100}%">${++n}</span>` : "").join("");
 }
 function updateCheckpoints(pct, animate){
   document.querySelectorAll("#progCps .cp").forEach(c => {
-    const done = +c.dataset.at <= pct + .01, was = c.classList.contains("done");
+    const pending = pbStyle === "questions" && +c.dataset.step === cur && qState !== 1;   // current question not yet answered right
+    const done = +c.dataset.at <= pct + .01 && !pending, was = c.classList.contains("done");
     c.classList.toggle("done", done);
     if (done && !was && animate){ c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); }
   });
@@ -669,7 +673,8 @@ function updateCheckpoints(pct, animate){
 let pbStyle = localStorage.getItem("pbStyle") || "classic";
 function setPbStyle(v){
   pbStyle = v; localStorage.setItem("pbStyle", v);
-  document.body.classList.toggle("pb-checkpoints", v === "checkpoints");
+  document.body.classList.toggle("pb-checkpoints", v === "checkpoints" || v === "questions");
+  buildCheckpoints(); updateCheckpoints(parseFloat($("#fill").style.width) || 0, false);
   document.querySelectorAll("#pbStyle button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
 function setProgress(){   // only the video-lesson steps count
@@ -810,6 +815,7 @@ function cheerProgress(){
   [track, fx].forEach(el => el.classList.remove("cheer", "on"));
   void track.offsetWidth;
   track.classList.add("cheer"); fx.classList.add("on");
+  if (pbStyle === "questions") updateCheckpoints(pct, true);   // the question's circle turns green and pops
 }
 // Delight option: on a right answer a 👍 pops out of the correct option and flies in an arc to the end of the
 // progress-bar fill; the bar cheers when it lands
@@ -839,6 +845,17 @@ function flyThumb(fromEl, done, delay = 0, bow = 60, kind = delight){
   const anim = el.animate(frames, { duration: 1100, delay, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
   anim.onfinish = () => { el.animate([{ opacity: .9, transform: frames.at(-1).transform }, { opacity: 0, transform: frames.at(-1).transform.replace(/scale\([^)]*\)/, "scale(.2)") }], { duration: 140, fill: "forwards" }).onfinish = () => el.remove(); done && done(); };
 }
+// How many 👍 fly for a right answer: they double from question to question (1, 2, 4) and stay at 4 in the middle,
+// and the last question of the lesson is a finale of 10. Works for any number of questions:
+//   3 questions → 1, 2, 10   ·   5 → 1, 2, 4, 4, 10   ·   8 → 1, 2, 4, 4, 4, 4, 4, 10
+const THUMB_MID_MAX = 4, THUMB_FINALE = 10;
+function thumbCount(){
+  const qs = STEPS.map((x, i) => x.card && x.card.type === "mcq" ? i : -1).filter(i => i >= 0);
+  const k = qs.indexOf(cur);                       // 0-based position of this question in the lesson
+  if (k < 0) return 1;
+  if (k === qs.length - 1) return THUMB_FINALE;    // last question
+  return Math.min(2 ** k, THUMB_MID_MAX);
+}
 function answer(picked){
   const s = STEPS[cur], c = s.card;
   if (answered || !c || c.type !== "mcq") return; answered = true;
@@ -851,16 +868,16 @@ function answer(picked){
     else if (k === picked) o.classList.add("wrong");
   });
   $("#fill").classList.toggle("right", ok);
+  qState = ok ? 1 : 2; renderPanel(); renderBefore();
   if (ok){
     playCorrectSound();
     const rightOpt = card.querySelectorAll(".opt")[c.options.findIndex(o => o.correct)];
-    const lastQ = cur === STEPS.map(x => x.card && x.card.type).lastIndexOf("mcq");
     const fly = (delight === "thumb" || delight === "tick") && rightOpt;
-    if (fly && lastQ){   // last question: a stream of 10, one after another
-      for (let n = 0; n < 10; n++) flyThumb(rightOpt, n === 0 || n === 9 ? cheerProgress : null, n * 120, 30 + (n % 3) * 35);
-    } else if (fly) flyThumb(rightOpt, cheerProgress); else cheerProgress();
+    if (fly){   // a stream of thumbCount() icons, 120ms apart on slightly different arcs; the bar cheers on the first and last landing
+      const n = thumbCount();
+      for (let j = 0; j < n; j++) flyThumb(rightOpt, j === 0 || j === n - 1 ? cheerProgress : null, j * 120, n === 1 ? 60 : 30 + (j % 3) * 35);
+    } else cheerProgress();
   } else playWrongSound();
-  qState = ok ? 1 : 2; renderPanel(); renderBefore();
   const fb = ok ? s.correctVideo : s.wrongVideo;
   if (fb){ media.classList.add("has-video"); ctaEarly = { src: fb, fn: revealCta }; load(fb); }
   else revealCta();

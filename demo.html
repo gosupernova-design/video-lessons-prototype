@@ -343,7 +343,8 @@
 
   /* ===== /demo overrides: hide chrome, show only the phone's inner screen ===== */
   html,body{height:100dvh}
-  body{background:#000;gap:0}
+  /* Body matches the phone's background so the contain-fit letterbox on the sides is invisible */
+  body{background:#0d0f16;gap:0}
   .panel,.before{display:none !important}
   .phone{border-radius:0 !important;box-shadow:none !important;background:#0d0f16 !important}
 

@@ -588,13 +588,15 @@ let cur = 0, timer = null, ctaTimer = null, ended = false, answered = false;
 let ctaEarly = null;   // { src, fn }: run fn once the clip `src` is within CTA_EARLY_S of its end
 
 function fit(){
-  // Demo: fit the 360x800 phone to the viewport. On mobile, fill it (can scale up).
-  // On desktop, cap at 1x and center with a small margin.
+  // Demo: fit the 360x800 phone to the viewport.
+  // Mobile: fill the WIDTH (Math.max) so there's no side letterbox on narrow phones;
+  //   any vertical overflow is clipped evenly by the body's overflow:hidden.
+  // Desktop: cap at 1x and center with a small margin.
   const vw = innerWidth, vh = innerHeight;
   const mobile = vw <= 760;
   const pad = mobile ? 0 : 32;
   const s = mobile
-    ? Math.min(vw / 360, vh / 800)                      // mobile: scale to fill (may be >1)
+    ? Math.max(vw / 360, vh / 800)                      // mobile: fill viewport, no side gap
     : Math.min(1, (vh - pad) / 800, (vw - pad) / 360);  // desktop: cap at native size
   const el = $("#stage");
   el.style.transform = `scale(${s})`;

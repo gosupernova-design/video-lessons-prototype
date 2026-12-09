@@ -353,12 +353,25 @@
   .media.img-step{background:#0d0f16}
   .media.img-step > img{display:block;position:absolute;left:0;top:0;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top center;max-width:100%;transform:none}
 
-  /* /demo: in Image mode, the default CSS hides the rule title/ex text. Tamil cards have no
-     Nova narration, so the text has to stay visible alongside the paper-clip picture. */
-  .rule-img .rl-text.has-img{display:flex}
+  /* /demo: rule cards show only the cheat sheet (the sheet itself contains the title + example,
+     so the card's own title/ex text was redundant). Default CSS already hides .rl-text.has-img
+     when body has .rule-img — no override needed here. */
 
   /* /demo: inline "Ex: ..." subtext inside a text card */
   .card .q .hint{display:block;margin-top:10px;font-size:14px;font-weight:400;color:#8c94ae}
+
+  /* /demo: intro title card is left-aligned (not centered) */
+  .title-card .tc-text{align-items:flex-start;text-align:left;margin-left:2.5px;width:288px}
+  .title-card .tc-title{white-space:normal}
+
+  /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
+     artwork and show a simple dark screen with a real styled START LESSON button. */
+  .ov-start img.bg{display:none}
+  .ov-start{background:#0d0f16}
+  .ov-start .txt{position:absolute;left:24px;right:24px;top:45%;width:auto;height:auto;background:none;text-align:center;transform:translateY(-50%)}
+  .ov-start .txt h2{color:#40b9f8;font:700 32px/1.15 'Roboto Condensed',sans-serif;height:auto}
+  .ov-start .txt p{font:400 16px/1.4 'Onest',sans-serif;color:#fff;margin:14px auto 0;width:auto}
+  .ov-start .go{background:#42ba8c;color:#12151e;font:600 16px/52px 'Onest',sans-serif;letter-spacing:.3px;text-align:center;border-radius:12px}
 </style>
 </head>
 <body>
@@ -381,11 +394,11 @@
 
     <div class="card out" id="card"></div>
 
-    <!-- Lesson start screen (from Figma "progress 9") -->
+    <!-- Lesson start screen -->
     <div class="ov ov-start" id="ovStart">
-      <img class="bg" src="assets/start.png" alt="Preposition of time – Start lesson">
-      <div class="txt"><h2>Preposition of time</h2><p>Learn the basics of prepositions of time.</p></div>
-      <button class="go" id="startBtn" aria-label="Start lesson"></button>
+      <img class="bg" src="assets/start.png" alt="Start lesson">
+      <div class="txt"><h2>Opinions &amp; Feelings</h2><p>Learn how to share what you think and what you feel.</p></div>
+      <button class="go" id="startBtn" aria-label="Start lesson">START LESSON</button>
     </div>
     <!-- Transition screen -->
     <div class="ov ov-trans" id="ovTrans">
@@ -488,31 +501,31 @@ const STEPS = [
   { name: "What is an opinion?", video: V_WHAT_OPI,
     card: { type: "text", html: "Opinion-ன்னா என்ன?<span class='hint'>Ex: I think the movie is good.</span>", btn: "Got it!" } },
 
-  // 3. MCQ – which is an opinion?
+  // 3. MCQ – which is an opinion?  (correct at index 0)
   { name: "MCQ – Which is an opinion?", video: V_MCQ_OPI_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_OPI_OK, wrongVideo: V_MCQ_OPI_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which of the following is an opinion?",
-            options: [ { t: "I feel tired." }, { t: "I think the food is tasty.", correct: true } ], btn: "Next" } },
+            options: [ { t: "I think the food is tasty.", correct: true }, { t: "I feel tired." } ], btn: "Next" } },
 
   // 4. What is a feeling?
   { name: "What is a feeling?", video: V_WHAT_FEEL,
     card: { type: "text", html: "Feeling-ன்னா என்ன?<span class='hint'>Ex: I feel happy after running.</span>", btn: "Got it!" } },
 
-  // 5. MCQ – which is a feeling?
+  // 5. MCQ – which is a feeling?  (correct at index 1)
   { name: "MCQ – Which is a feeling?", video: V_MCQ_FEEL_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_FEEL_OK, wrongVideo: V_MCQ_FEEL_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which of the following is a feeling?",
-            options: [ { t: "I feel scared.", correct: true }, { t: "I think the phone is expensive." } ], btn: "Next" } },
+            options: [ { t: "I think the phone is expensive." }, { t: "I feel scared.", correct: true } ], btn: "Next" } },
 
   // 6. Adjectives help us…
   { name: "Adjectives help us express", video: V_ADJ,
     card: { type: "text", html: "Adjectives, opinions-யும் feelings-யும் express பண்ணறதுக்கு help பண்ணது.<span class='hint'>Ex: good, happy, tasty, scared</span>", btn: "Okay!" } },
 
-  // 7. MCQ – which is an adjective?
+  // 7. MCQ – which is an adjective?  (correct at index 0)
   { name: "MCQ – Which is an adjective?", video: V_MCQ_ADJ_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_ADJ_OK, wrongVideo: V_MCQ_ADJ_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which one is an adjective?",
-            options: [ { t: "movie" }, { t: "happy", correct: true } ], btn: "Next" } },
+            options: [ { t: "happy", correct: true }, { t: "movie" } ], btn: "Next" } },
 
   // 8. Rule 1 — opinion structure (cheat sheet #26)
   { name: "Rule 1 – Opinion structure", video: V_RULE_OPI,
@@ -520,7 +533,7 @@ const STEPS = [
             ex: "Ex. I think the soup is tasty.",
             img: SHEET_OPI, btn: "Understood!" } },
 
-  // 9. MCQ – correct opinion
+  // 9. MCQ – correct opinion  (correct at index 1)
   { name: "MCQ – Correct opinion", video: V_MCQ_R1_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_R1_OK, wrongVideo: V_MCQ_R1_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which is the correct way to express an opinion?",
@@ -532,27 +545,15 @@ const STEPS = [
             ex: "Ex. I feel calm after meditating.",
             img: SHEET_FEEL, btn: "Understood!" } },
 
-  // 11. MCQ – correct feeling
+  // 11. MCQ – correct feeling  (correct at index 0)
   { name: "MCQ – Correct feeling", video: V_MCQ_R2_Q, unlockAfterMs: 2000,
     correctVideo: V_MCQ_R2_OK, wrongVideo: V_MCQ_R2_X, idleVideo: V_WAITING,
     card: { type: "mcq", q: "Which is the correct way to express a feeling?",
-            options: [ { t: "I am feel happy after shopping." }, { t: "I feel happy after shopping.", correct: true } ], btn: "Next" } },
+            options: [ { t: "I feel happy after shopping.", correct: true }, { t: "I am feel happy after shopping." } ], btn: "Next" } },
 
   // 12. Let's practise
   { name: "Let's practise", video: V_PRACTICE,
     card: { type: "text", html: "இப்ப practice பண்ணலாம்.", btn: "Continue" } },
-
-  // 13. Practice MCQ 1 — opinion fill-in (hint: cheat sheet #26)
-  { name: "Practice – I ___ the phone is expensive", image: SHEET_OPI, unlockAfterMs: 800,
-    card: { type: "mcq", q: "Correct word ஐ choose பண்ணுங்க: I ____ the phone is expensive.",
-            options: [ { t: "feeling" }, { t: "think", correct: true }, { t: "am" }, { t: "thinking" } ],
-            btn: "Check" } },
-
-  // 14. Practice MCQ 2 — feeling fill-in (hint: cheat sheet #25)
-  { name: "Practice – I feel ___ after running", image: SHEET_FEEL, unlockAfterMs: 800,
-    card: { type: "mcq", q: "Correct word ஐ choose பண்ணுங்க: I feel ____ after running.",
-            options: [ { t: "happily" }, { t: "happy", correct: true }, { t: "happiness" }, { t: "happier" } ],
-            btn: "Check" } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */

@@ -351,11 +351,14 @@
      per-step chat images in the media area (step.image), contained with letterbox. */
   .media > img{display:none}
   .media.img-step{background:#0d0f16}
-  .media.img-step > img{display:block;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;max-width:100%;transform:none}
+  .media.img-step > img{display:block;position:absolute;left:0;top:0;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top center;max-width:100%;transform:none}
 
   /* /demo: in Image mode, the default CSS hides the rule title/ex text. Tamil cards have no
      Nova narration, so the text has to stay visible alongside the paper-clip picture. */
   .rule-img .rl-text.has-img{display:flex}
+
+  /* /demo: inline "Ex: ..." subtext inside a text card */
+  .card .q .hint{display:block;margin-top:10px;font-size:14px;font-weight:400;color:#8c94ae}
 </style>
 </head>
 <body>
@@ -438,54 +441,118 @@ const NO_VIDEO_MS = 3000;
 const QUESTION_IDLE = "assets/v5-idle.mp4"; // loops after every question video
 const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the video ends
 
-// /demo content: Tamil "Prepositions of Time" lesson — real content from the production chat_lesson.
-// One Tamil intro video plays on the Intro step; everything after is image + card, no video.
-const V_TA_INTRO = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/01a212fa-844b-75ff-9822-a72de3381cd0-6ad3ddf3dbfe5e440d377a7b5b5498a9.mp4";
-const IMG_CHART   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/800e661b-7516-41d8-80a3-66130b792026-OpenAI-Playground-2025-11-12-at-18.17.24-(1).png";
-const IMG_AT      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/1628308a-19f7-42d3-bd31-da30f17e443a-Prepositions-of-time---specific.png";
-const IMG_ON      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/eb11febe-4a43-4a88-a89b-9f797d7ed444-Prepositions-of-time---day.png";
-const IMG_IN      = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/a5ae5661-9264-4c19-8898-dc3dfc9c0afd-Prepositions-of-time---month.png";
-const IMG_NONE    = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/6bdf2550-9453-430e-acc5-1a77367cb65c-Prepositions-of-place---country-(1).png";
-const IMG_PRACT   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/4e4fe8a9-6b36-4791-a689-3eeef7bfb939-Prepositions-of-time---month-(2).png";
+// /demo content: Tamil "Opinions and Feelings" lesson from the production flow.
+// Each step has its own Tamil video (video_media / video_mcq from the content JSON).
+// Two rule cards use the matching curriculum cheat sheets; the same sheets show as hint
+// images on the two final practice MCQs.
+const V_BASE  = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/";
+const V_INTRO     = V_BASE + "01a24677-bef5-741e-80eb-703ba84ce71a-d101768793583f45f1cdafcc70179be7.mp4";  // "Today let's learn..."
+const V_WHAT_OPI  = V_BASE + "01a2509c-ce70-76a3-92d4-e871b6052f2e-8d6e4ccc2dddb580aee93f19c60c45c9.mp4";  // What is an opinion?
+const V_MCQ_OPI_Q = V_BASE + "01a24677-9b50-76ac-b81c-3b914397d8af-406d342c135ddc90b9f87b4c09e1cdfd.mp4";
+const V_MCQ_OPI_OK= V_BASE + "01a24677-9b1d-774c-ad30-ed29280c9486-a26896fde48aefa7041843061d36b9af.mp4";
+const V_MCQ_OPI_X = V_BASE + "01a24677-bc8f-7349-b25f-82883b43636f-a3bf98e9c4f529318242e53ac79c2f85.mp4";
+const V_WHAT_FEEL = V_BASE + "01a24677-dc8b-7068-8a71-b62f925ccbf9-f37e1bc8a8ac9d6bd9c7694b7938a061.mp4";  // What is a feeling?
+const V_MCQ_FEEL_Q = V_BASE + "01a24677-71c2-75ea-a469-314e29d342ee-2207db98a92b0a61d2c0481c39067a7c.mp4";
+const V_MCQ_FEEL_OK= V_BASE + "01a24691-ae12-76c8-b88a-50a3b64f098e-8595ff639c605d39c54e7f7eaeaf0ac6.mp4";
+const V_MCQ_FEEL_X = V_BASE + "01a24677-f3b6-742c-8f50-e4d25e563ef5-e7fb7630854fdc9324b62f37cdd9dafa.mp4";
+const V_ADJ      = V_BASE + "01a2501e-e64c-74b8-ac8d-9d90161c7bec-732897ba5b99b3a8edef90e3e24c63c2.mp4";  // Adjectives help us…
+const V_MCQ_ADJ_Q = V_BASE + "01a24677-e925-72fb-8bb7-2f77407bdcbc-176122783bb2a279ef77d23ee602a0d1.mp4";
+const V_MCQ_ADJ_OK= V_BASE + "01a24677-edb0-758b-b50b-431b57a10526-76af5b185bc26e00e318c55cef6ae9b0.mp4";
+const V_MCQ_ADJ_X = V_BASE + "01a24677-8ff2-72ea-8bab-6e127251504d-5295809bf6e59aa3d4dc6c0f6211638e.mp4";
+const V_RULE_OPI  = V_BASE + "01a24677-a320-752a-ae69-9ade4b7a61c8-8a1a28435cea1704773d3fdf61932abf.mp4";  // Rule 1 video
+const V_MCQ_R1_Q  = V_BASE + "01a24677-8c19-7611-ae38-5a0dc2c69547-1114d54ae2dc708032eb36aa2787954b.mp4";
+const V_MCQ_R1_OK = V_BASE + "01a24677-6d39-7077-a666-a5ece9121825-887455c029ad89c04c17393996e96b1f.mp4";
+const V_MCQ_R1_X  = V_BASE + "01a24677-df6b-73ab-b9aa-77b14c4dd135-f1ca85ffcf4fe6c1e5b6efb6d4591caa.mp4";
+const V_RULE_FEEL = V_BASE + "01a24677-e7d7-77d4-b23c-c621c8ee8325-577481f23cd1e6a20a0e6e927d1c27c1.mp4";  // Rule 2 video
+const V_MCQ_R2_Q  = V_BASE + "01a24677-a0f2-759e-b9f2-b5ad2955e52b-38b0085d43b17c010696d11c2ac9a0f9.mp4";
+const V_MCQ_R2_OK = V_BASE + "01a24677-a6d3-75ad-b2a9-c31fce419a5b-6652dc7b390b549202202a92fd30bb0c.mp4";
+const V_MCQ_R2_X  = V_BASE + "01a24677-819d-74a8-9b51-88d3cc25b185-58ea65097af5338fc942b6e9e6abcd84.mp4";
+const V_PRACTICE  = V_BASE + "01a24677-9b15-75cd-a4f8-cb9d0c6ff252-a6e4b88e87399d70a75014ab587be9dd.mp4";  // Let's practise
+const V_WAITING   = V_BASE + "01a12043-d2b0-72cc-804c-f59afbf7fb6c-df00dabe5df115b599b78dfd001c908a.mp4";  // shared idle loop
+
+const SHEET_OPI   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/01a250da-0fbf-735a-8217-cd3d6fb79ce6-Copy-of-CURRICULUM-CHEAT-SHEET-(26).png";
+const SHEET_FEEL  = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/01a250da-710f-7787-a79f-fefaf79c8884-Copy-of-CURRICULUM-CHEAT-SHEET-(25).png";
 
 const STEPS = [
   { name: "Start lesson", screen: "start" },
   { name: "Transition – Learn Rule", screen: "transition", autoMs: 1800 },
-  { name: "Intro – Tamil video", video: V_TA_INTRO, replayAfterEnd: true,
-    card: { type: "title", icon: "assets/intro-icon-theory.svg", title: "Prepositions of Time",
-            sub: "Time பத்தின prepositions அ கத்துக்கலாம்", btn: "Start", lockUntilEnd: true } },
-  { name: "Msg 1 – What are prepositions of time", image: IMG_CHART,
-    card: { type: "text", html: "Prepositions of Time பத்தி கத்துக்கலாம். இந்த words எப்போ ஏதோ ஒண்ணு நடக்குதுன்னு நமக்கு சொல்லும். உதாரணமா [\"at 5 PM\"] ல இங்க [\"at\"] தான் preposition of time.", btn: "Got it!" } },
-  { name: "MCQ 1 – What does prep of time tell us",
-    card: { type: "mcq", q: "Preposition of time நமக்கு என்ன சொல்லுது?",
-            options: [ { t: "எங்கே ஒன்று happen ஆகிறது" }, { t: "ஏதாவது happen ஆகும்போது", correct: true } ], btn: "Next" } },
-  { name: "Msg 3 – Three prepositions", image: IMG_CHART,
-    card: { type: "text", html: "[\"at\"], [\"on\"], [\"in\"] — இந்த மூணும் தான் ரொம்ப முக்கியமான prepositions. எப்போ என்ன use பண்றதுன்னு பாக்கலாம் 👇", btn: "Okay!" } },
-  { name: "Rule 1 – at for exact times",
-    card: { type: "rule", title: "Exact times முன்னாடி [\"at\"] அ use பண்ணுங்க.", ex: "Ex. Meet me [at] 3 PM.", img: IMG_AT, btn: "Understood!" } },
-  { name: "MCQ Rule 1 – exact time", image: IMG_AT,
-    card: { type: "mcq", q: "Exact time க்கு முன்னாடி எந்த preposition வரும்?",
-            options: [ { t: "at", correct: true }, { t: "on" } ], btn: "Next" } },
-  { name: "Rule 2 – on for day/date",
-    card: { type: "rule", title: "Day அல்லது date முன்னாடி [\"on\"] use பண்ணுங்க.", ex: "Ex. See you [on] Friday.", img: IMG_ON, btn: "Got it!" } },
-  { name: "MCQ Rule 2 – day/date", image: IMG_ON,
-    card: { type: "mcq", q: "Day அல்லது date முன்னாடி எந்த preposition வரும்?",
-            options: [ { t: "at" }, { t: "on", correct: true } ], btn: "Next" } },
-  { name: "Rule 3 – in for month/year",
-    card: { type: "rule", title: "Month அல்லது year முன்னாடி [\"in\"] அ use பண்ணுங்க.", ex: "Ex. I was born [in] 2000.", img: IMG_IN, btn: "Continue" } },
-  { name: "MCQ Rule 3 – month/year", image: IMG_IN,
-    card: { type: "mcq", q: "மாசம் அல்லது வருஷம் முன்னாடி எந்த preposition use பண்றோம்?",
-            options: [ { t: "in", correct: true }, { t: "on" } ], btn: "Next" } },
-  { name: "Rule 4 – no preposition",
-    card: { type: "rule", title: "today, tomorrow, yesterday — இதுக்கு [preposition தேவையில்ல].", ex: "Ex. I'll see you [tomorrow].", img: IMG_NONE, btn: "Continue" } },
-  { name: "MCQ Rule 4 – no preposition", image: IMG_NONE,
-    card: { type: "mcq", q: "எந்த time expressions க்கு preposition வேண்டாம்?",
-            options: [ { t: "today, tomorrow, yesterday", correct: true }, { t: "5 PM, Monday, June" } ], btn: "Next" } },
-  { name: "Wrap-up – rules done",
-    card: { type: "text", html: "Cool, நீங்க rules ஐ புரிஞ்சுக்கிட்டீங்க. இப்போ மறக்காம இருக்கணும்னா [practice] பண்ணலாம்.", btn: "Continue" } },
-  { name: "Practice – I will sleep at 11PM", image: IMG_PRACT,
-    card: { type: "mcq", q: "கீழ இருக்க image ஐ பாத்து preposition ஐ சரியா use பண்ற sentence ஐ choose பண்ணுங்க.",
-            options: [ { t: "I will sleep at 11PM", correct: true }, { t: "I will sleep in 11PM" } ], btn: "Check" } },
+
+  // 1. Intro — "Today let's learn how to express opinions and feelings."
+  { name: "Intro – Opinions and Feelings", video: V_INTRO, replayAfterEnd: true,
+    card: { type: "title", icon: "assets/intro-icon-theory.svg",
+            title: "Opinions & Feelings",
+            sub: "இன்னைக்கு, opinions-யும் feelings-யும் எப்படி சொல்லுறதுன்னு கத்துக்கலாம்",
+            btn: "Let's start!", lockUntilEnd: true } },
+
+  // 2. What is an opinion?
+  { name: "What is an opinion?", video: V_WHAT_OPI,
+    card: { type: "text", html: "Opinion-ன்னா என்ன?<span class='hint'>Ex: I think the movie is good.</span>", btn: "Got it!" } },
+
+  // 3. MCQ – which is an opinion?
+  { name: "MCQ – Which is an opinion?", video: V_MCQ_OPI_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_OPI_OK, wrongVideo: V_MCQ_OPI_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which of the following is an opinion?",
+            options: [ { t: "I feel tired." }, { t: "I think the food is tasty.", correct: true } ], btn: "Next" } },
+
+  // 4. What is a feeling?
+  { name: "What is a feeling?", video: V_WHAT_FEEL,
+    card: { type: "text", html: "Feeling-ன்னா என்ன?<span class='hint'>Ex: I feel happy after running.</span>", btn: "Got it!" } },
+
+  // 5. MCQ – which is a feeling?
+  { name: "MCQ – Which is a feeling?", video: V_MCQ_FEEL_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_FEEL_OK, wrongVideo: V_MCQ_FEEL_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which of the following is a feeling?",
+            options: [ { t: "I feel scared.", correct: true }, { t: "I think the phone is expensive." } ], btn: "Next" } },
+
+  // 6. Adjectives help us…
+  { name: "Adjectives help us express", video: V_ADJ,
+    card: { type: "text", html: "Adjectives, opinions-யும் feelings-யும் express பண்ணறதுக்கு help பண்ணது.<span class='hint'>Ex: good, happy, tasty, scared</span>", btn: "Okay!" } },
+
+  // 7. MCQ – which is an adjective?
+  { name: "MCQ – Which is an adjective?", video: V_MCQ_ADJ_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_ADJ_OK, wrongVideo: V_MCQ_ADJ_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which one is an adjective?",
+            options: [ { t: "movie" }, { t: "happy", correct: true } ], btn: "Next" } },
+
+  // 8. Rule 1 — opinion structure (cheat sheet #26)
+  { name: "Rule 1 – Opinion structure", video: V_RULE_OPI,
+    card: { type: "rule", title: "I think the [movie] is [good].",
+            ex: "Ex. I think the soup is tasty.",
+            img: SHEET_OPI, btn: "Understood!" } },
+
+  // 9. MCQ – correct opinion
+  { name: "MCQ – Correct opinion", video: V_MCQ_R1_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_R1_OK, wrongVideo: V_MCQ_R1_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which is the correct way to express an opinion?",
+            options: [ { t: "I thinking the movie is good." }, { t: "I think the movie is good.", correct: true } ], btn: "Next" } },
+
+  // 10. Rule 2 — feeling structure (cheat sheet #25)
+  { name: "Rule 2 – Feeling structure", video: V_RULE_FEEL,
+    card: { type: "rule", title: "I feel [good] before/after [running].",
+            ex: "Ex. I feel calm after meditating.",
+            img: SHEET_FEEL, btn: "Understood!" } },
+
+  // 11. MCQ – correct feeling
+  { name: "MCQ – Correct feeling", video: V_MCQ_R2_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_R2_OK, wrongVideo: V_MCQ_R2_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which is the correct way to express a feeling?",
+            options: [ { t: "I am feel happy after shopping." }, { t: "I feel happy after shopping.", correct: true } ], btn: "Next" } },
+
+  // 12. Let's practise
+  { name: "Let's practise", video: V_PRACTICE,
+    card: { type: "text", html: "இப்ப practice பண்ணலாம்.", btn: "Continue" } },
+
+  // 13. Practice MCQ 1 — opinion fill-in (hint: cheat sheet #26)
+  { name: "Practice – I ___ the phone is expensive", image: SHEET_OPI, unlockAfterMs: 800,
+    card: { type: "mcq", q: "Correct word ஐ choose பண்ணுங்க: I ____ the phone is expensive.",
+            options: [ { t: "feeling" }, { t: "think", correct: true }, { t: "am" }, { t: "thinking" } ],
+            btn: "Check" } },
+
+  // 14. Practice MCQ 2 — feeling fill-in (hint: cheat sheet #25)
+  { name: "Practice – I feel ___ after running", image: SHEET_FEEL, unlockAfterMs: 800,
+    card: { type: "mcq", q: "Correct word ஐ choose பண்ணுங்க: I feel ____ after running.",
+            options: [ { t: "happily" }, { t: "happy", correct: true }, { t: "happiness" }, { t: "happier" } ],
+            btn: "Check" } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */

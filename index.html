@@ -476,6 +476,10 @@
   .specs{display:none;width:100%;padding:16px 24px 48px;border-top:1px solid #1f2433}
   .main{justify-content:flex-start}
   .specs{display:block!important}
+  body:not(.view-docs) .specs{display:none!important}
+  body.view-docs .screens{display:none}
+  body.view-docs .specs{border-top:0;padding-top:8px}
+  .seg.seg-view{width:180px}
   .sp-title{font:700 28px/1.2 'Onest',sans-serif;color:#fff;margin:16px 0 24px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
   .sp-title span{font-weight:400;font-size:14px;color:#8c94ae}
   .sp-grid{display:flex;flex-wrap:wrap;gap:40px 32px;align-items:flex-start;justify-content:flex-start}
@@ -614,6 +618,23 @@
   /* no grey descriptions or Design / Wireframe captions in the Progress Bar and Cards sections */
   .sp-title > span,.sp-h > span:not(.sp-num),.specs .sp-sub{display:none!important}
   .sp-cards-title{margin-top:0;padding-top:40px;border-top:1px solid #333952}
+
+  /* Edge Cases section */
+  .ec-wrap{margin-top:56px}
+  .sp-sec{padding-top:40px;border-top:1px solid #333952;margin-top:0}
+  .ec{margin:0 0 48px}
+  .ec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ec-h > b{font:700 18px/1.2 'Onest',sans-serif;color:#fff}
+  .ec-hh{font-size:13px;color:#bfc4d6;margin-left:6px}.ec-hh b{color:#fff}
+  .ec-desc{margin:10px 0 16px;max-width:760px;font-size:14px;line-height:1.5;color:#e4e6ee}
+  .ec-pair{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+  .ec-stage{position:relative;width:360px;padding:76px 0 24px;border-radius:16px;box-sizing:border-box}
+  .ec-stage.d{background:#0d0f16;border:1px dashed #2a3045}
+  .ec-stage.wire{background:#e9ebf0}
+  .ec-stage button{pointer-events:none}
+  .ec-stack{width:360px;margin:10px 0 0;font-size:12px;line-height:1.5;color:#e4e6ee}
+  .ec-stack i{font-style:normal;color:#ff8a8a;font-weight:600}
+  .ec-stack b{color:#fff}
   /* spacing markers on card wireframes: red bands for every padding and gap, with its size in pt */
   .wsp{position:absolute;z-index:8;pointer-events:none;background:rgba(240,82,82,.13);box-sizing:border-box}
   .wsp.v{left:0;right:0;border-top:1px dashed rgba(240,82,82,.55);border-bottom:1px dashed rgba(240,82,82,.55)}
@@ -724,7 +745,9 @@
 <aside class="panel">
   <h1>Opinions &amp; Feelings – Tamil</h1>
   <p class="sub">Click a step to jump. Questions open to their 3 states: question, right answer, wrong answer. The panel is hidden on phones.</p>
-  <div class="ctrls"><div class="ctrl"><b>Wireframe</b>
+  <div class="ctrls"><div class="ctrl"><b>View</b>
+    <div class="seg seg-view" id="viewMode"><button data-v="flow">User flow</button><button data-v="docs">Documentation</button></div></div>
+    <div class="ctrl"><b>Wireframe</b>
     <div class="seg" id="wfMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
   <ol id="steps"></ol>
   <button class="restart" id="restart">Restart flow</button>
@@ -945,8 +968,20 @@ $("#steps").addEventListener("click", e => {
   }
   const li = e.target.closest("li"); if (!li) return;
   const st = li.dataset.state ? +li.dataset.state : 0;
+  if (view !== "flow") setView("flow");   // jumping to a step shows the user flow
   go(+li.dataset.i, st ? { answer: st === 1 ? "right" : "wrong" } : {});
 });
+/* View switch in the control panel: User flow (phone + wireframe) or Documentation (Progress Bar, Cards, Edge Cases) */
+let view = localStorage.getItem("view") || "flow";
+function setView(v){
+  view = v; localStorage.setItem("view", v);
+  document.body.classList.toggle("view-docs", v === "docs");
+  document.querySelectorAll("#viewMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#main").scrollTop = 0;
+  if (v === "docs"){ video.pause(); renderSpecs(); }   // measured while visible
+  else { fit(); renderWF(); if (STEPS[cur] && STEPS[cur].video) video.play().catch(() => {}); }
+}
+document.querySelectorAll("#viewMode button").forEach(b => b.onclick = () => setView(b.dataset.v));
 $("#restart").onclick = () => go(0);
 
 /* ===== Wireframe view: measures the live phone and draws its zones with sizes in pt (1 CSS px of the 360×800 frame = 1 pt) ===== */
@@ -1284,6 +1319,64 @@ function renderSpecs(){
       col.querySelectorAll(".sp-try button").forEach(x => x.classList.toggle("on", x === b));
       renderSpecCol(col, +b.dataset.s);
     });
+  });
+  renderEdgeCases(host);
+}
+
+// ---- Edge Cases section (after Cards): each edge case's description, design and annotated wireframe ----
+const EDGE_CASES = [
+  { num: "1.1", sample: 1, rows: ["Title + description", "CTA"], title: "Generic Content Intro · 2-line title, 3-line description",
+    desc: () => "The title wraps to 2 lines and the description to 3. The card grows upward from 222 pt; TP, the 20 pt gap to the CTA and BP stay the same." },
+  { num: "1.2", fit: true, rows: ["Title", "Body", "CTA"], title: "Generic content · text at the 320 pt max",
+    desc: (n, h) => `A 1-line title and as much body as fits under the 320 pt max: one more line would pass it, so the card stops at ${h} pt. Cards don't scroll, so this is the most text that fits: ${n} characters of body (about 175 with a 2-line title).` },
+  { num: "2", sample: 1, rows: ["Question", "Option", "Option", "Next"], title: "MCQ · 2-line options",
+    desc: () => "Both options are wider than one 240 pt line (more than about 30 characters), so each wraps to 2 lines and grows from 48 to 64 pt. The card grows upward from 320 to 352 pt, 32 over the max." },
+  { num: "3", sample: 2, rows: ["Picture", "CTA"], title: "Rule card with image · tall picture",
+    desc: () => "The tallest sample picture, 290 × 130, shown at 288 × 129. The card grows upward to 287 pt. A picture taller than 162 pt at 288 wide would pass the 320 max, so keep pictures under that." }];
+const EC_FILL = "Ex: I think the movie is really good because the story is funny and the actors are great. She feels happy after shopping with her friends on the weekend. We think the food at this place is tasty but the service is slow, and they feel tired after the long trip home.";
+function renderEdgeCases(host){
+  const wrap = document.createElement("div"); wrap.className = "ec-wrap";
+  wrap.innerHTML = `<p class="sp-title sp-sec">Edge Cases</p>` + EDGE_CASES.map((ec, k) => {
+    const sc = SPEC_CARDS.find(x => x.num === ec.num);
+    return `<section class="ec" data-k="${k}"><div class="ec-h"><span class="sp-num">${ec.num}</span><b>${ec.title}</b><span class="ec-hh"></span></div>
+      <p class="ec-desc"></p>
+      <div class="ec-pair"><div class="ec-stage d"><div class="card ${sc.cls}"></div></div>
+        <div><div class="ec-stage wire"></div><p class="ec-stack"></p></div></div></section>`; }).join("");
+  host.appendChild(wrap);
+  wrap.querySelectorAll(".ec").forEach(sec => {
+    const ec = EDGE_CASES[+sec.dataset.k], sc = SPEC_CARDS.find(x => x.num === ec.num), el = sec.querySelector(".ec-stage.d .card");
+    const base = Object.assign({}, sc.step.card, sc.tag ? { tag: sc.tag } : {});
+    const put = extra => { el.innerHTML = cardHTML(Object.assign({}, base, extra || {}));
+      el.querySelectorAll(".btn").forEach(b => { b.disabled = false; b.removeAttribute("id"); }); };
+    let bodyN = 0, idealH = 0;
+    const fit = () => {   // longest body (whole words) that keeps the card at or under 320 with nothing scrolling
+      const title = sc.step.card.html.split("<span")[0], words = EC_FILL.slice(4).split(" ");
+      let n = words.length;
+      const tryN = m => { put({ html: `${title}<span class='hint'><b class='ex-lbl'>Ex:</b> ${words.slice(0, m).join(" ").replace(/[,;]$/, ".")}</span>` });
+        const q = el.querySelector(".q"); return el.offsetHeight <= CARD_MAX_H && q.scrollHeight <= q.clientHeight + 1; };
+      while (n > 1 && !tryN(n)) n--;
+      bodyN = words.slice(0, n).join(" ").length;
+    };
+    const update = () => {
+      put(null); idealH = Math.round(el.offsetHeight);   // today's card, for the "before → after" height
+      el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", update, { once: true }); });
+      if (ec.fit) fit(); else put(sc.height.samples[ec.sample][1]);
+      const dst = sec.querySelector(".ec-stage.wire"); dst.innerHTML = ""; dst.appendChild(wireClone(el));
+      const wc = dst.querySelector(".card");
+      wc.querySelectorAll(".rl-paper").forEach(p => { if (p.offsetWidth) p.dataset.wire = `Image · ${Math.round(p.offsetWidth)} × ${Math.round(p.offsetHeight)} pt`; });
+      annotateWire(wc); annotateEdges(dst, wc);
+      const h = Math.round(el.offsetHeight);
+      sec.querySelector(".ec-hh").innerHTML = `${idealH} → <b>${h} pt</b> · ${pctH(h)}${h > CARD_MAX_H ? ` <em class="sp-over">+${h - CARD_MAX_H} over max</em>` : ""}`;
+      sec.querySelector(".ec-desc").textContent = ec.desc(bodyN, h);
+      // wireframe description: the vertical stack, top to bottom, from the markers
+      const bands = [...wc.querySelectorAll(":scope > .wsp.v")].map(b => ({ t: b.offsetTop, h: b.offsetHeight, l: b.textContent.trim() })).sort((a, b) => a.t - b.t);
+      const parts = [];
+      bands.forEach((b, i) => { parts.push(`<i>${b.l}</i>`);
+        const nx = bands[i + 1]; if (nx){ const rowH = Math.round(nx.t - (b.t + b.h)); if (rowH > 0) parts.push(`${ec.rows[i] || "Row"} ${rowH}`); } });
+      sec.querySelector(".ec-stack").innerHTML = `${parts.join(" · ")} = <b>${h} pt</b>`;
+    };
+    update(); document.fonts.ready.then(update);
+    el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", update, { once: true }); });
   });
 }
 // Cards view shows either the design or the wireframe of each card (toggle next to the "Cards" title)
@@ -1757,6 +1850,7 @@ setRuleClip(ruleClip);
 go(0);
 setWfMode(wfMode);
 renderSpecs();
+setView(view);
 </script>
 </body>
 </html>

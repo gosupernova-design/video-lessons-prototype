@@ -25,7 +25,10 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   card notes or Design / Wireframe captions in either section.
 - Progress Bar section (index.html, `progSpecHTML` / `wireProgSpec`, just above Cards): design: ▶ Replay of the Advance and Right answer (cheer) animations with timed steps, and a
   wireframe with sizes (close 24 × 24 at 16 / 22, track 200 × 8 centred at 30, circles Ø 20) plus a details list.
-- Cards section (index.html): always shown below the flow screens on the same page (scroll down; no View toggle) –
+- View switch (index.html, control panel, `setView`, saved in localStorage as `view`, default User flow): User flow
+  shows the phone (and its wireframe); Documentation shows the Progress Bar, Cards and Edge Cases sections instead,
+  pauses the video and re-measures the sections. Clicking a step in the panel switches back to User flow.
+- Cards section (index.html, in Documentation) –
   1.1 Generic Content Intro (title card, screen 3: icon on the top edge, centred title and subtitle, fixed 222pt) and
   1.2 Generic content (text card, screen 4) stacked in the first column, 2 MCQ, 3 Rule card with image (`num` on each
   `SPEC_CARDS` entry sets the order; cards sharing a whole number go in one `.sp-stack` column). Section numbers are white circles with
@@ -41,6 +44,11 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   bottom line and a taller Try sample grows the card upward. Clicking any part of a card (or its wireframe) opens a popover with its font,
   weight, size / line height and colour, or fill / outline / size / radius for boxes, read live from the rendered card
   (`renderSpecs`, `SPEC_CARDS`, `spDescribe`). Clicks are matched by position, since disabled buttons get no clicks.
+- Edge Cases section (index.html, `EDGE_CASES` / `renderEdgeCases`, after the Cards section): one block per edge case –
+  number + name, "today → edge" height, a short description, the design and the annotated wireframe side by side, and
+  under the wireframe its vertical stack (e.g. "36 TP · Question 58 · 16 · Option 64 · … · 36 BP = 352 pt"), all
+  measured live. Cases: 1.1 2-line title + 3-line description (222 → 276), 1.2 body filled to just under 320 (no scroll;
+  stops at 309 with ~215 chars), 2 MCQ 2-line options (320 → 352), 3 Rule tall picture 290 × 130 (230 → 287).
 - Card side spacing (index.html): every floating card (Generic content, Quiz, Rule, Title, All rules) sits 20pt from
   each screen edge (320pt wide on the 360 frame) with 16pt inner side padding; every row (title, body, options,
   picture, CTA) spans the 288pt content width, so it sits 16pt from both card sides (the quiz question is 288 wide).

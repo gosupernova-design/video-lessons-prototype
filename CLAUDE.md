@@ -8,7 +8,78 @@ Figma: file `G4v8PK7CVSaM2HdydtKviN`, section node `5164:240` (lesson screens);
 file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197` (LEARN transition).
 
 ## Files
-- `index.html` – the whole prototype (HTML + CSS + JS in one file). No build step.
+- `index.html` – the default page: the Tamil "Opinions & Feelings" demo, phone-only on phones, with a step-by-step
+  panel beside the phone on wide screens (click a step to jump; questions open to x.0 / x.1 / x.2). Built-in defaults:
+  Quiz progress circles, Image rule cards, 👍 Delight. `demo.html` just redirects here so old links keep working.
+- `prepositions.html` – the original "Preposition of time" prototype with the full control panel (Progress, Before,
+  Card, Content, Clip, Delight). Most notes below describe this file; index.html is a copy with demo overrides.
+- Each page is HTML + CSS + JS in one file. No build step.
+- Bottom safe area: every floating card (all types, both pages) sits `--safe-bottom` = 34pt above the bottom of the
+  360×800 frame. 34pt is the iOS home-indicator inset (iPhone X and later) and also covers Android gesture navigation
+  (24dp typical, up to 48dp). Change it in one place (`:root{--safe-bottom}`; index.html also has `SAFE_BOTTOM` in JS).
+- Wireframe (index.html, panel toggle "Wireframe" Off/On, saved in localStorage as `wfMode`, off by default): an annotated
+  wireframe of the current step to the left of the phone, like the Figma spec — 1 Top bar (close + progress), 2 Video,
+  3 Floating card, 4 Safe area — with a pt ruler on its left. It measures the live phone (`renderWF`), so it follows each
+  step, card height and answer state. Hidden on phones.
+- Section titles "Progress Bar" and "Cards" are 28pt with a divider line above Cards; no grey descriptions,
+  card notes or Design / Wireframe captions in either section.
+- Progress Bar section (index.html, `progSpecHTML` / `wireProgSpec`, just above Cards): design: ▶ Replay of the Advance and Right answer (cheer) animations with timed steps, and a
+  wireframe with sizes (close 24 × 24 at 16 / 22, track 200 × 8 centred at 30, circles Ø 20) plus a details list.
+- Cards section (index.html): always shown below the flow screens on the same page (scroll down; no View toggle) –
+  1.1 Generic Content Intro (title card, screen 3: icon on the top edge, centred title and subtitle, fixed 222pt) and
+  1.2 Generic content (text card, screen 4) stacked in the first column, 2 MCQ, 3 Rule card with image (`num` on each
+  `SPEC_CARDS` entry sets the order; cards sharing a whole number go in one `.sp-stack` column). Section numbers are white circles with
+  dark text (also the phone wireframe's 1–4). Order: "Cards" title, Design / Wireframe
+  toggle on the left (`setSpecShow`; opens on Wireframe when the panel's Wireframe switch is On, Design when Off,
+  and follows that switch), the three cards (Height box with Fixed / Dynamic, current height + %, max meter
+  and Try samples; then the design, or the card wireframe). The MCQ design also shows its Right answer and Wrong
+  answer states, each with a ▶ Replay of its animation and the timed steps (sound, 1.1 pop / shake, colours, options
+  288 → 270, tick, 👍 to the bar, Next active 1 s before the feedback video ends). One shared "CTA · disabled" sample
+  sits below the cards (design only) instead of one per card, then the "Card height as % of
+  screen height" table (`DEVICES`). Cards are bottom-aligned: each sits in a 352pt slot (`SPEC_SLOT`; space above it = 352 − its
+  height, `marginTop` set in `renderSpecCol`) and column headers / Height boxes are equal height, so all three share one
+  bottom line and a taller Try sample grows the card upward. Clicking any part of a card (or its wireframe) opens a popover with its font,
+  weight, size / line height and colour, or fill / outline / size / radius for boxes, read live from the rendered card
+  (`renderSpecs`, `SPEC_CARDS`, `spDescribe`). Clicks are matched by position, since disabled buttons get no clicks.
+- Card side spacing (index.html): every floating card (Generic content, Quiz, Rule, Title, All rules) sits 20pt from
+  each screen edge (320pt wide on the 360 frame) with 16pt inner side padding; every row (title, body, options,
+  picture, CTA) spans the 288pt content width, so it sits 16pt from both card sides (the quiz question is 288 wide).
+- Card paddings: every card has 36pt top and bottom padding (above the title / tag area and below the CTA).
+  Generic content: title, 16pt, body, 24pt, CTA (`.hint` margin 15 + line leading = 16 visible). Rule card (image):
+  tag, picture, 36pt, CTA (no min-height, so no extra space above the CTA).
+- Card heights (`--card-max-h` = 320pt = 40% of the 800pt screen, `CARD_MAX_H` in JS): the Quiz card is fixed at
+  320pt = 36 + 2-line question 58 + 16 + option 48 + 12 + option 48 + 16 + Next 50 + 36. Question, options and Next stay
+  together at the bottom; a 1-line question leaves its spare 29pt in the top padding (65pt). 320pt is the max for every
+  other card. Generic content cards grow with their text up to 320pt (209pt today); past that the text scrolls inside
+  and the CTA stays put. Rule cards with an image grow with the picture (always 288pt wide, height from its aspect
+  ratio) up to 320pt (230pt today); past a 162pt picture (320 − 36 − 36 − 50 CTA − 36 gap) the frame stops growing
+  and the picture scrolls inside it, still 288pt wide. Heights are also given as % of the screen height (`pctH`,
+  `SCREEN_H` = 800): in the phone wireframe ruler, each card's Height box, the popover, and the `DEVICES` table (what a
+  320pt card is on common phones – iPhone SE 667 → 48%, iPhone 15 852 → 37.6%, Galaxy S24 780 → 41%, … – and what a
+  40% card would be in pt). Try samples: MCQ Ideal / Edge · 2-line (options wider than one 240pt line – `optTextW` > 240 – wrap and grow
+  48 → 64pt, so the quiz card's 320pt becomes a min-height and two 2-line options make it 352pt / 44%, shown in orange as
+  "+32 over max 320"; today's options all fit one line, longest 237pt); text Short / Long / Max; rule Short / Medium / Tall ("Hint image" placeholders from
+  `spPic`, 290 × 70 / 90 / 130, shown at the 288pt content width → 70 / 89 / 129pt tall).
+- Character limits (measured in the page with English text; Tamil / mixed script runs shorter). No scrolling, so keep
+  content inside these. MCQ question (Barlow Condensed 24): ~35 chars a line, ≤ 65 for the 2 lines the 320pt card fits.
+  MCQ option (Onest SemiBold 16): ≤ 30 chars stays one line even after it shrinks to 270 (33 fit at 288, 31 at 270);
+  edge case ≤ 60 chars for two lines (card 352pt). Option text is always left-aligned, also when it wraps. Generic content at the 320pt max (title Onest 20/26 ~30 chars a line,
+  body ~36 a line): 1-line title (≤ 30) + body ≤ ~175 chars (5 lines), or 2-line title (≤ 55) + body ≤ ~135 (4 lines).
+- The Cards section renders the real card classes, so every spacing / height change made there is also what the live
+  video flow shows (checked on Intro, Generic content, Quiz and Rule steps: 20pt sides, 36 TP / BP, 34pt safe area).
+- Card wireframes (`wireClone` + the `.wire` CSS skin): a copy of a real card with the same layout, text and CTAs, drawn
+  as a wireframe – white card with a dark outline, dark text, grey option pills, dark CTA, tag and title icons as
+  outlined circles, pictures as an X box labelled "Image · W × H pt". The Cards section shows it (card only, no state
+  samples) when its toggle is on Wireframe; the phone wireframe uses it for the live floating card, so it follows the
+  current step and answer state. Markers, measured from the laid-out card: `annotateWire` draws red bands with the
+  size in pt for top / bottom padding (labelled "36 TP" / "36 BP") and every gap between rows (labels centred), two red dotted vertical guides at
+  the content edges that every row lines up on, and the 16pt side padding labelled once per side on the CTA row;
+  `annotateEdges` draws the 20pt bands between the card and the screen edges.
+- Side panel steps carry a type tag: MCQ (blue), Generic content (grey, text cards), Generic Content Intro (lilac, title card), Rule k
+  (yellow), Screen.
+- Colour names (index.html, `:root` tokens; the Cards view shows the name next to each hex via `SP_NAMES`):
+  UI/Green #3CDB9E (every green in the demo: CTAs, right answer, progress, ticks, practice screen), Orange #FFB74D
+  (wrong answer), Primary Dark #12151E, Secondary-v2 #23293B, Surface-v2 #333952, White #FFFFFF, grey-V2 #8C94AE.
 - `book-intro.html` – separate 360 × 360 animated screen: vector "Superfluency Method" book (CSS shapes, Source Serif 4)
   pops in → cover opens and 3 pages flip → photo (`assets/book-intro/friends.png`) hops onto the book → "Describe Past
   actions" + subtitle rise in. ~4 s, plays once; Replay button under it.
@@ -17,7 +88,7 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   the card and plays its open/flip/photo-hop animation, then the title, 4 steps and "Start Lesson" rise in.
 - `assets/` – Nova videos (`v1-…` to `v12-…`; Intro now uses `v1-intro-new.mp4`, old `v1-intro.mp4` kept), idle loop (`v5-idle.mp4`), icons, start screen image.
 
-Run it: open `index.html` in a browser, or `python3 -m http.server` in this folder.
+Run it: open `index.html` (or `prepositions.html`) in a browser, or `python3 -m http.server` in this folder.
 
 ## How the flow is set up
 Everything is driven by the `STEPS` array near the top of the `<script>`. Each step is one screen:
@@ -85,7 +156,7 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
   placed where the fill ends on that rule's screen; it turns #42BA8C and pops when the fill reaches it (`buildCheckpoints`,
   `updateCheckpoints`). Quiz: the same circles numbered per question (1–5); a question's circle turns green and pops when
   it is answered right (with the bar's cheer, after the 👍 lands if Delight is on), or once the learner moves past it.
-  demo.html has no panel: its style is set by `let pbStyle` (currently "questions"). Restart clears the bar.
+  index.html (the demo) has no controls: its style is set by `let pbStyle` (currently "questions"). Restart clears the bar.
 - Progress bar counts only steps that have a video and moves one notch per screen: it grows to 1.5x height,
   the fill slides to the new width, then it settles back to 1x (`setProgress`).
 

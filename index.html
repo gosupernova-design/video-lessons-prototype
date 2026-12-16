@@ -145,7 +145,7 @@
   .fill.right{background:#3cdb9e}
   .btn{height:50px;width:100%;border:0;border-radius:64px;background:#3CDB9E;color:#12151e;font:600 16px 'Onest',sans-serif;letter-spacing:.16px;cursor:pointer;transition:background .25s,color .25s}
   /* ---------- title card (Intro, Figma 5618:11400) ---------- */
-  .card.title-card{left:20px;width:320px;height:222px;bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible;align-items:center}
+  .card.title-card{left:20px;width:320px;height:auto;min-height:222px;bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible;align-items:center}
   .tc-icon{position:absolute;left:50%;top:-19px;width:48px;height:48px;scale:1.25;margin-left:-27.5px;border-radius:50%;background:#23293b;border:3px solid #12151e;overflow:hidden;box-sizing:border-box}
   .tc-icon img{position:absolute;left:7.443px;top:4.286px;width:28.5266px;height:33.4752px;display:block}
   .tc-text{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;width:206px;align-self:flex-start;margin-left:37.5px}
@@ -441,6 +441,9 @@
   /* /demo: intro title card is left-aligned (not centered) */
   .title-card .tc-text{align-items:center;text-align:center;margin-left:0;width:288px}
   .title-card .tc-title{white-space:normal}
+  .title-card .tc-title{line-height:34px}
+  .title-card .tc-sub{line-height:20px}
+  .title-card .tc-text{margin-bottom:20px}   /* 222pt min: 36 + title 34 + 6 + subtitle 2 × 20 + 20 + CTA 50 + 36; a 2-line title / 3-line subtitle grows the card upward */
 
   /* /demo: MCQ option text is left-aligned inside each pill (default was centered) */
   .opt{justify-content:flex-start}
@@ -623,6 +626,12 @@
   .wsp.edge{background:rgba(240,82,82,.2);border-left:0;border-right:0;border-top:1px dashed rgba(240,82,82,.55);border-bottom:1px dashed rgba(240,82,82,.55)}
   .wsp.edge b{bottom:auto;top:50%;transform:translate(-50%,-50%)}
   .sp-stage.wire{position:relative;width:360px}
+  /* comment on a wireframe: a yellow note with a pointer down to the band it explains */
+  .wnote{position:absolute;z-index:9;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:8px;
+    background:#ffe58f;box-shadow:0 2px 6px rgba(18,21,30,.25);font:400 11px/1.3 'Onest',sans-serif;color:#12151e;white-space:nowrap;pointer-events:none}
+  .wnote b{font-weight:700;font-size:12px;color:#12151e}
+  .wnote span{color:#4a4020}
+  .wnote::after{content:"";position:absolute;left:50%;bottom:-14px;height:14px;border-left:1.5px dashed #c9a400;margin-left:-.75px}
   .specs .sp-stage{cursor:pointer}
   .specs .sp-stage button:not(.sp-replay){pointer-events:none}
   .sp-pop{position:fixed;z-index:100;width:280px;padding:12px 14px;border-radius:12px;background:#151925;box-shadow:0 0 0 1px #2a3045,0 12px 32px rgba(0,0,0,.5);font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
@@ -1018,6 +1027,15 @@ function annotateEdges(frame, cd, frameW = 360){
     Object.assign(d.style, { left: x + "px", width: w + "px", top: t + "px", height: h + "px", bottom: "auto" });
     d.innerHTML = `<b>${Math.round(w)}</b>`; d.title = `${Math.round(w)} pt from the ${side} screen edge`; frame.appendChild(d);
   }
+  // Generic content (text card) is the one card with 24 TP: a comment above it points at that band
+  frame.querySelectorAll(".wnote").forEach(x => x.remove());
+  const isText = !["quiz-card", "title-card", "rule-card", "sum-card"].some(c => cd.classList.contains(c));
+  if (isText){
+    const n = document.createElement("div"); n.className = "wnote";
+    n.innerHTML = `<b>Exception · 24 TP</b><span>Every other card uses 36 TP</span>`;
+    frame.appendChild(n);
+    Object.assign(n.style, { left: (l + (C.width / k) / 2) + "px", top: (t - n.offsetHeight - 14) + "px" });
+  }
 }
 function renderWF(){
   if (wfMode !== "on") return;
@@ -1117,7 +1135,9 @@ const SPEC_CARDS = [
     step: STEPS.find(s => s.card && s.card.type === "title"), cls: "title-card",
     rows: [["Card", "", "box"], ["Icon", ".tc-icon", "box"], ["Title", ".tc-title", "text"], ["Subtitle", ".tc-sub", "text"], ["CTA", ".btn", "text+box"]],
     states: [],
-    height: { mode: "Fixed", h: 222, text: "Fixed 222 pt: round icon on the top edge, centred title and subtitle, CTA." } }
+    height: { mode: "Fixed", h: 222, text: "Fixed 222 pt: round icon on the top edge, centred title and subtitle, CTA.",
+      samples: [["Ideal", null], ["Edge · 2 + 3 lines", { title: "Opinions & Feelings in Everyday Conversations",
+        sub: "இன்னைக்கு, opinions-யும் feelings-யும் எப்படி சொல்லுறதுன்னு கத்துக்கலாம், அப்புறம் daily life-ல use பண்ணலாம்" }]] } }
 ];
 SPEC_CARDS.sort((a, b) => parseFloat(a.num) - parseFloat(b.num));   // 1.1 Generic Content Intro, 1.2 Generic content, 2 MCQ, 3 Rule
 

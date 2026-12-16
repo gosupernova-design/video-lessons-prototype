@@ -56,7 +56,9 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   and the picture scrolls inside it, still 288pt wide. Heights are also given as % of the screen height (`pctH`,
   `SCREEN_H` = 800): in the phone wireframe ruler, each card's Height box, the popover, and the `DEVICES` table (what a
   320pt card is on common phones – iPhone SE 667 → 48%, iPhone 15 852 → 37.6%, Galaxy S24 780 → 41%, … – and what a
-  40% card would be in pt). Try samples: MCQ Ideal / Edge · 2-line (options wider than one 240pt line – `optTextW` > 240 – wrap and grow
+  40% card would be in pt). Try samples: 1.1 Ideal / Edge · 2 + 3 lines (2-line title, 3-line subtitle: the intro card's 222pt is a
+  min-height – 36 + title 34 + 6 + subtitle 2 × 20 + 20 + CTA 50 + 36 – so the edge case grows it upward to 276pt / 34.5%);
+  MCQ Ideal / Edge · 2-line (options wider than one 240pt line – `optTextW` > 240 – wrap and grow
   48 → 64pt, so the quiz card's 320pt becomes a min-height and two 2-line options make it 352pt / 44%, shown in orange as
   "+32 over max 320"; today's options all fit one line, longest 237pt); text Short / Long / Max; rule Short / Medium / Tall ("Hint image" placeholders from
   `spPic`, 290 × 70 / 90 / 130, shown at the 288pt content width → 70 / 89 / 129pt tall).
@@ -75,6 +77,8 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   size in pt for top / bottom padding (labelled "36 TP" / "36 BP") and every gap between rows (labels centred), two red dotted vertical guides at
   the content edges that every row lines up on, and the 16pt side padding labelled once per side on the CTA row;
   `annotateEdges` draws the 20pt bands between the card and the screen edges.
+  On a Generic content (text) card it also adds a yellow comment above the card, "Exception · 24 TP – every other card
+  uses 36 TP", pointing at the top band (Cards section and phone wireframe).
 - Side panel steps carry a type tag: MCQ (blue), Generic content (grey, text cards), Generic Content Intro (lilac, title card), Rule k
   (yellow), Screen.
 - Colour names (index.html, `:root` tokens; the Cards view shows the name next to each hex via `SP_NAMES`):

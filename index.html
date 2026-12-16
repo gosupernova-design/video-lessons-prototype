@@ -194,7 +194,7 @@
      Generic content (text) card: grows with its text; past the cap the text scrolls inside the card, the CTA stays put.
      Rule card (image): grows with the picture (always 288pt wide, height from its aspect ratio); past the cap the
      picture frame stops growing and the picture scrolls inside it: max picture height = 320 − 36 top padding − 36 bottom padding − 50 CTA − 36 gap = 162pt. */
-  .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card){max-height:var(--card-max-h)}
+  .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card){max-height:var(--card-max-h);padding-top:24px}   /* Generic content: the one card with 24pt TP (all others 36) */
   .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card) .q{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
   .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card) .btn{flex:none}
   .card.rule-card{max-height:var(--card-max-h)}
@@ -1166,7 +1166,7 @@ const PB_SPEC = {
       steps: [["0–200 ms", "Track grows to 1.5× height."], ["200–650 ms", "Fill slides to the new width (ease 0.4, 0, 0.2, 1)."],
               ["≈560 ms", "A circle the fill has passed turns UI/Green and pops 1 → 1.35 → 1 (500 ms)."], ["650 ms", "Track settles back to 1×."]] },
     { label: "Right answer (cheer)", play: "cheer",
-      steps: [["0–550 ms", "Track pulses 1× → 2× → 1× height; width and fill don't move."], ["100–800 ms", "Big sparkle pops up at the end of the fill, a small one 120 ms later, then both fade."],
+      steps: [["0–550 ms", "Track pulses 1× → 2× → 1× height; width and fill don't move."], ["100–800 ms", "Big sparkle pops up at the end of the fill, a small one 12 pt beside it 120 ms later, then both fade."],
               ["0–500 ms", "The question's circle turns UI/Green and pops 1.35."], ["with 👍", "All of this plays when the first 👍 lands (and again on the last)."]] }]
 };
 function pbBar(pct, doneN){   // a 360 pt wide slice of the phone's top bar
@@ -1214,7 +1214,7 @@ function wireProgSpec(host){
       setTimeout(() => tr.classList.remove("grow"), PROG_GROW_MS + PROG_SLIDE_MS);
     } else {                              // right answer on question 2
       const pct = parseFloat(fill.style.width);
-      fx.querySelector(".s1").style.left = Math.max(pct - 3, 4) + "%"; fx.querySelector(".s2").style.left = (pct < 20 ? pct + 9 : pct - 14) + "%";
+      placeSparkles(fx, pct);
       cps[1].classList.remove("done"); [tr, fx].forEach(el => el.classList.remove("cheer", "on")); void tr.offsetWidth;
       tr.classList.add("cheer"); fx.classList.add("on"); pop(cps[1]);
     }
@@ -1596,11 +1596,14 @@ function playWrongSound(){
   } catch (e) {}
 }
 // Right answer: progress bar pulses to 2x height and back (same width, no movement) with two sparkles on the fill
+function placeSparkles(fx, pct){   // big sparkle at the end of the fill, the small one right next to it (12pt apart on the 200pt bar)
+  const a = Math.max(pct - 3, 4), b = a - 6 < 2 ? a + 6 : a - 6;
+  fx.querySelector(".s1").style.left = a + "%"; fx.querySelector(".s2").style.left = b + "%";
+}
 function cheerProgress(){
   const track = $(".track"), fx = $("#progFx"), fill = $("#fill");
   const pct = parseFloat(fill.style.width) || 0;
-  fx.querySelector(".s1").style.left = Math.max(pct - 3, 4) + "%";                 // big sparkle at the end of the fill
-  fx.querySelector(".s2").style.left = (pct < 20 ? pct + 9 : pct - 14) + "%";      // small one a little apart from it
+  placeSparkles(fx, pct);
   [track, fx].forEach(el => el.classList.remove("cheer", "on"));
   void track.offsetWidth;
   track.classList.add("cheer"); fx.classList.add("on");

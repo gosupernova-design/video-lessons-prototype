@@ -44,13 +44,13 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
 - Card side spacing (index.html): every floating card (Generic content, Quiz, Rule, Title, All rules) sits 20pt from
   each screen edge (320pt wide on the 360 frame) with 16pt inner side padding; every row (title, body, options,
   picture, CTA) spans the 288pt content width, so it sits 16pt from both card sides (the quiz question is 288 wide).
-- Card paddings: every card has 36pt top and bottom padding (above the title / tag area and below the CTA).
-  Generic content: title, 16pt, body, 24pt, CTA (`.hint` margin 15 + line leading = 16 visible). Rule card (image):
+- Card paddings: every card has 36pt top and bottom padding (above the title / tag area and below the CTA), except
+  Generic content (1.2), whose top padding is 24pt (the only exception; 197pt today). Generic content: title, 16pt, body, 24pt, CTA (`.hint` margin 15 + line leading = 16 visible). Rule card (image):
   tag, picture, 36pt, CTA (no min-height, so no extra space above the CTA).
 - Card heights (`--card-max-h` = 320pt = 40% of the 800pt screen, `CARD_MAX_H` in JS): the Quiz card is fixed at
   320pt = 36 + 2-line question 58 + 16 + option 48 + 12 + option 48 + 16 + Next 50 + 36. Question, options and Next stay
   together at the bottom; a 1-line question leaves its spare 29pt in the top padding (65pt). 320pt is the max for every
-  other card. Generic content cards grow with their text up to 320pt (209pt today); past that the text scrolls inside
+  other card. Generic content cards grow with their text up to 320pt (197pt today); past that the text scrolls inside
   and the CTA stays put. Rule cards with an image grow with the picture (always 288pt wide, height from its aspect
   ratio) up to 320pt (230pt today); past a 162pt picture (320 − 36 − 36 − 50 CTA − 36 gap) the frame stops growing
   and the picture scrolls inside it, still 288pt wide. Heights are also given as % of the screen height (`pctH`,
@@ -64,7 +64,7 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   content inside these. MCQ question (Barlow Condensed 24): ~35 chars a line, ≤ 65 for the 2 lines the 320pt card fits.
   MCQ option (Onest SemiBold 16): ≤ 30 chars stays one line even after it shrinks to 270 (33 fit at 288, 31 at 270);
   edge case ≤ 60 chars for two lines (card 352pt). Option text is always left-aligned, also when it wraps. Generic content at the 320pt max (title Onest 20/26 ~30 chars a line,
-  body ~36 a line): 1-line title (≤ 30) + body ≤ ~175 chars (5 lines), or 2-line title (≤ 55) + body ≤ ~135 (4 lines).
+  body ~36 a line): 1-line title (≤ 30) + body ≤ ~215 chars (6 lines), or 2-line title (≤ 55) + body ≤ ~175 (5 lines).
 - The Cards section renders the real card classes, so every spacing / height change made there is also what the live
   video flow shows (checked on Intro, Generic content, Quiz and Rule steps: 20pt sides, 36 TP / BP, 34pt safe area).
 - Card wireframes (`wireClone` + the `.wire` CSS skin): a copy of a real card with the same layout, text and CTAs, drawn

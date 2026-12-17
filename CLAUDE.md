@@ -28,6 +28,11 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
 - View switch (index.html, control panel, `setView`, saved in localStorage as `view`, default User flow): User flow
   shows the phone (and its wireframe); Documentation shows the Progress Bar, Cards and Edge Cases sections instead,
   pauses the video and re-measures the sections. Clicking a step in the panel switches back to User flow.
+- Before / After (index.html, panel toggle Off/On, `setBaMode`, saved in localStorage as `baMode`, off by default; hidden
+  on phones): in User flow, the old app screen (`#before`, "Before" label) sits left of the phone ("After" label), and the
+  wireframe sits between them when it is on. `fit()` makes room for it (+400 wide, +72 tall for the labels). Screens come
+  from `beforeFor()`: Generic Content Intro and Generic content → `intro.webp`, MCQ → `quiz.webp` / `quiz-wrong.webp`
+  (x.2), Rule → `rule.webp`. Start and LEARN show a "No before screen" placeholder.
 - Cards section (index.html, in Documentation) –
   1.1 Generic Content Intro (title card, screen 3: icon on the top edge, centred title and subtitle, fixed 222pt) and
   1.2 Generic content (text card, screen 4) stacked in the first column, 2 MCQ, 3 Rule card with image (`num` on each

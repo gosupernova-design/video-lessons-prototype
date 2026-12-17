@@ -32,7 +32,7 @@
   .ba-label.b{background:rgba(255,183,77,.92);color:#12151e}
   .ba-label.a{background:rgba(60,219,158,.92);color:#12151e}
   /* ---------- phone ---------- */
-  .stage{width:360px;height:800px;flex:none;transform-origin:center}
+  .stage{position:relative;width:360px;height:800px;flex:none;transform-origin:center}
   .phone{position:relative;width:360px;height:800px;background:#dcbafd;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 
   .media{position:absolute;left:50%;top:96px;width:360px;height:814.557px;transform:translateX(-50%);overflow:hidden;transition:width .45s ease,height .45s ease}
@@ -415,7 +415,9 @@
   html,body{height:100dvh}
   /* Body matches the phone's background so the contain-fit letterbox on the sides is invisible */
   body{background:#0d0f16;gap:40px}
-  .before{display:none !important}
+  /* Before / After (panel toggle): old app screen left of the prototype, same flat look as the phone; off on phones */
+  .before,#beforeBody{border-radius:0;box-shadow:none;background:#0d0f16}
+  @media (max-width:760px){.before,.ba-label{display:none !important}}
   /* step-by-step panel beside the phone on wide screens (hidden on phones by the max-width:760px rule) */
   .panel{max-height:calc(100dvh - 32px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
   .panel li{background:#1b1f2b}
@@ -665,8 +667,10 @@
 <body>
 
 <main class="main" id="main"><div class="screens">
+<div class="before" id="before"><span class="ba-label b">Before</span><div id="beforeBody"></div></div>
 <div class="wf" id="wf"><div class="wf-ruler" id="wfRuler"></div><div class="wf-frame" id="wfFrame"></div></div>
 <div class="stage" id="stage">
+  <span class="ba-label a">After</span>
   <div class="phone">
     <div class="media" id="media">
       <img src="assets/nova.webp" alt="Nova">
@@ -748,7 +752,9 @@
   <div class="ctrls"><div class="ctrl"><b>View</b>
     <div class="seg seg-view" id="viewMode"><button data-v="flow">User flow</button><button data-v="docs">Documentation</button></div></div>
     <div class="ctrl"><b>Wireframe</b>
-    <div class="seg" id="wfMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
+    <div class="seg" id="wfMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+    <div class="ctrl"><b>Before / After</b>
+    <div class="seg" id="baMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
   <ol id="steps"></ol>
   <button class="restart" id="restart">Restart flow</button>
 </aside>
@@ -899,18 +905,21 @@ function fit(){
   const pad = mobile ? 2 : 32;
   const panel = mobile ? 0 : 300;   // step panel + gap beside the phone on wide screens
   const wfW = !mobile && document.body.classList.contains("wf-on") ? 540 : 0;   // wireframe (500) + gap, left of the phone; scales with it
-  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad) / 800, (vw - pad - panel) / (360 + wfW));
+  const cmp = !mobile && document.body.classList.contains("compare");   // Before screen (360) + gap, and room for the Before / After labels
+  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad - (cmp ? 72 : 0)) / 800, (vw - pad - panel) / (360 + wfW + (cmp ? 400 : 0)));
   const el = $("#stage");
   el.style.transform = `scale(${s})`;
   el.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;
   const wf = $("#wf"); if (wf){ wf.style.transform = `scale(${s})`; wf.style.margin = `${(s - 1) * 400}px ${(s - 1) * 250}px`; }
+  const bf = $("#before"); bf.style.transform = `scale(${s})`; bf.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;
 }
 // Before / After: shows the step's old app screen (step.before) on the left of the prototype
-let baMode = "off";
+let baMode = localStorage.getItem("baMode") || "off";
 function setBaMode(v){
-  baMode = v;
+  baMode = v; localStorage.setItem("baMode", v);
   document.body.classList.toggle("compare", v === "on");
-  renderBefore(); fit();
+  document.querySelectorAll("#baMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  renderBefore(); fit(); setTimeout(renderWF, 50);
 }
 // every quiz shares the old quiz screens (question / "That's not correct"), every rule card the old rule screen
 function beforeFor(st){
@@ -919,6 +928,7 @@ function beforeFor(st){
   const t = st.card && st.card.type;
   if (t === "mcq") return qState === 2 ? "assets/before/quiz-wrong.webp" : "assets/before/quiz.webp";
   if (t === "rule") return "assets/before/rule.webp";
+  if (t === "title" || t === "text") return "assets/before/intro.webp";   // old app: text + Continue, no separate content card
   if (t === "summary") return "assets/before/practice.webp";
   return "";
 }
@@ -1829,6 +1839,7 @@ $("#startBtn").onclick = () => go(cur + 1);
 buildCheckpoints();
 setPbStyle(pbStyle);
 setBaMode(baMode);
+document.querySelectorAll("#baMode button").forEach(b => b.onclick = () => setBaMode(b.dataset.v));
 let ruleCta = "white";
 function setRuleCta(v){
   ruleCta = v;

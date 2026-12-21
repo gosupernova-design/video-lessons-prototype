@@ -381,6 +381,11 @@
      "5:13 PM / wifi / battery" status bar. Hide it and let the dark bg sit flush against the real status bar. */
   .ov-trans .st2{display:none}
 
+  /* /I-were: show the video at its native aspect — the "Wish or a dream" / "Rule:" slates
+     are burnt into the frame, so cropping with cover zoomed them off-center and under the
+     bottom card. Letterbox lands on the dark body color, so it blends away. */
+  .media.has-video video{object-fit:contain}
+
   /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
      artwork and show a simple dark screen with a real styled START LESSON button. */
   .ov-start img.bg{display:none}
@@ -482,18 +487,13 @@ const STEPS = [
   { name: "Start lesson", screen: "start" },
   { name: "Transition – Learn Rule", screen: "transition", autoMs: 1800 },
 
-  // 1. Intro — subjunctive teaser ("we say I were, not I was")
+  // 1. Intro — CTA only; the lesson intro is burnt into the video itself
   { name: "Intro – I were", video: V_INTRO, replayAfterEnd: true,
-    card: { type: "title", icon: "assets/intro-icon-theory.svg",
-            title: "I were",
-            sub: "Learn the sneaky grammar rule that trips up even advanced learners.",
-            btn: "Let's start!", lockUntilEnd: true } },
+    card: { type: "text", btn: "Let's start!", lockUntilEnd: true } },
 
-  // 2. Rule 1 — Wishes (pattern + example)
+  // 2. Rule 1 — CTA only; the rule text + ✓/✗ examples are burnt into the video
   { name: "Rule 1 – Wishes", video: V_RULE,
-    card: { type: "rule", title: "For wishes, use [I were], not [I was].",
-            ex: "Ex. I wish I [were] on holiday.",
-            btn: "Understood!" } },
+    card: { type: "text", btn: "Understood!" } },
 
   // 3. MCQ — Which sentence is correct?  (Nova narrates the question + both options in video 3)
   { name: "MCQ – Which sentence is correct?", video: V_MCQ_Q, unlockAfterMs: 2000,

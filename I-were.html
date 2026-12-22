@@ -381,18 +381,71 @@
      "5:13 PM / wifi / battery" status bar. Hide it and let the dark bg sit flush against the real status bar. */
   .ov-trans .st2{display:none}
 
-  /* /I-were: show the video at its native aspect — the "Wish or a dream" / "Rule:" slates
-     are burnt into the frame, so cropping with cover zoomed them off-center and under the
-     bottom card. Letterbox lands on the dark body color, so it blends away. */
-  .media.has-video video{object-fit:contain}
+  /* /I-were: video shows close to native aspect, with a small scale-up (1.03x) to tuck
+     the side letterbox gaps behind the phone edges. Anchored to top so cropping happens
+     only at the bottom — where the bottom sheet covers it anyway. */
+  .media.has-video video{object-fit:contain;transform:scale(1.03);transform-origin:center top;background:transparent}
+  /* /I-were: Nova still shows behind the videos so the screen is never blank during any
+     load/transition. */
+  .media{background:#dcbafd url('assets/i-were-still.png') center top/cover no-repeat}
+
+  /* /I-were: CTA-only cards (intro, rule) render as a proper bottom sheet — full-width
+     dark rectangle with rounded top corners and a small drag handle, like a native app
+     action sheet. The empty-card-around-a-button look is gone. */
+  /* /I-were: unified bottom-sheet look for every card (MCQ + CTA-only) — full width,
+     rounded top corners, attached to the bottom edge, dark bg, CTA sitting higher up. */
+  .card.text-card,
+  .card.quiz-card{
+    left:0;right:0;width:100%;
+    min-height:0;
+    bottom:0;
+    background:#0d0f16;
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 24px rgba(0,0,0,.35);
+    overflow:visible;
+    gap:20px
+  }
+  .card.text-card{padding:48px 24px 72px}
+  .card.quiz-card{padding:40px 24px 64px}
+  /* /I-were: bottom sheet stays fully visible AT ALL TIMES — no slide, no fade, no flash.
+     This applies to .card itself (specificity wins over the engine's .card.out rule) so
+     there's no "one-frame invisible" gap between .out being added and the type class
+     being added by the engine. */
+  .card{transition:none !important;transform:none !important;opacity:1 !important}
+  .card.text-card .btn,
+  .card.quiz-card .btn{width:100%;align-self:stretch}
+
+  /* /I-were: the "Aa" book icon badge from index.html, floating over the top edge of the
+     bottom sheet for concept/intro cards (text-card). MCQ keeps its own QUIZ chip. */
+  .card.text-card::before{
+    content:"";
+    position:absolute;left:50%;top:-30px;
+    transform:translateX(-50%);
+    width:60px;height:60px;border-radius:50%;
+    background:#23293b url('assets/intro-icon-theory.svg') center/32px 38px no-repeat;
+    border:3px solid #0d0f16;
+    box-sizing:border-box
+  }
+
+  /* /I-were: MCQ card is now flush with the phone edges, so the QUIZ chip's "?" icon
+     needs to shift right to stay clear of the sheet's rounded top-left corner. Also widen
+     the question text and options to use the full sheet width. */
+  .card.quiz-card .qz-tag{left:38px}
+  .card.quiz-card .qz-q{width:auto;margin-left:0}
+  .card.quiz-card .opts{width:100%;align-self:stretch}
+  .card.quiz-card .opt{width:100%}
+  /* /I-were: full-width option text ("I wish he were more helpful at home.") overflows the
+     padded area when nowrap, so the default middle-right tick lands on top of "home.".
+     Shrink the tick and park it as a top-right corner badge so it's clear of the text line. */
+  .card.quiz-card .qz-tick{right:-10px;top:-16px;width:36px;height:36px}
 
   /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
      artwork and show a simple dark screen with a real styled START LESSON button. */
   .ov-start img.bg{display:none}
   .ov-start{background:#0d0f16}
-  .ov-start .txt{position:absolute;left:24px;right:24px;top:45%;width:auto;height:auto;background:none;text-align:center;transform:translateY(-50%)}
-  .ov-start .txt h2{color:#40b9f8;font:700 32px/1.15 'Roboto Condensed',sans-serif;height:auto}
-  .ov-start .txt p{font:400 16px/1.4 'Onest',sans-serif;color:#fff;margin:14px auto 0;width:auto}
+  .ov-start .txt{position:absolute;left:24px;right:24px;top:45%;width:auto;height:auto;background:none;text-align:left;transform:translateY(-50%)}
+  .ov-start .txt h2{color:#40b9f8;font:700 32px/1.15 'Roboto Condensed',sans-serif;height:auto;text-align:left;display:block;justify-content:flex-start}
+  .ov-start .txt p{font:400 16px/1.4 'Onest',sans-serif;color:#fff;margin:14px 0 0;width:auto;text-align:left}
   .ov-start .go{background:#42ba8c;color:#12151e;font:600 16px/52px 'Onest',sans-serif;letter-spacing:.3px;text-align:center;border-radius:12px}
 </style>
 </head>
@@ -401,9 +454,9 @@
 <div class="stage" id="stage">
   <div class="phone">
     <div class="media" id="media">
-      <img src="assets/nova.webp" alt="Nova">
-      <video id="vA" class="front" playsinline preload="auto"></video>
-      <video id="vB" playsinline preload="auto"></video>
+      <img src="assets/i-were-still.png" alt="Nova">
+      <video id="vA" class="front" playsinline preload="auto" poster="assets/i-were-still.png"></video>
+      <video id="vB" playsinline preload="auto" poster="assets/i-were-still.png"></video>
     </div>
 
     <div class="status"><span>9:30</span><img src="assets/status.svg" alt=""></div>
@@ -419,7 +472,7 @@
     <!-- Lesson start screen -->
     <div class="ov ov-start" id="ovStart">
       <img class="bg" src="assets/start.png" alt="Start lesson">
-      <div class="txt"><h2>I were</h2><p>Learn the sneaky grammar rule that trips up even advanced learners.</p></div>
+      <div class="txt"><h2>I wish I were...</h2><p>Learn the grammar rule that trips up even advanced learners.</p></div>
       <button class="go" id="startBtn" aria-label="Start lesson">START LESSON</button>
     </div>
     <!-- Transition screen -->
@@ -479,9 +532,13 @@ const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the vide
 // /I-were content: English "I were" (subjunctive-for-wishes) lesson.
 // Three production videos: intro, rule, and an MCQ where video 3 drives the question.
 const V_BASE   = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/";
-const V_INTRO  = V_BASE + "01a298c7-7bfb-74ba-a761-26484d75e267-bc3be8db6c332e005824138b2ff2d91e.mp4";  // Video 1: intro – "we say I were, not I was"
-const V_RULE   = V_BASE + "01a298c7-64d1-76ea-b81e-ff10c0398851-71cf45f092830806d838a2a2c5ce0093.mp4";  // Video 2: Rule 1 – Wishes
-const V_MCQ_Q  = V_BASE + "01a298c5-8b31-72ce-b54f-cf55cd9c7cc6-840363446c5401738caefce00828f98f.mp4";  // Video 3: MCQ question
+const V_INTRO   = V_BASE + "01a298c7-7bfb-74ba-a761-26484d75e267-bc3be8db6c332e005824138b2ff2d91e.mp4";  // Video 1: intro – "we say I were, not I was"
+const V_RULE    = V_BASE + "01a298c7-64d1-76ea-b81e-ff10c0398851-71cf45f092830806d838a2a2c5ce0093.mp4";  // Video 2: Rule 1 – Wishes
+const V_MCQ_Q   = V_BASE + "01a298c5-8b31-72ce-b54f-cf55cd9c7cc6-840363446c5401738caefce00828f98f.mp4";  // Video 3: MCQ question
+const V_WAITING = V_BASE + "01a29909-4dc8-759a-825d-a1a368b8cbbb-9b092b712a0166d0b2e3bae2586324be.mp4";  // waiting-loop after MCQ question ends
+const V_MCQ_OK  = V_BASE + "01a29c68-58fd-757b-b475-8ceaf7cf4f0b-330866c8d6015268fb9a3e2d2b27e2a3.mp4";  // plays when the answer is correct
+const V_MCQ_X   = V_BASE + "01a29c81-fead-7640-8170-846cc1e57273-03dc5f9326c431415c14039371b769ac.mp4";  // plays when the answer is wrong
+const V_OUTRO   = V_BASE + "01a29c8c-3507-70f9-b850-49e0d71d7473-ea32e4d9ba59b48bf66ea0609bf436a1.mp4";  // closing video after the MCQ
 
 const STEPS = [
   { name: "Start lesson", screen: "start" },
@@ -497,11 +554,16 @@ const STEPS = [
 
   // 3. MCQ — Which sentence is correct?  (Nova narrates the question + both options in video 3)
   { name: "MCQ – Which sentence is correct?", video: V_MCQ_Q, unlockAfterMs: 2000,
+    idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_MCQ_X,
     card: { type: "mcq", q: "Which sentence is correct?",
             options: [
               { t: "I wish he was more helpful at home." },
               { t: "I wish he were more helpful at home.", correct: true }
             ], btn: "Next" } },
+
+  // 4. Outro — lesson wrap-up video + Continue CTA
+  { name: "Outro – End of lesson", video: V_OUTRO,
+    card: { type: "text", btn: "Continue" } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */
@@ -744,7 +806,7 @@ function go(i, opt = {}){
   // top buttons
   replayBtn.classList.toggle("hidden", !!s.replayAfterEnd);
 
-  // card: slide out, swap, slide in
+  // card: swap content immediately — no slide-out/slide-in; the bottom sheet must stay visible
   card.classList.add("out");
   setTimeout(() => {
     if (!s.card){ card.innerHTML = ""; }
@@ -757,7 +819,8 @@ function go(i, opt = {}){
       card.classList.toggle("rule-card", s.card.type === "rule");
       card.classList.toggle("sum-card", s.card.type === "summary");
       card.classList.toggle("title-card", s.card.type === "title");
-            card.classList.toggle("quiz-card", s.card.type === "mcq");
+      card.classList.toggle("quiz-card", s.card.type === "mcq");
+      card.classList.toggle("text-card", s.card.type === "text" && !s.card.html);   // minimal CTA-only
       card.classList.remove("answered", "got-wrong");
       card.classList.toggle("intro-anim", s.card.type === "title");   // plays once as the card enters, never loops
       setCta(false);   // unlocks CTA_EARLY_S before the video ends
@@ -769,7 +832,7 @@ function go(i, opt = {}){
         answer(k);
       }
     }
-  }, 220);
+  }, 0);
 
   if (opt.answer) return;   // skip the question video, the answer video plays instead
   startSpeaking();

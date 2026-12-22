@@ -6,7 +6,7 @@
 <title>Video lessons – I were</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Roboto+Condensed:wght@700&family=Barlow+Condensed:wght@600&family=Anek+Telugu:wght@600&family=Noto+Sans+Devanagari:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Roboto+Condensed:wght@700&family=Barlow+Condensed:wght@600;700&family=Anek+Telugu:wght@600&family=Noto+Sans+Devanagari:wght@400&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -344,9 +344,35 @@
   /* ===== /demo overrides: hide chrome, show only the phone's inner screen ===== */
   html,body{height:100dvh}
   /* Body matches the phone's background so the contain-fit letterbox on the sides is invisible */
-  body{background:#0d0f16;gap:0}
-  .panel,.before{display:none !important}
+  body{background:#0d0f16;gap:40px}
+  /* step-by-step panel beside the phone on wide screens (hidden on phones by the max-width:760px rule) */
+  .panel{max-height:calc(100dvh - 32px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+  .panel li{background:#1b1f2b}
+  .panel ul.sub li{background:#151925}
+  .st-tag{display:inline-block;vertical-align:1px;margin:0 6px 0 2px;padding:1px 7px;border-radius:5px;font:600 10px/1.5 'Onest',sans-serif;font-style:normal;letter-spacing:.02em;white-space:nowrap;background:#333952;color:#fff}
+  .st-tag.t-mcq{background:rgba(64,185,248,.16);color:#40b9f8}
+  .st-tag.t-title{background:rgba(220,186,253,.16);color:#dcbafd}
+  .st-tag.t-text{background:rgba(140,148,174,.18);color:#c3c8d4}
+  .st-tag.t-done{background:rgba(255,204,86,.16);color:#ffcc56}
+  .before{display:none !important}
   .phone{border-radius:0 !important;box-shadow:none !important;background:#0d0f16 !important}
+  /* /I-were: iPhone outline around the 360 × 800 screen (wide screens only; phones show the bare screen).
+     14pt black bezel with a thin metal edge, 48pt screen corners, side buttons and a home indicator.
+     No Dynamic Island: the close button and progress bar sit in that top strip. */
+  .device{display:none}
+  .home-ind{display:none;position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;opacity:.9;z-index:40;pointer-events:none}
+  @media (min-width:761px){
+    .stage{position:relative}
+    .phone{border-radius:48px !important}
+    .device{display:block;position:absolute;inset:-14px;border-radius:62px;background:#050507;z-index:-1;pointer-events:none;
+      box-shadow:inset 0 0 0 1.5px #1d1e22,0 0 0 2px #3b3d44,0 0 0 3px #17181c,0 30px 80px rgba(0,0,0,.55)}
+    .device i{position:absolute;width:4px;background:#2e3036;box-shadow:inset 0 0 0 1px #45474f}
+    .device .b-act{left:-5px;top:128px;height:34px;border-radius:2px 0 0 2px}
+    .device .b-vu{left:-5px;top:190px;height:64px;border-radius:2px 0 0 2px}
+    .device .b-vd{left:-5px;top:270px;height:64px;border-radius:2px 0 0 2px}
+    .device .b-pw{right:-5px;top:220px;height:100px;border-radius:0 2px 2px 0}
+    .home-ind{display:block}
+  }
 
   /* /demo: the Nova img is a leftover from the Nova prototype — hide by default, and only show
      per-step chat images in the media area (step.image), contained with letterbox. */
@@ -385,9 +411,14 @@
      the side letterbox gaps behind the phone edges. Anchored to top so cropping happens
      only at the bottom — where the bottom sheet covers it anyway. */
   .media.has-video video{object-fit:contain;transform:scale(1.03);transform-origin:center top;background:transparent}
-  /* /I-were: Nova still shows behind the videos so the screen is never blank during any
-     load/transition. */
-  .media{background:#dcbafd url('assets/i-were-still.png') center top/cover no-repeat}
+  /* /I-were: videos fill 100% of the screen width (360pt), nothing cropped. The 9:16 video is then 640 tall and its
+     bottom edge sits on the line where the Continue CTA bar starts (800 − 129 = 671), so it runs 31–671pt on every
+     screen; the lilac .media background (same as the video's own) fills the rest. */
+  .media.has-video video{object-fit:contain;object-position:center bottom;transform:none;background:transparent;
+    top:auto;bottom:129px;height:640px}
+  /* /I-were: solid lilac behind the videos, sampled from the videos' own background (#DDBAFC), so the
+     letterbox and loading frames match the video. No Nova still image or video poster. */
+  .media{background:#ddbafc}
 
   /* /I-were: CTA-only cards (intro, rule) render as a proper bottom sheet — full-width
      dark rectangle with rounded top corners and a small drag handle, like a native app
@@ -406,6 +437,11 @@
     gap:20px
   }
   .card.text-card{padding:48px 24px 72px}
+  /* /I-were: square, tighter CTA sheet for text cards (intro, rule, outro): no rounded corners, no
+     "Aa" badge, so the top padding no longer has to clear it. 34pt bottom = safe area. MCQ keeps its look. */
+  .card.text-card{border-radius:0;padding:16px 16px 34px}
+  .card.text-card .btn{border-radius:0}
+  .card.text-card::before{display:none}
   .card.quiz-card{padding:40px 24px 64px}
   /* /I-were: bottom sheet stays fully visible AT ALL TIMES — no slide, no fade, no flash.
      This applies to .card itself (specificity wins over the engine's .card.out rule) so
@@ -427,6 +463,13 @@
     box-sizing:border-box
   }
 
+  /* /I-were: Generic content (text cards, e.g. Rule 1) uses the same CTA bar as Screen 3 V2 (Figma 6167:24557):
+     full-width #12151E strip, 129pt on the bottom edge, square, 288 × 50 #61D1A2 pill 27pt from its top,
+     Onest Bold 16 #12151E. Locked: the usual disabled look. */
+  .card.text-card{height:129px;padding:27px 36px 0;background:#12151e;box-shadow:none;justify-content:flex-start;align-items:center}
+  .card.text-card .btn{width:288px;height:50px;align-self:center;border-radius:64px;font-weight:700;letter-spacing:.16px}
+  .card.text-card .btn:not(:disabled){background:#61d1a2;color:#12151e}
+
   /* /I-were: MCQ card is now flush with the phone edges, so the QUIZ chip's "?" icon
      needs to shift right to stay clear of the sheet's rounded top-left corner. Also widen
      the question text and options to use the full sheet width. */
@@ -446,17 +489,87 @@
   .ov-start .txt{position:absolute;left:24px;right:24px;top:45%;width:auto;height:auto;background:none;text-align:left;transform:translateY(-50%)}
   .ov-start .txt h2{color:#40b9f8;font:700 32px/1.15 'Roboto Condensed',sans-serif;height:auto;text-align:left;display:block;justify-content:flex-start}
   .ov-start .txt p{font:400 16px/1.4 'Onest',sans-serif;color:#fff;margin:14px 0 0;width:auto;text-align:left}
-  .ov-start .go{background:#42ba8c;color:#12151e;font:600 16px/52px 'Onest',sans-serif;letter-spacing:.3px;text-align:center;border-radius:12px}
+  .ov-start .go{background:#42ba8c;color:#12151e;font:600 16px/52px 'Onest',sans-serif;letter-spacing:.3px;text-align:center;border-radius:0}
+
+  /* /I-were: progress bar colours – lilac track #CC9DF8, blue fill #5672FB (was dark #333952 / green #42BA8C).
+     The right-answer flash and the checkpoint circles use the same pair. */
+  .track,.cp{background:#cc9df8}
+  .fill,.fill.right,.cp.done{background:#5672fb}
+  /* Quiz counter circles: dark number on lilac until answered, white on blue after; the ring matches the video
+     background so the circle looks cut out of the bar. */
+  .cp{color:#1a1e2d;box-shadow:0 0 0 2px #ddbafc}
+  .cp.done{color:#fff}
+
+  /* /I-were: quiz card floats again (original spacing): 19pt from the left / right screen edges, 18pt above
+     the bottom, all four corners rounded 30, inner padding 19pt sides / 34pt bottom. QUIZ chip back at 28. */
+  .card.quiz-card{left:19px;right:auto;width:321px;bottom:18px;border-radius:30px;padding:40px 19px 34px}
+  .card.quiz-card .qz-tag{left:28px}
+  /* Long options no longer fit one line on the 283pt-wide floating card, so they wrap to 2 lines and the pill
+     grows (48 → 64, as in index.html's 2-line edge case) instead of running past its edge. */
+  .card.quiz-card .opt{height:auto;min-height:48px;padding-top:10px;padding-bottom:10px}
+  .card.quiz-card .opt span{white-space:normal;line-height:1.35;text-align:left}
+
+  /* /I-were: last screen (Figma QcCRm0MHLKZ5JRN6mEUKvZ node 6152:23831). Floating #12151E card, 321 × 182,
+     30 radius, 19pt from the sides / 18pt above the bottom like the quiz card: 34 top, text (Onest 16 white,
+     centred, 224 wide), 24, Continue CTA (#3CDB9E, Onest Bold 16), 34 bottom. "Great job!" badge sits on the
+     top edge: #FFCC56, 126.7 × 37.1, 5.19 radius, tilted −1.04°, Barlow Condensed Bold 25.8 #1A1E2D. */
+  .card.done-card{left:19px;right:auto;width:321px;bottom:18px;min-height:0;border-radius:30px;background:#12151e;
+    box-shadow:0 8px 24px rgba(18,20,31,.25);padding:34px 16.5px 34px;gap:0;align-items:center;overflow:visible}
+  .done-t{width:224px;font:400 16px/20px 'Onest',sans-serif;color:#fff;text-align:center;margin-bottom:24px}
+  .done-card .btn{width:288px;border-radius:64px;font-weight:700;letter-spacing:.16px}
+  .done-card .btn:not(:disabled){background:#3cdb9e;color:#12151e}
+  .gj-badge{position:absolute;left:50%;top:-20px;width:126.7px;height:37.1px;margin-left:-63.35px;border-radius:5.19px;
+    background:#ffcc56;display:flex;align-items:center;justify-content:center;overflow:hidden;transform:rotate(-1.04deg);
+    font:700 25.78px/31.5px 'Barlow Condensed',sans-serif;letter-spacing:.52px;color:#1a1e2d;white-space:nowrap;
+    animation:gjPop .75s .15s cubic-bezier(.3,1.4,.5,1) both}
+  /* Good Job animation, plays each time the card appears: the badge pops up from small with a wobble and
+     settles at its −1.04° tilt, then a white shine sweeps across it once. */
+  .gj-badge::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);
+    animation:gjShine .6s .9s ease-in-out both}
+  @keyframes gjPop{
+    0%{opacity:0;transform:translateY(14px) scale(.3) rotate(-14deg)}
+    55%{opacity:1;transform:translateY(-4px) scale(1.15) rotate(5deg)}
+    75%{transform:translateY(0) scale(.96) rotate(-3deg)}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(-1.04deg)}}
+  @keyframes gjShine{from{left:-60%}to{left:130%}}
+  @media (prefers-reduced-motion:reduce){.gj-badge,.gj-badge::after{animation:none}}
+
+  /* /I-were: intro title card, same UI as index.html's Generic Content Intro (Figma 5618:11400): round icon on the
+     top edge, centred Barlow Condensed 28 title and Onest 16 #8C94AE subtitle, CTA; 222pt min, grows upward. */
+  .card.title-card{left:20px;width:320px;height:auto;min-height:222px;bottom:18px;border-radius:30px;padding:36px 16px;align-items:center}
+  .title-card .tc-text{align-items:center;text-align:center;margin-left:0;width:288px;margin-bottom:20px}
+  .title-card .tc-title{white-space:normal;line-height:34px}
+  .title-card .tc-sub{line-height:20px}
+  /* small grey label above the title ("CHAPTER"), in the subtitle's #8C94AE. With no subtitle the card is
+     36 + label 18 + 6 + title 34 + 20 + CTA 50 + 36 = 200pt, so the 222pt minimum is dropped (no empty gap). */
+  .tc-kicker{font:600 14px/18px 'Onest',sans-serif;letter-spacing:1.4px;color:#8c94ae}
+  .card.title-card:has(.tc-kicker){min-height:0}
+  .title-card.intro-anim .tc-kicker{animation:tcRise .5s .38s cubic-bezier(.2,.8,.2,1) both}
+  .title-card .btn{align-self:center;margin-left:0}
+  .title-card .btn:not(:disabled){background:#3cdb9e;color:#12151e}
+
+  /* /I-were: Screen 3 V2 (panel switch "Screen 3"), Figma QcCRm0MHLKZ5JRN6mEUKvZ node 6167:24557: no icon or text,
+     only a CTA bar – full-width #12151E strip, 129pt tall on the bottom edge, square corners, with a 288 × 50
+     #61D1A2 pill (radius 64) 27pt from its top, "Continue" in Onest Bold 16 #12151E (1% tracking).
+     Locked until the video ends: the usual disabled look (#333952, grey text) with the shimmer. */
+  .s3-v2 .card.title-card{left:0;width:360px;bottom:0;height:129px;min-height:0;border-radius:0;box-shadow:none;
+    background:#12151e;padding:27px 36px 0;justify-content:flex-start}
+  .s3-v2 .title-card .tc-icon,.s3-v2 .title-card .tc-text{display:none}
+  .s3-v2 .title-card .btn{width:288px;height:50px;margin-top:0;border-radius:64px;font-weight:700;letter-spacing:.16px}
+  .s3-v2 .title-card .btn:not(:disabled){background:#61d1a2;color:#12151e}
 </style>
 </head>
 <body>
 
 <div class="stage" id="stage">
+  <div class="device" aria-hidden="true"><i class="b-act"></i><i class="b-vu"></i><i class="b-vd"></i><i class="b-pw"></i></div>
   <div class="phone">
+    <div class="home-ind" aria-hidden="true"></div>
     <div class="media" id="media">
       <img src="assets/i-were-still.png" alt="Nova">
-      <video id="vA" class="front" playsinline preload="auto" poster="assets/i-were-still.png"></video>
-      <video id="vB" playsinline preload="auto" poster="assets/i-were-still.png"></video>
+      <video id="vA" class="front" playsinline preload="auto"></video>
+      <video id="vB" playsinline preload="auto"></video>
     </div>
 
     <div class="status"><span>9:30</span><img src="assets/status.svg" alt=""></div>
@@ -523,6 +636,15 @@
   </div>
 </div>
 
+<aside class="panel">
+  <h1>I wish I were… – English</h1>
+  <p class="sub">Click a step to jump. The question opens to its 3 states: question, right answer, wrong answer. The panel is hidden on phones.</p>
+  <div class="ctrls"><div class="ctrl"><b>Screen 3 (Intro)</b>
+    <div class="seg" id="s3Mode"><button data-v="v1">V1</button><button data-v="v2">V2</button></div></div></div>
+  <ol id="steps"></ol>
+  <button class="restart" id="restart">Restart flow</button>
+</aside>
+
 <script>
 /* ===== Flow config — videos get added here one by one ===== */
 const NO_VIDEO_MS = 3000;
@@ -532,8 +654,8 @@ const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the vide
 // /I-were content: English "I were" (subjunctive-for-wishes) lesson.
 // Three production videos: intro, rule, and an MCQ where video 3 drives the question.
 const V_BASE   = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/";
-const V_INTRO   = V_BASE + "01a298c7-7bfb-74ba-a761-26484d75e267-bc3be8db6c332e005824138b2ff2d91e.mp4";  // Video 1: intro – "we say I were, not I was"
-const V_RULE    = V_BASE + "01a298c7-64d1-76ea-b81e-ff10c0398851-71cf45f092830806d838a2a2c5ce0093.mp4";  // Video 2: Rule 1 – Wishes
+const V_INTRO   = "assets/i-were/intro.mp4";  // Video 1: intro (new, Dec 22) – old: V_BASE + "01a298c7-7bfb-74ba-a761-26484d75e267-bc3be8db6c332e005824138b2ff2d91e.mp4"
+const V_RULE    = "assets/i-were/rule1.mp4";  // Video 2: Rule 1 – Wishes (new, Dec 22) – old: V_BASE + "01a298c7-64d1-76ea-b81e-ff10c0398851-71cf45f092830806d838a2a2c5ce0093.mp4"
 const V_MCQ_Q   = V_BASE + "01a298c5-8b31-72ce-b54f-cf55cd9c7cc6-840363446c5401738caefce00828f98f.mp4";  // Video 3: MCQ question
 const V_WAITING = V_BASE + "01a29909-4dc8-759a-825d-a1a368b8cbbb-9b092b712a0166d0b2e3bae2586324be.mp4";  // waiting-loop after MCQ question ends
 const V_MCQ_OK  = V_BASE + "01a29c68-58fd-757b-b475-8ceaf7cf4f0b-330866c8d6015268fb9a3e2d2b27e2a3.mp4";  // plays when the answer is correct
@@ -546,7 +668,9 @@ const STEPS = [
 
   // 1. Intro — CTA only; the lesson intro is burnt into the video itself
   { name: "Intro – I were", video: V_INTRO, replayAfterEnd: true,
-    card: { type: "text", btn: "Let's start!", lockUntilEnd: true } },
+    card: { type: "title", icon: "assets/intro-icon-theory.svg",
+            kicker: "CHAPTER", title: "I wish I were…",
+            btn: "Let's start!", btnV2: "Continue", lockUntilEnd: true } },
 
   // 2. Rule 1 — CTA only; the rule text + ✓/✗ examples are burnt into the video
   { name: "Rule 1 – Wishes", video: V_RULE,
@@ -563,7 +687,7 @@ const STEPS = [
 
   // 4. Outro — lesson wrap-up video + Continue CTA
   { name: "Outro – End of lesson", video: V_OUTRO,
-    card: { type: "text", btn: "Continue" } },
+    card: { type: "done", badge: "Great job!", text: "Let's practise so that you don't forget.", btn: "Continue" } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */
@@ -602,7 +726,9 @@ function fit(){
   const vw = innerWidth, vh = innerHeight;
   const mobile = vw <= 760;
   const pad = mobile ? 2 : 32;
-  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad) / 800, (vw - pad) / 360);
+  const panel = mobile ? 0 : 300;   // step panel + gap beside the phone on wide screens
+  const frame = mobile ? 0 : 36;    // iPhone outline: 14pt bezel + buttons on each side
+  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad - frame) / 800, (vw - pad - panel - frame) / 360);
   const el = $("#stage");
   el.style.transform = `scale(${s})`;
   el.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;
@@ -637,6 +763,13 @@ addEventListener("resize", fit); fit();
 const openQ = new Set(), closedQ = new Set();   // user-opened / user-closed dropdowns
 let qState = 0;   // which state of the current question is showing (0 / 1 / 2)
 const vidTag = v => `<em class="${v?'ok':''}">${v?'video ✓':'no video'}</em>`;
+function stepTag(s){   // card-type label in front of each step name, as in index.html
+  const t = s.card ? s.card.type : (s.screen ? "screen" : "video");
+  const L = { mcq: "MCQ", text: "Generic content", title: "Generic Content Intro", done: "Great job", screen: "Screen", video: "Video" };
+  let name = s.name;
+  if (t === "mcq") name = name.replace(/^MCQ\s*[–-]\s*/, "");
+  return `<i class="st-tag t-${t}">${L[t] || t}</i>${name}`;
+}
 function renderPanel(){
   const stepsEl = $("#steps"); if (!stepsEl) return;   // /demo has no side panel
   stepsEl.innerHTML = STEPS.map((s,i) => {
@@ -645,13 +778,36 @@ function renderPanel(){
       const sub = [["Question", s.video], ["Answer is right", s.correctVideo], ["Answer is wrong", s.wrongVideo]]
         .map(([label, v], k) => `<li class="${i===cur && qState===k?'on':''}" data-i="${i}" data-state="${k}"><span>${n}.${k} ${label}</span>${vidTag(v)}</li>`).join("");
       return `<li class="has-sub${i===cur?' on':''}${open?' open':''}" data-i="${i}">
-        <div class="row"><span><button class="caret" data-toggle="${i}" aria-label="Show states">▸</button>${n}. ${s.name}</span>${vidTag(s.video)}</div>
+        <div class="row"><span><button class="caret" data-toggle="${i}" aria-label="Show states">▸</button>${n}. ${stepTag(s)}</span>${vidTag(s.video)}</div>
         <ul class="sub">${sub}</ul></li>`;
     }
-    return `<li class="${i===cur?'on':''}" data-i="${i}"><span>${i+1}. ${s.name}</span>${vidTag(s.video)}</li>`;
+    return `<li class="${i===cur?'on':''}" data-i="${i}"><span>${i+1}. ${stepTag(s)}</span>${vidTag(s.video)}</li>`;
   }).join("");
 }
-// /demo has no side panel, so the #steps click handler and #restart button are skipped.
+// Side panel: click a step to jump; the question's caret opens its 3 states, and x.1 / x.2 answer it right away
+$("#steps").addEventListener("click", e => {
+  const t = e.target.closest("[data-toggle]");
+  if (t){
+    const i = +t.dataset.toggle, li = t.closest("li.has-sub"), open = li.classList.toggle("open");
+    if (open){ openQ.add(i); closedQ.delete(i); } else { openQ.delete(i); closedQ.add(i); }
+    return;
+  }
+  const li = e.target.closest("li"); if (!li) return;
+  const st = li.dataset.state ? +li.dataset.state : 0;
+  go(+li.dataset.i, st ? { answer: st === 1 ? "right" : "wrong" } : {});
+});
+$("#restart").onclick = () => go(0);
+// Screen 3 (Intro) design switch, saved in localStorage as s3Mode: V1 = the intro title card, V2 = only a white "Next" CTA
+let s3Mode = localStorage.getItem("s3Mode") || "v1";
+function setS3Mode(v){
+  s3Mode = v; localStorage.setItem("s3Mode", v);
+  document.body.classList.toggle("s3-v2", v === "v2");
+  document.querySelectorAll("#s3Mode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  const s = STEPS[cur];
+  if (s && s.card && s.card.type === "title"){ const b = $("#cta"); if (b) b.textContent = v === "v2" && s.card.btnV2 ? s.card.btnV2 : s.card.btn; }
+}
+document.querySelectorAll("#s3Mode button").forEach(b => b.onclick = () => setS3Mode(b.dataset.v));
+setS3Mode(s3Mode);
 $("#closeBtn").onclick = () => go(0);
 $("#closeBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(0); } };
 
@@ -659,8 +815,8 @@ const RULE_BADGE_ICON = `<span class="rl-ico"><img class="rb-union" src="assets/
 function cardHTML(c){
   if (c.type === "title")
     return `<div class="tc-icon"><img src="${c.icon}" alt=""></div>
-      <div class="tc-text"><p class="tc-title">${c.title}</p><p class="tc-sub">${c.sub}</p></div>
-      <button class="btn" id="cta">${c.btn}</button>`;
+      <div class="tc-text">${c.kicker ? `<p class="tc-kicker">${c.kicker}</p>` : ""}<p class="tc-title">${c.title}</p>${c.sub ? `<p class="tc-sub">${c.sub}</p>` : ""}</div>
+      <button class="btn" id="cta">${s3Mode === "v2" && c.btnV2 ? c.btnV2 : c.btn}</button>`;
   if (c.type === "text")
     return `${c.html ? `<p class="q">${c.html}</p>` : ""}<button class="btn" id="cta">${c.btn}</button>`;
   if (c.type === "summary"){
@@ -682,6 +838,9 @@ function cardHTML(c){
       ${c.img ? `<div class="rl-img"><svg class="rl-clip back" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V6A4.5 4.5 0 0 1 13 6V35A6 6 0 0 1 1 35V12"/></svg><div class="rl-paper"><img src="${c.img}" alt="${c.ex ? c.ex.replace(/[\[\]"]/g, "") : ""}"></div><svg class="rl-clip front" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V15"/></svg></div>` : ""}
       <button class="btn" id="cta">${c.btn}</button>`;
   }
+  if (c.type === "done")   // last screen (Figma QcCRm0MHLKZ5JRN6mEUKvZ 6152:23831)
+    return `<div class="gj-badge"><span>${c.badge}</span></div><p class="done-t">${c.text}</p>
+      <button class="btn" id="cta">${c.btn}</button>`;
   if (c.type === "mcq"){
     return `<div class="qz-tag"><span class="qz-ico"><span>${quizIconSvg || '<img src="assets/quiz-doubts.svg" alt="">'}</span></span><span class="qz-lbl">QUIZ</span></div>
       <p class="qz-q">${c.q}</p>
@@ -726,24 +885,29 @@ const PROG_GROW_MS = 200, PROG_SLIDE_MS = 450;
 let progTimers = [];
 // Checkpoints style: every numbered rule (rule cards without a tag) is a circle on the bar, placed where the fill
 // ends on that rule's screen. A circle turns green (and pops) once the fill reaches it.
+// Questions style ("Quiz", as in index.html): the same circles, numbered per question. A question's circle fills
+// when that question is answered right (with the bar's cheer), or once the learner has moved past it.
 function buildCheckpoints(){
   const L = STEPS.filter(x => x.video), box = $("#progCps"); let n = 0;
-  box.innerHTML = L.map((x, k) => x.card && x.card.type === "rule" && !x.card.tag
-    ? `<span class="cp" data-at="${(k + 1) / L.length * 100}" style="left:${(k + 1) / L.length * 100}%">${++n}</span>` : "").join("");
+  const isCp = pbStyle === "questions" ? (x => x.card && x.card.type === "mcq") : (x => x.card && x.card.type === "rule" && !x.card.tag);
+  box.innerHTML = L.map((x, k) => isCp(x)
+    ? `<span class="cp" data-at="${(k + 1) / L.length * 100}" data-step="${STEPS.indexOf(x)}" style="left:${(k + 1) / L.length * 100}%">${++n}</span>` : "").join("");
 }
 function updateCheckpoints(pct, animate){
   document.querySelectorAll("#progCps .cp").forEach(c => {
-    const done = +c.dataset.at <= pct + .01, was = c.classList.contains("done");
+    const pending = pbStyle === "questions" && +c.dataset.step === cur && qState !== 1;   // current question not yet answered right
+    const done = +c.dataset.at <= pct + .01 && !pending, was = c.classList.contains("done");
     c.classList.toggle("done", done);
     if (done && !was && animate){ c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); }
   });
 }
 // /demo: hard-coded defaults (Progress=Steps, Before=Hide, Card=Grey, Content=Image, Clip=Off, Delight=👍).
 // Writes are skipped so the main page's own localStorage settings aren't touched.
-let pbStyle = "checkpoints";
+let pbStyle = "questions";
 function setPbStyle(v){
   pbStyle = v;
-  document.body.classList.toggle("pb-checkpoints", v === "checkpoints");
+  document.body.classList.toggle("pb-checkpoints", v === "checkpoints" || v === "questions");
+  buildCheckpoints(); updateCheckpoints(parseFloat($("#fill").style.width) || 0, false);
   document.querySelectorAll("#pbStyle button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
 function setProgress(){   // only the video-lesson steps count
@@ -820,6 +984,7 @@ function go(i, opt = {}){
       card.classList.toggle("sum-card", s.card.type === "summary");
       card.classList.toggle("title-card", s.card.type === "title");
       card.classList.toggle("quiz-card", s.card.type === "mcq");
+      card.classList.toggle("done-card", s.card.type === "done");
       card.classList.toggle("text-card", s.card.type === "text" && !s.card.html);   // minimal CTA-only
       card.classList.remove("answered", "got-wrong");
       card.classList.toggle("intro-anim", s.card.type === "title");   // plays once as the card enters, never loops
@@ -891,6 +1056,7 @@ function cheerProgress(){
   [track, fx].forEach(el => el.classList.remove("cheer", "on"));
   void track.offsetWidth;
   track.classList.add("cheer"); fx.classList.add("on");
+  if (pbStyle === "questions") updateCheckpoints(pct, true);   // the question's circle fills and pops
 }
 // Delight option: on a right answer a 👍 pops out of the correct option and flies in an arc to the end of the
 // progress-bar fill; the bar cheers when it lands
@@ -921,6 +1087,7 @@ function answer(picked){
   if (answered || !c || c.type !== "mcq") return; answered = true;
   clearTimeout(timer); clearTimeout(ctaTimer);
   const ok = !!c.options[picked].correct;
+  qState = ok ? 1 : 2;   // set before the cheer, so the question's circle counts as answered
   card.classList.add("answered"); card.classList.toggle("got-wrong", !ok);
   card.querySelectorAll(".opt").forEach((o,k) => {
     o.disabled = true;

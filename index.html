@@ -106,7 +106,7 @@
   .qz-tag{position:absolute;z-index:2;left:28px;top:-13px;width:86px;height:28px;border-radius:64.86px;background:#333952;padding-left:34px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
   .qz-tag .qz-lbl{position:relative}
   .qz-ico{position:absolute;left:-9px;top:-8px;width:38.104px;height:44.913px;display:flex;align-items:center;justify-content:center}
-  .qz-ico span{position:relative;width:31.741px;height:40.094px;transform:rotate(-9.8deg);flex:none}
+  .qz-ico span{position:relative;width:31.741px;height:40.094px;transform:rotate(-9.8deg) scale(.8);flex:none}   /* icon at 80% of the Figma size, same centre */
   .qz-ico img{position:absolute;left:0;top:0;width:33.7946px;height:42.1475px;display:block}
   /* one-time entrance: only the "?" inside the icon drops from 1.5x to 1x, then gives a quick, abrupt wiggle as if it hit a surface; the card stays still
      (icon SVG is inlined so its "?" path – #Union – can be animated; runs each time a quiz card appears, no loop) */
@@ -138,6 +138,19 @@
      Edge case: options are 48pt for one line and grow to 64pt for two (20pt lines, 10.5pt padding + 1.5pt border); 320 is then a min-height,
      so two 2-line options make the card 352pt (44%), growing upward from the safe area. */
   .quiz-card .qz-q{margin-top:auto;margin-bottom:16px}
+  /* Rule recap (Figma 6067:16518): an MCQ right after a rule shows that rule's picture between the question and the
+     options, in the rule card's lilac paper frame, with a small "Rule" pill on its top edge.
+     Question → 16 → 1px 20%-white line → 16 → 288 × 72 picture → 16 → options; the card grows upward past 320pt by 105pt. */
+  .qz-rule{position:relative;width:288px;align-self:center;margin:0 0 16px;flex:none}
+  .qz-rule .rl-paper,.qz-rule .rl-paper img{border-radius:5px}
+  .qz-div{width:288px;height:1px;flex:none;align-self:center;background:rgba(255,255,255,.2);margin:0 0 16px}
+  /* Panel "Rule pic" → Above: picture → 16 → line → 16 → question instead (44 TP so the pill clears the QUIZ icon) */
+  .rule-above .qz-rule{order:-2;margin-top:auto}
+  .rule-above .qz-div{order:-1}
+  .rule-above .quiz-card:has(.qz-rule) .qz-q{margin-top:0}
+  .rule-above .card.quiz-card:has(.qz-rule){padding-top:44px}
+  .qz-rule-pill{position:absolute;z-index:2;left:6px;top:-8px;min-width:36px;height:11px;padding:0 4px;border-radius:10px;background:#a3b3ff;
+    font:800 11px/11px 'Onest',sans-serif;letter-spacing:.22px;color:#333952;text-align:center}
   .quiz-card .opts{margin:0 0 16px}
   .quiz-card .opts + .btn{margin-top:0}
   @keyframes qzShake{0%,100%{transform:none}15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
@@ -270,6 +283,7 @@
   /* ---------- side panel (outside the phone) ---------- */
   .panel{width:260px;font-size:13px;color:#bbb;line-height:1.45}
   .panel h1{font-size:15px;color:#fff;margin-bottom:4px}
+  .lesson-sw a{color:#a3b3ff;text-decoration:none}.lesson-sw b{color:#fff}
   .panel p.sub{margin-bottom:14px;color:#888}
   .panel ol{list-style:none;display:flex;flex-direction:column;gap:6px}
   .panel li{padding:8px 10px;border-radius:10px;background:#2a2a2a;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
@@ -748,11 +762,14 @@
 
 <aside class="panel">
   <h1>Opinions &amp; Feelings – Tamil</h1>
+  <p class="sub lesson-sw"><b>V1 Tamil</b> · <a href="v2.html">V2 Hindi →</a></p>
   <p class="sub">Click a step to jump. Questions open to their 3 states: question, right answer, wrong answer. The panel is hidden on phones.</p>
   <div class="ctrls"><div class="ctrl"><b>View</b>
     <div class="seg seg-view" id="viewMode"><button data-v="flow">User flow</button><button data-v="docs">Documentation</button></div></div>
     <div class="ctrl"><b>Wireframe</b>
     <div class="seg" id="wfMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+    <div class="ctrl"><b>Rule pic</b>
+    <div class="seg" id="rulePos"><button data-v="below">Below Q</button><button data-v="above">Above Q</button></div></div>
     <div class="ctrl"><b>Before / After</b>
     <div class="seg" id="baMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
   <ol id="steps"></ol>
@@ -866,6 +883,11 @@ const STEPS = [
   { name: "Let's practise", video: V_PRACTICE,
     card: { type: "text", html: "இப்ப practice பண்ணலாம்.", btn: "Continue" } },
 ];
+// An MCQ right after a rule card with a picture recaps that rule between its question and options (see .qz-rule)
+const RULE_STEPS = STEPS.filter(x => x.card && x.card.type === "rule" && !x.card.tag);
+STEPS.forEach((s, i) => { const p = STEPS[i - 1];
+  if (s.card && s.card.type === "mcq" && p && p.card && p.card.type === "rule" && p.card.img){
+    s.card.ruleImg = p.card.img; s.card.ruleN = RULE_STEPS.indexOf(p) + 1; } });   // pill reads "Rule 1", "Rule 2"…
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */
 // Quiz pill icon is inlined (when served over http) so only its "?" can be animated
@@ -1516,6 +1538,7 @@ function cardHTML(c){
   if (c.type === "mcq"){
     return `<div class="qz-tag"><span class="qz-ico"><span>${quizIconSvg || '<img src="assets/quiz-doubts.svg" alt="">'}</span></span><span class="qz-lbl">QUIZ</span></div>
       <p class="qz-q">${c.q}</p>
+      ${c.ruleImg ? `<div class="qz-div"></div><div class="qz-rule"><span class="qz-rule-pill">Rule${c.ruleN ? " " + c.ruleN : ""}</span><div class="rl-paper"><img src="${c.ruleImg}" alt="Rule"></div></div>` : ""}
       <div class="opts">${c.options.map((o,i)=>
         `<button class="opt${o.t.length > 22 ? " long" : ""}${optTextW(o.t) > 240 ? " two-line" : ""}" data-i="${i}" disabled><span>${o.t}</span>${o.correct ? '<img class="qz-tick" src="assets/quiz-tick.svg" alt="">' : ''}</button>`).join("")}
       </div><button class="btn" id="cta">${c.btn}</button>`;
@@ -1540,9 +1563,12 @@ function startSpeaking(){
   else timer = setTimeout(onSpeechEnd, NO_VIDEO_MS);
 }
 
+// Generic content (text cards): the card stays hidden while Nova speaks and slides in once the video ends
+const cardAfterVideo = s => !!(s && s.card && s.card.type === "text" && s.video);
 function onSpeechEnd(){
   ended = true;
   const s = STEPS[cur];
+  if (cardAfterVideo(s)){ card.classList.remove("out"); setTimeout(renderWF, 450); }
   if (!s.card){ go(cur + 1); return; }                 // no-card step auto-advances
   if (s.card.type === "mcq"){
     if (!answered) card.querySelectorAll(".opt").forEach(o => o.disabled = false);
@@ -1661,7 +1687,7 @@ function go(i, opt = {}){
       card.classList.toggle("intro-anim", s.card.type === "title");   // plays once as the card enters, never loops
       setCta(false);   // unlocks CTA_EARLY_S before the video ends
       wireCard(s.card);
-      requestAnimationFrame(() => card.classList.remove("out"));
+      if (!cardAfterVideo(s)) requestAnimationFrame(() => card.classList.remove("out"));   // Generic content waits for the video to end
       // jumped straight to x.1 / x.2 from the panel: answer right away
       if (opt.answer){
         const k = s.card.options.findIndex(o => opt.answer === "right" ? o.correct : !o.correct);
@@ -1803,6 +1829,7 @@ document.addEventListener("pointerdown", () => { video.muted = false; back.muted
 replayBtn.onclick = () => {
   const s = STEPS[cur];
   if (s.video){
+    if (cardAfterVideo(s)){ card.classList.add("out"); ended = false; setCta(false); shimmerCta(false); setTimeout(renderWF, 450); }   // hide again until the replay ends
     load(s.video);   // restarts it, or leaves the idle loop
   }
 };
@@ -1839,6 +1866,16 @@ $("#startBtn").onclick = () => go(cur + 1);
 buildCheckpoints();
 setPbStyle(pbStyle);
 setBaMode(baMode);
+// Rule recap on MCQs: picture below the question (default) or above it – a toggle to compare the two
+let rulePos = localStorage.getItem("rulePos") || "below";
+function setRulePos(v){
+  rulePos = v; localStorage.setItem("rulePos", v);
+  document.body.classList.toggle("rule-above", v === "above");
+  document.querySelectorAll("#rulePos button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  setTimeout(renderWF, 50);
+}
+setRulePos(rulePos);
+document.querySelectorAll("#rulePos button").forEach(b => b.onclick = () => setRulePos(b.dataset.v));
 document.querySelectorAll("#baMode button").forEach(b => b.onclick = () => setBaMode(b.dataset.v));
 let ruleCta = "white";
 function setRuleCta(v){

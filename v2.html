@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video lessons – V2 Hindi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Roboto+Condensed:wght@700&family=Barlow+Condensed:wght@600&family=Anek+Telugu:wght@600&family=Noto+Sans+Devanagari:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* Bottom safe area: every floating card sits on top of it. 34pt = iOS home-indicator inset (iPhone X and later);
+     it also covers Android gesture navigation (24dp, up to 48dp on some devices with the bar drawn over the app). */
+  :root{--safe-bottom:34px;
+    /* every floating card: 20pt from each screen edge (320 wide on the 360 frame), 16pt inner side padding → 288pt content (options, CTA, picture, text) centred */
+    --card-max-h:320px;   /* = 40% of the 800pt screen. Quiz card: fixed at this height. Generic content + Rule cards: max height */
+    /* colour names (design tokens) – shown next to each hex in the Cards view */
+    --ui-green:#3CDB9E; --orange:#FFB74D; --primary-dark:#12151E; --secondary-v2:#23293B; --surface-v2:#333952; --white:#FFFFFF; --grey-v2:#8C94AE}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#1e1e1e;font-family:'Onest',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:40px;overflow:hidden;color:#fff}
+
+  /* ---------- before / after (toggle in the side panel): old app screen on the left of the prototype ---------- */
+  .before{display:none;position:relative;width:360px;height:800px;flex:none;transform-origin:center;border-radius:28px;background:#12151e;
+    box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  #beforeBody{width:100%;height:100%;border-radius:28px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .compare .before{display:flex}
+  .before img{width:100%;height:100%;object-fit:contain;display:block}
+  .before .none{color:#6b7390;font-size:14px;text-align:center;padding:0 40px;line-height:1.5}
+  .ba-label{display:none;position:absolute;top:-32px;left:50%;transform:translateX(-50%);z-index:50;padding:4px 12px;border-radius:20px;
+    font:700 12px/1.4 'Onest',sans-serif;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+  .compare .ba-label{display:block}
+  .ba-label.b{background:rgba(255,183,77,.92);color:#12151e}
+  .ba-label.a{background:rgba(60,219,158,.92);color:#12151e}
+  /* ---------- phone ---------- */
+  .stage{position:relative;width:360px;height:800px;flex:none;transform-origin:center}
+  .phone{position:relative;width:360px;height:800px;background:#dcbafd;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+
+  .media{position:absolute;left:50%;top:96px;width:360px;height:814.557px;transform:translateX(-50%);overflow:hidden;transition:width .45s ease,height .45s ease}
+  .media.small{width:316px;height:715px}
+  .media img{position:absolute;height:127.98%;width:193.56%;left:-46.82%;top:0;max-width:none;pointer-events:none}
+  .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:none;z-index:1}
+  .media video.front{z-index:2}
+  .media.has-video{top:0;left:0;transform:none;width:360px;height:800px}
+  .media.has-video video{display:block}
+  .media.has-video img{display:none}
+
+  .status{position:absolute;left:0;top:0;width:360px;height:32px;padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;z-index:5}
+  .status span{font-weight:600;font-size:12px;color:#141414}
+  .status img{width:38px;height:12px;display:block}
+
+  .close{position:absolute;left:16px;top:52px;width:24px;height:24px;z-index:5;cursor:pointer}
+  .close img{width:24px;height:24px;display:block}
+  .track{position:absolute;left:50%;top:60px;width:144px;height:8px;transform:translateX(-50%);background:#333952;border-radius:80px;overflow:hidden;z-index:5;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  .track.grow{transform:translateX(-50%) scaleY(1.5)}
+  /* right answer: bar pulses to 2x height (width unchanged, fill doesn't move) and two sparkles pop on it */
+  .track.cheer{animation:trackCheer .55s cubic-bezier(.3,1.3,.5,1)}
+  @keyframes trackCheer{0%{transform:translateX(-50%) scaleY(1)}40%{transform:translateX(-50%) scaleY(2)}100%{transform:translateX(-50%) scaleY(1)}}
+  /* ---- progress bar style B: "Checkpoints" (pick in the side panel). Each numbered rule is a circle on the bar. ---- */
+  .prog-cps{position:absolute;left:50%;top:60px;width:144px;height:8px;transform:translateX(-50%);z-index:6;pointer-events:none;display:none}
+  .pb-checkpoints .track,.pb-checkpoints .prog-fx,.pb-checkpoints .prog-cps{width:200px}
+  .pb-checkpoints .prog-cps{display:block}
+  .cp{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#333952;box-shadow:0 0 0 2px #12151e;
+    display:flex;align-items:center;justify-content:center;font:700 11px/1 'Onest',sans-serif;color:#8c94ae;transition:background .3s,color .3s}
+  .cp.done{background:#3CDB9E;color:#12151e}
+  .cp.hit{animation:cpHit .5s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes cpHit{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+  /* control panel (side panel) */
+  /* settings: one compact box, one row per setting (label left, 2-way switch right) */
+  .panel .ctrls{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:8px 8px 8px 10px;border-radius:10px;background:#232323}
+  .panel .ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .panel .ctrl b{color:#fff;font-size:11px;font-weight:600}
+  .seg{display:flex;width:140px;flex:none;background:#151515;border-radius:6px;padding:2px;gap:2px}
+  .seg button{flex:1;border:0;border-radius:4px;padding:3px 6px;background:none;color:#aaa;font:inherit;font-size:11px;line-height:1.4;cursor:pointer}
+  .seg button.on{background:#3b3570;color:#fff}
+  .prog-fx{position:absolute;left:50%;top:60px;width:144px;height:8px;transform:translateX(-50%);z-index:6;pointer-events:none}
+  .sparkle{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0}
+  .sparkle svg{display:block;width:100%;height:100%}
+  .sparkle.s2{width:10px;height:10px;margin:-5px 0 0 -5px}
+  .prog-fx.on .sparkle{animation:sparkle .7s .1s cubic-bezier(.3,1.4,.5,1) both}
+  .prog-fx.on .sparkle.s2{animation-delay:.22s}
+  @keyframes sparkle{0%{opacity:0;transform:translateY(0) scale(0) rotate(-45deg)}45%{opacity:1;transform:translateY(-9px) scale(1.15) rotate(10deg)}75%{opacity:1;transform:translateY(-11px) scale(.9) rotate(30deg)}100%{opacity:0;transform:translateY(-13px) scale(0) rotate(60deg)}}
+  .thumb-fly{position:absolute;left:0;top:0;z-index:30;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(18,21,30,.35))}
+  .fill{height:8px;width:0;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s;background:#3CDB9E;border-radius:100px}
+
+  .replay{position:absolute;left:308px;top:100px;width:36px;height:36px;border-radius:18px;background:#333952;display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s}
+  .replay img{width:20px;height:20px;display:block}   /* assets/replay-grey.svg: #8C94AE icon on the #333952 button */
+  .replay.hidden{opacity:0;pointer-events:none}
+
+  .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;border:0;transition:opacity .25s,transform .25s}
+  .play img{width:24px;height:24px;display:block}
+  .play.hidden{opacity:0;transform:translate(-50%,-50%) scale(.6);pointer-events:none}
+
+  /* ---------- floating card ---------- */
+  .card{position:absolute;left:20px;width:320px;bottom:var(--safe-bottom);background:#12151e;border-radius:28px;box-shadow:inset 0 0 0 1px #23293b,0 8px 24px rgba(18,20,31,.25);padding:36px 16px;display:flex;flex-direction:column;gap:24px;z-index:6;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .card.out{transform:translateY(calc(100% + 60px));opacity:0}
+  .card .q{font-weight:600;font-size:18px;line-height:normal;color:#fff}
+  .card .q .te{font-family:'Anek Telugu',sans-serif;font-weight:600}
+  .card .rule{display:flex;flex-direction:column;gap:4px}
+  .card .ex{font-weight:400;font-size:14px;color:#a0a4b8}
+  /* ---------- quiz card (all question screens, Figma 5606:10887 / 10922 / 10960) ---------- */
+  .card.quiz-card{left:20px;width:320px;height:auto;min-height:var(--card-max-h);bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible}
+  /* quiz card outline: #333952, 1px inside stroke */
+  .card.quiz-card{box-shadow:inset 0 0 0 1px #333952,0 8px 24px rgba(18,20,31,.25)}
+  .card.rule-card{box-shadow:inset 0 0 0 1px #333952,0 8px 24px rgba(18,20,31,.25)}   /* rule cards: #333952 1px outline by default */
+  .rule-yellow .card.rule-card{box-shadow:inset 0 0 0 1px #ffc700,0 8px 24px rgba(18,20,31,.25)}   /* "Yellow" rule card option: yellow 1px inside stroke */
+  .qz-tag{position:absolute;z-index:2;left:28px;top:-13px;width:86px;height:28px;border-radius:64.86px;background:#333952;padding-left:34px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
+  .qz-tag .qz-lbl{position:relative}
+  .qz-ico{position:absolute;left:-9px;top:-8px;width:38.104px;height:44.913px;display:flex;align-items:center;justify-content:center}
+  .qz-ico span{position:relative;width:31.741px;height:40.094px;transform:rotate(-9.8deg) scale(.8);flex:none}   /* icon at 80% of the Figma size, same centre */
+  .qz-ico img{position:absolute;left:0;top:0;width:33.7946px;height:42.1475px;display:block}
+  /* one-time entrance: only the "?" inside the icon drops from 1.5x to 1x, then gives a quick, abrupt wiggle as if it hit a surface; the card stays still
+     (icon SVG is inlined so its "?" path – #Union – can be animated; runs each time a quiz card appears, no loop) */
+  .qz-ico svg{position:absolute;left:0;top:0;width:33.7946px;height:42.1475px;display:block;overflow:visible}
+  .qz-ico #Union{transform-box:fill-box;transform-origin:50% 90%;animation:qzIco .75s .3s both}
+  @keyframes qzIco{0%{transform:scale(1.5);animation-timing-function:cubic-bezier(.5,0,.9,.5)}38%{transform:scale(1);animation-timing-function:linear}46%{transform:rotate(-9deg)}54%{transform:rotate(7deg)}62%{transform:rotate(-4deg)}70%{transform:rotate(2deg)}78%,100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.qz-ico #Union{animation:none}}
+  .qz-q{font:600 24px/normal 'Barlow Condensed',sans-serif;color:#fff;width:288px;margin-left:0;align-self:center}
+  .opts{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 36px;width:288px;align-self:center}
+  .opt{position:relative;min-height:48px;width:288px;border-radius:50px;background:#23293b;border:1.5px solid #333952;display:flex;align-items:center;justify-content:center;font:600 16px 'Onest',sans-serif;color:#fff;line-height:20px;cursor:pointer;padding:10.5px 24px;flex:none;transition:width .3s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s}
+  .opt:disabled{cursor:default}
+  .opt>span{white-space:nowrap}
+  .opt>span{text-align:left}   /* options are left-aligned, also when the text wraps to two lines */
+  .opt.two-line>span{white-space:normal}   /* only text wider than one 240pt line (288 − 2 × 24) wraps; the option grows to 64pt */
+  .opt.long{}   /* long answers keep 16px; only the tick padding changes */
+  .opt.long.right{padding:10.5px 40px 10.5px 12px}   /* long answers: keep text clear of the tick */
+  .quiz-card.answered .opt{width:270px}
+  .opt.right{border-color:#3cdb9e;color:#3CDB9E}
+  .opt.wrong{border-color:#ffb74d;animation:qzShake .5s cubic-bezier(.36,.07,.19,.97) both}
+  .qz-tick{position:absolute;right:-8.43px;top:-7.29px;width:49.7278px;height:49.7278px;display:block;opacity:0;transform:scale(0);pointer-events:none}
+  .opt.right{animation:qzPop .4s cubic-bezier(.3,1.2,.5,1)}   /* right option scales to 1.1x and back, then the tick pops */
+  @keyframes qzPop{0%{scale:1}45%{scale:1.1}100%{scale:1}}
+  .opt.right .qz-tick{animation:qzTick .45s .4s cubic-bezier(.3,1.5,.5,1) both}
+  .quiz-card.got-wrong .opt.right .qz-tick{--rot:-5.55deg}
+  .quiz-card .btn{margin-top:auto;align-self:center;width:288px}
+  /* Quiz card: fixed 320pt (--card-max-h). Content = 36 top + question + 16 + two options 108 + 16 + Next 50 + 36 bottom
+     (exactly 320pt with a 2-line question). Question, options and Next stay together at the bottom with these gaps; any spare
+     height (1pt for 2 lines, 30pt for a 1-line question) goes into the top padding.
+     Edge case: options are 48pt for one line and grow to 64pt for two (20pt lines, 10.5pt padding + 1.5pt border); 320 is then a min-height,
+     so two 2-line options make the card 352pt (44%), growing upward from the safe area. */
+  .quiz-card .qz-q{margin-top:auto;margin-bottom:16px}
+  /* Rule recap (Figma 6067:16518): an MCQ right after a rule shows that rule's picture between the question and the
+     options, in the rule card's lilac paper frame, with a small "Rule" pill on its top edge.
+     Question → 16 → 1px 20%-white line → 16 → 288 × 72 picture → 16 → options; the card grows upward past 320pt by 105pt. */
+  .qz-rule{position:relative;width:288px;align-self:center;margin:0 0 16px;flex:none}
+  .qz-rule .rl-paper,.qz-rule .rl-paper img{border-radius:5px}
+  .qz-div{width:288px;height:1px;flex:none;align-self:center;background:rgba(255,255,255,.2);margin:0 0 16px}
+  /* Panel "Rule pic" → Above: picture → 16 → line → 16 → question instead (44 TP so the pill clears the QUIZ icon) */
+  .rule-above .qz-rule{order:-2;margin-top:auto}
+  .rule-above .qz-div{order:-1}
+  .rule-above .quiz-card:has(.qz-rule) .qz-q{margin-top:0}
+  .rule-above .card.quiz-card:has(.qz-rule){padding-top:44px}
+  .qz-rule-pill{position:absolute;z-index:2;left:6px;top:-8px;min-width:36px;height:11px;padding:0 4px;border-radius:10px;background:#a3b3ff;
+    font:800 11px/11px 'Onest',sans-serif;letter-spacing:.22px;color:#333952;text-align:center}
+  .quiz-card .opts{margin:0 0 16px}
+  .quiz-card .opts + .btn{margin-top:0}
+  @keyframes qzShake{0%,100%{transform:none}15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
+  @keyframes qzTick{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:rotate(var(--rot,0deg))}}
+  .fill.right{background:#3cdb9e}
+  .btn{height:50px;width:100%;border:0;border-radius:64px;background:#3CDB9E;color:#12151e;font:600 16px 'Onest',sans-serif;letter-spacing:.16px;cursor:pointer;transition:background .25s,color .25s}
+  /* ---------- title card (Intro, Figma 5618:11400) ---------- */
+  .card.title-card{left:20px;width:320px;height:auto;min-height:222px;bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible;align-items:center}
+  .tc-icon{position:absolute;left:50%;top:-19px;width:48px;height:48px;scale:1.25;margin-left:-27.5px;border-radius:50%;background:#23293b;border:3px solid #12151e;overflow:hidden;box-sizing:border-box}
+  .tc-icon img{position:absolute;left:7.443px;top:4.286px;width:28.5266px;height:33.4752px;display:block}
+  .tc-text{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;width:206px;align-self:flex-start;margin-left:37.5px}
+  .tc-title{font:600 28px/normal 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
+  .tc-sub{font:400 16px/normal 'Onest','Noto Sans Devanagari',sans-serif;color:#8c94ae}
+  .title-card .btn{width:288px;margin-top:auto;align-self:center}
+  .title-card .btn:not(:disabled){background:#3CDB9E;color:#12151e}
+  /* one-time entrance: icon pops in with a small wobble, then title and subtitle rise in */
+  .title-card.intro-anim .tc-icon{animation:tcIcon .7s .3s cubic-bezier(.3,1.4,.5,1) both}
+  .title-card.intro-anim .tc-icon img{animation:tcGlyph .6s .5s ease-out both}
+  .title-card.intro-anim .tc-title{animation:tcRise .5s .45s cubic-bezier(.2,.8,.2,1) both}
+  .title-card.intro-anim .tc-sub{animation:tcRise .5s .58s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes tcIcon{0%{transform:scale(0) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none;opacity:1}}
+  @keyframes tcGlyph{0%{transform:translateY(8px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes tcRise{0%{transform:translateY(14px);opacity:0;filter:blur(4px)}100%{transform:none;opacity:1;filter:none}}
+  @media (prefers-reduced-motion:reduce){.title-card.intro-anim *{animation:none!important}}
+  /* ---------- rule card (all rule screens, Figma 5622:11595). [words] in the text show in blue ---------- */
+  .card.rule-card{left:20px;width:320px;bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible}
+  /* Rule badge (Figma QcCRm0MHLKZ5JRN6mEUKvZ node 5852:1740, 114x44): 107x29 #333952 box, 5px radius, Onest SemiBold 14px
+     #FCC21B text at x=40; 44px book-with-bulb icon overhangs at (-7,-5). Icon layers are in assets/rule-badge/. */
+  .rl-tag{position:absolute;left:34px;top:-12px;min-width:107px;height:29px;border-radius:5px;background:#333952;padding:0 13px 0 40px;display:flex;align-items:center;font:600 14px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
+  .rl-ico{position:absolute;left:-7px;top:-5px;width:44px;height:44px;overflow:hidden}
+  .rl-ico > *{position:absolute;display:block}
+  .rb-union{left:3.718px;top:0;width:36.934px;height:40.977px}
+  .rb-bulb{left:10px;top:4px;width:24.904px;height:24.781px;display:flex!important;align-items:center;justify-content:center}
+  .rb-bulb span{flex:none;position:relative;width:22.427px;height:22.287px;transform:rotate(-6.79deg);
+    -webkit-mask:url(assets/rule-badge/bulb-mask.svg) 0 -.002px/24.922px 24.922px no-repeat;mask:url(assets/rule-badge/bulb-mask.svg) 0 -.002px/24.922px 24.922px no-repeat alpha}
+  .rb-bulb img{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rb-p1,.rb-p2{display:flex!important;align-items:center;justify-content:center}
+  .rb-p1{left:8.457px;top:31.068px;width:32.705px;height:8.241px}
+  .rb-p1 img{flex:none;width:32.372px;height:4.88682px;transform:rotate(-5.98deg)}
+  .rb-p2{left:11.999px;top:35.002px;width:8.364px;height:8.906px}
+  .rb-p2 img{flex:none;width:7.75313px;height:8.34184px;transform:rotate(-4.36deg)}
+  .rb-spine{left:3.665px;top:2.376px;width:7.88327px;height:34.1063px}
+  .rl-text{display:flex;flex-direction:column;gap:24px;width:260px;margin-left:14px;color:#fff}
+  .rl-title{font:700 18px/normal 'Onest',sans-serif;letter-spacing:.18px}
+  .rl-ex{font:400 16px/normal 'Onest',sans-serif}
+  .rule-card .hl{color:#40b9f8}
+  .rule-card .btn{margin-top:auto;width:288px;align-self:center}
+  /* option (side panel "Rule content" → Image): rule's example picture in a 288px frame (CTA width), height follows the
+     image. Outside stroke #A3B3FF – 2px left/top/right, 5px bottom – radius 4px. Replaces the title and "Ex." text. */
+  .rl-img{display:none;position:relative;isolation:isolate;width:288px;margin:24px 0;align-self:center}
+  .rl-paper{position:relative;z-index:1;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #a3b3ff,0 3px 0 2px #a3b3ff}
+  .rl-paper img{display:block;width:100%;height:auto;border-radius:4px}
+  /* ---------- dynamic heights, capped at the Quiz card (--card-max-h, 320pt) ----------
+     Generic content (text) card: grows with its text; past the cap the text scrolls inside the card, the CTA stays put.
+     Rule card (image): grows with the picture (always 288pt wide, height from its aspect ratio); past the cap the
+     picture frame stops growing and the picture scrolls inside it: max picture height = 320 − 36 top padding − 36 bottom padding − 50 CTA − 36 gap = 162pt. */
+  .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card){max-height:var(--card-max-h);padding-top:24px}   /* Generic content: the one card with 24pt TP (all others 36) */
+  .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card) .q{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .card:not(.quiz-card):not(.title-card):not(.rule-card):not(.sum-card) .btn{flex:none}
+  .card.rule-card{max-height:var(--card-max-h)}
+  /* picture is always 288pt wide (full content width); only its height changes. Past 162pt the frame stops growing and
+     the picture scrolls inside it, so the card never passes 320pt */
+  .rule-img .rl-paper{width:288px;max-height:calc(var(--card-max-h) - 158px);overflow-y:auto;scrollbar-width:thin}
+  .rule-img .rl-paper img{width:100%;height:auto}
+  /* straight paper clip slid onto the picture's top edge near the left: the same drawing twice – the full clip behind
+     the picture (only its top shows above the edge) and just the inner loop in front, so the clip grips the "paper" */
+  .rl-clip{position:absolute;left:4px;top:-15px;width:14px;height:42px;pointer-events:none;overflow:visible}
+  .rl-clip path{fill:none;stroke:#a3b3ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rl-clip{display:none}
+  .rule-clip .rl-clip{display:block}   /* paper clip is an option: side panel "Clip" → On */
+  .rl-clip.back{z-index:0}
+  .rl-clip.front{z-index:2;filter:drop-shadow(0 1px 1px rgba(18,21,30,.25))}
+  /* attention nudge: once, as the card lands, the picture lifts slightly with a small wiggle and settles */
+  .rule-img .rl-img{display:block;transform-origin:50% 100%;animation:rlNudge .85s .5s cubic-bezier(.3,1.3,.5,1) 1 both}
+  @keyframes rlNudge{
+    0%{transform:none}
+    25%{transform:translateY(-6px) scale(1.03)}
+    42%{transform:translateY(-6px) scale(1.03) rotate(-1.5deg)}
+    58%{transform:translateY(-6px) scale(1.03) rotate(1.5deg)}
+    75%{transform:translateY(-3px) scale(1.015) rotate(-.6deg)}
+    100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.rule-img .rl-img{animation:none}}
+  .rule-img .rl-text.has-img{display:none}   /* Image mode: picture only, no title or "Ex." text */
+  .rule-img .rl-text.has-img + .rl-img{margin:0 auto 36px}   /* picture → CTA: 36pt */
+  /* ---------- all-rules recap card (screen 14) — built in the Rule card style, no Figma frame yet ---------- */
+  .card.sum-card{left:20px;width:320px;bottom:var(--safe-bottom);border-radius:30px;padding:36px 16px;gap:0;overflow:visible}
+  .sum-card .hl{color:#40b9f8}
+  .sum-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+  .sum-row{display:flex;align-items:center;gap:12px;background:#23293b;border-radius:16px;padding:10px 12px}
+  .sum-chip{flex:none;width:44px;height:32px;border-radius:10px;background:#12151e;color:#40b9f8;display:flex;align-items:center;justify-content:center;font:600 18px/1 'Barlow Condensed',sans-serif}
+  .sum-chip.none{font-size:14px;color:#8c94ae}
+  .sum-t{font:700 14px/1.25 'Onest',sans-serif;color:#fff;letter-spacing:.14px}
+  .sum-ex{font:400 13px/1.25 'Onest',sans-serif;color:#a0a4b8;margin-top:2px}
+  .sum-card .btn{width:288px;align-self:center}
+  /* one-time entrance: rows slide in one after another as the card appears */
+  .sum-row{animation:sumIn .4s cubic-bezier(.2,.8,.2,1) both}
+  .sum-row:nth-child(1){animation-delay:.35s}.sum-row:nth-child(2){animation-delay:.45s}
+  .sum-row:nth-child(3){animation-delay:.55s}.sum-row:nth-child(4){animation-delay:.65s}
+  @keyframes sumIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.sum-row{animation:none}}
+  /* Image mode ("Rule content" → Image): the recap shows the 4 rule pictures (same stroked frame) instead of text rows */
+  /* the 4 pictures scroll: 2 fully visible, the 3rd cut off under a fade into the card colour, the 4th reached by scrolling.
+     The fade hides once scrolled to the end. 2px side/top padding keeps the outside stroke from being clipped. */
+  .sum-imgs-wrap{display:none;position:relative;margin:8px -2px 29px}
+  .sum-imgs{display:flex;flex-direction:column;align-items:center;gap:15px;max-height:214px;overflow-y:auto;padding:2px 2px 7px;
+    overscroll-behavior:contain;scrollbar-width:none}
+  .sum-imgs::-webkit-scrollbar{display:none}
+  .sum-imgs-wrap::after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:46px;pointer-events:none;
+    background:linear-gradient(rgba(18,21,30,0),rgba(18,21,30,.85) 70%,#12151e);transition:opacity .25s}
+  .sum-imgs-wrap.at-end::after{opacity:0}
+  .rule-img .sum-card .sum-list{display:none}
+  .rule-img .sum-card .sum-imgs-wrap{display:block}
+  .sum-img{width:288px;animation:sumIn .4s cubic-bezier(.2,.8,.2,1) both}
+  .sum-img:nth-child(1){animation-delay:.35s}.sum-img:nth-child(2){animation-delay:.45s}
+  .sum-img:nth-child(3){animation-delay:.55s}.sum-img:nth-child(4){animation-delay:.65s}
+  @media (prefers-reduced-motion:reduce){.sum-img{animation:none}}
+  .btn.pending{max-height:0;opacity:0;transform:translateY(40px);margin-top:-24px;pointer-events:none}
+  .btn.pop{max-height:60px;transition:max-height .35s cubic-bezier(.2,.8,.2,1),margin-top .35s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.3,1.4,.5,1),opacity .25s}
+  .btn:disabled{background:#333952;color:#8c94ae;cursor:default}
+  /* shimmer: a light sweep across the CTA once the video has ended and the CTA is active (nudge to tap) */
+  .btn.shimmer:not(:disabled){position:relative;overflow:hidden;isolation:isolate}
+  .btn.shimmer:not(:disabled)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(105deg,transparent 30%,var(--shim,rgba(255,255,255,.75)) 50%,transparent 70%);
+    transform:translateX(-120%);animation:btnShimmer 2.2s .2s ease-in-out infinite}
+  /* option (side panel "Rule card" → Yellow): yellow Continue on rule cards */
+  .rule-yellow .rule-card .btn:not(:disabled){background:#ffc700;color:#12151e}
+  .rule-yellow .rule-card .btn.shimmer{--shim:rgba(255,255,255,.6)}
+  @keyframes btnShimmer{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+
+  /* ---------- side panel (outside the phone) ---------- */
+  .panel{width:260px;font-size:13px;color:#bbb;line-height:1.45}
+  .panel h1{font-size:15px;color:#fff;margin-bottom:4px}
+  .lesson-sw a{color:#a3b3ff;text-decoration:none}.lesson-sw b{color:#fff}
+  .panel p.sub{margin-bottom:14px;color:#888}
+  .panel ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .panel li{padding:8px 10px;border-radius:10px;background:#2a2a2a;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+  .panel li.on{background:#3b3570;color:#fff}
+  .panel li em{font-style:normal;font-size:11px;color:#888;white-space:nowrap}
+  .panel li em.ok{color:#3CDB9E}
+  .st-tag{display:inline-block;vertical-align:1px;margin:0 6px 0 2px;padding:1px 7px;border-radius:5px;font:600 10px/1.5 'Onest',sans-serif;font-style:normal;letter-spacing:.02em;white-space:nowrap;background:#333952;color:#fff}
+  .st-tag.t-mcq{background:rgba(64,185,248,.16);color:#40b9f8}
+  .st-tag.t-title{background:rgba(220,186,253,.16);color:#dcbafd}
+  .st-tag.t-text{background:rgba(140,148,174,.18);color:#c3c8d4}
+  .st-tag.t-rule,.st-tag.t-summary{background:rgba(252,194,27,.16);color:#fcc21b}
+  .st-tag.t-screen,.st-tag.t-video{background:#232323;color:#8c94ae}
+  .panel li .caret{background:none;border:0;color:#aaa;font:inherit;cursor:pointer;padding:0 4px 0 0;transition:transform .2s;display:inline-block}
+  .panel li.open .caret{transform:rotate(90deg)}
+  .panel li .row{display:flex;justify-content:space-between;gap:8px;width:100%}
+  .panel li.has-sub{flex-direction:column;gap:6px}
+  .panel ul.sub{list-style:none;display:none;flex-direction:column;gap:4px;margin:2px 0 0 14px}
+  .panel li.open ul.sub{display:flex}
+  .panel ul.sub li{background:#232323;padding:6px 8px;font-size:12px}
+  .panel ul.sub li.on{background:#4a4390;color:#fff}
+  .panel li.on ul.sub li:not(.on){background:#2f2b55}
+  .panel .restart{margin-top:14px;background:none;border:1px solid #555;color:#ddd;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+
+  /* ---------- lesson start + transition screens ---------- */
+  .ov{position:absolute;inset:0;background:#12151e;z-index:20;display:none}
+  .ov.on{display:block}
+  .ov-start img.bg{position:absolute;left:0;top:0;width:360px;height:788px}
+  .ov-start .txt{position:absolute;left:20px;width:320px;top:277px;height:84px;background:#12151e;text-align:center}
+  .ov-start .txt h2{font:700 24px/36px 'Roboto Condensed',sans-serif;color:#40b9f8;height:39px;display:flex;align-items:center;justify-content:center}
+  .ov-start .txt p{font:400 14px/22px 'Onest',sans-serif;color:#fff;margin:4px auto 0;width:221px}
+  .ov-trans .st2{position:absolute;left:0;top:0;width:360px;height:44px;overflow:hidden}
+  .ov-trans .st2 img{width:360px;display:block}
+  .ov-start .go{position:absolute;left:20px;top:686px;width:320px;height:52px;border:0;border-radius:10px;background:transparent;cursor:pointer}
+  .ov-start .go:active{background:rgba(0,0,0,.15)}
+  .ov-trans .st{position:absolute;left:0;top:0;width:360px;height:44px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+  .ov-trans .st span{font-size:13px;color:#fff}
+  .ov-trans .st img{width:38px;height:12px;filter:invert(1)}
+  .ov-trans .bk{position:absolute;left:105px;top:281px;width:150px;height:150px}
+  .ov-trans .lb{position:absolute;left:0;width:360px;top:429px;text-align:center;font:700 20px/36px 'Roboto Condensed',sans-serif;letter-spacing:-.15px;color:#fff}
+  .ov-trans.on .bk{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+  .ov-trans.on .lb{animation:up .4s .2s ease-out both}
+  /* LEARN icon (Figma 3112:12539): SVG loaded inline so the "A" and "a" can move on their own */
+  .ov-trans .bk svg{position:absolute;left:32.634px;top:22.772px;width:89.1489px;height:104.609px}
+  .ov-trans .bk #Aa path{transform-box:fill-box;transform-origin:50% 100%}
+  /* "A" then "a" jump one by one, on a loop */
+  .ov-trans.on .bk #Aa path{animation:letterJump 1.2s .4s ease-in-out infinite}
+  .ov-trans.on .bk #Aa path:nth-child(2){animation-delay:.85s}
+  @keyframes letterJump{0%,50%,100%{transform:none}12%{transform:translateY(1px) scale(1.08,.9)}25%{transform:translateY(-9px) scale(.95,1.06)}38%{transform:translateY(1px) scale(1.06,.92)}}
+  /* "Preparing your lesson..." under LEARN, dots pulse one after another */
+  .ov-trans .prep{position:absolute;left:0;width:360px;top:467px;text-align:center;font:400 14px/20px 'Onest',sans-serif;color:#8c94ae}
+  .ov-trans.on .prep{animation:up .4s .35s ease-out both}
+  .ov-trans .dots i{font-style:normal;display:inline-block;animation:dot 1.2s infinite both}
+  .ov-trans .dots i:nth-child(2){animation-delay:.2s}
+  .ov-trans .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,80%,100%{opacity:.2;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){.ov-trans .bk #Aa path,.ov-trans .dots i{animation:none!important}}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+  @keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+  /* ---------- practice exercise screen ---------- */
+  .px{position:absolute;inset:0;background:#1a1d2e;z-index:20;display:none;flex-direction:column;font-family:'Onest',sans-serif}
+  .px.on{display:flex}
+  .px-top{background:#20243a;padding-bottom:0}
+  .px-status{height:32px;padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between}
+  .px-status span{font-weight:600;font-size:12px;color:#fff}
+  .px-status img{width:38px;height:12px;filter:invert(1)}
+  .px-head{display:flex;align-items:center;gap:0;padding:16px 16px 14px 16px}
+  .px-x{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px}
+  .px-book{width:44px;height:44px;border-radius:12px;background:#1a1d2e;border:2px solid #2e3350;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;flex:none}
+  .px-bar{flex:1;height:20px;margin-left:-6px;background:#2e3350;border-radius:0 12px 12px 0;display:flex;align-items:center;padding-right:8px}
+  .px-bar i{display:block;height:12px;width:88%;background:#3CDB9E;border-radius:0 8px 8px 0}
+  .px-title{padding:4px 20px 12px;font-weight:700;font-size:13.5px;color:#9ba1b8}
+  .px-nova{display:flex;align-items:flex-end;gap:10px;padding:0 20px 0 32px;height:70px}
+  .px-ava{width:62px;height:70px;position:relative;overflow:hidden;flex:none}
+  .px-ava img{position:absolute;width:118px;left:-28px;top:-8px}
+  .px-bubble{position:relative;flex:1;align-self:flex-start;margin-top:-4px;background:#1a1d2e;border:2px solid #2e3350;border-radius:12px;padding:10px 12px;display:flex;gap:10px;font-size:11.5px;line-height:1.35;color:#fff}
+  .px-bubble:before{content:"";position:absolute;left:-7px;top:24px;width:10px;height:10px;background:#1a1d2e;border-left:2px solid #2e3350;border-bottom:2px solid #2e3350;transform:rotate(45deg)}
+  .px-bubble svg{flex:none;margin-top:2px;cursor:pointer}
+  .px-body{flex:1;padding:18px 14px 0;display:flex;flex-direction:column}
+  .px-hint{transition:opacity .25s}
+  .px-hint.off{opacity:0;pointer-events:none}
+  .px-tab{display:inline-block;background:#1a1d2e;border:2px solid #2e3350;border-bottom:0;border-radius:6px 6px 0 0;padding:3px 9px 2px;font-weight:700;font-size:10.5px;color:#fff;margin-left:0}
+  .px-table{background:#fff;border-radius:0 14px 14px 14px;color:#141414;font-size:13px;box-shadow:0 0 0 2px #2e3350}
+  .px-table div{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;height:41px;padding:0 12px 0 18px}
+  .px-table div+div{border-top:1px solid #e6e6ee}
+  .px-table div:last-child span:first-child{text-align:center}
+  .px-table .v{color:#6a2ff2;padding-left:10px}
+  .px-table .v2{color:#6a2ff2;padding-left:14px}
+  .px-table b{color:#3CDB9E;font-weight:400}
+  .px-opts{display:flex;flex-direction:column;gap:15px;padding:14px 22px 0}
+  .px-opt{height:46px;border-radius:14px;background:transparent;border:2px solid #2e3350;color:#fff;font:600 16px 'Onest',sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+  .px-opt.sel{border-color:#12b8f0;background:rgba(18,184,240,.1)}
+  .px-opt.right{border-color:#3CDB9E;background:rgba(60,219,158,.12);color:#3CDB9E}
+  .px-opt.wrong{border-color:#ff6b6b;background:rgba(255,107,107,.12);color:#ff6b6b}
+  .px-bottom{background:#20243a;padding:12px 13px 24px;display:flex;gap:8px;transition:background .25s}
+  .px-bottom.ok{background:#173a33}.px-bottom.bad{background:#3a1f28}
+  .px-fb{display:none;width:100%;font-weight:700;font-size:15px;padding:0 4px 10px}
+  .px-bottom.ok .px-fb{display:block;color:#3CDB9E}.px-bottom.bad .px-fb{display:block;color:#ff6b6b}
+  .px-bottom.ok,.px-bottom.bad{flex-wrap:wrap}
+  .px-bulb{width:46px;height:46px;border-radius:12px;background:#12b8f0;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .px-check{flex:1;height:46px;border-radius:12px;border:0;background:#2a2f47;color:#565c7a;font:800 13.5px 'Onest',sans-serif;letter-spacing:.3px;cursor:default;transition:background .2s,color .2s}
+  .px-check.on{background:#3CDB9E;color:#12151e;cursor:pointer}
+  .px-bottom.bad .px-check.on{background:#ff6b6b;color:#fff}
+  .px-bottom.ok .px-bulb,.px-bottom.bad .px-bulb{display:none}
+  @media (max-width:760px){.panel{display:none}}
+
+
+  /* ===== Wireframe view (panel toggle "Wireframe"): annotated layout of the current step, left of the phone ===== */
+  .wf{display:none;position:relative;width:500px;height:800px;flex:none;transform-origin:center;font-family:'Onest',sans-serif}
+  .wf-on .wf{display:block}
+  @media (max-width:760px){.wf-on .wf{display:none}}
+  .wf-frame{position:absolute;left:140px;top:0;width:360px;height:800px;border-radius:28px;background:#e9ebf0;overflow:hidden;box-shadow:0 0 0 6px #1b1f2b}
+  .wf-z{position:absolute;left:0;width:100%;box-sizing:border-box}
+  .wf-z.top{background:#f4f5f8;border-bottom:1.5px dashed #a3a9ba}
+  .wf-z.vid{border-bottom:1.5px dashed #a3a9ba}
+  .wf-z.vid svg{position:absolute;inset:0;width:100%;height:100%}
+  .wf-z.vid line{stroke:#a3a9ba;stroke-width:2}
+  .wf-z.safe{background:repeating-linear-gradient(135deg,rgba(240,82,82,.16) 0 6px,rgba(240,82,82,.05) 6px 12px);border-top:1.5px dashed #f05252}
+  .wf-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#f4f5f8;border:1.5px solid #c3c8d4;border-radius:8px;padding:6px 12px;text-align:center;color:#1b1f2b;font:600 14px/1.3 'Onest',sans-serif;white-space:nowrap}
+  .wf-tag small{display:block;font-weight:400;font-size:12px;color:#4a5068}
+  .wf-safe-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px 'Onest',sans-serif;color:#c73b3b;letter-spacing:.2px}
+  .wf-bar{position:absolute;height:8px;border-radius:8px;background:#c3c8d4}
+  .wf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#1b1f2b}
+  .wf-x{position:absolute;width:24px;height:24px;border-radius:6px;border:1.5px solid #a3a9ba;box-sizing:border-box}
+  .wf-card{position:absolute;background:#fff;border:1.5px solid #1b1f2b;border-radius:28px;box-sizing:border-box;padding:28px 22px;display:flex;flex-direction:column;gap:10px}
+  .wf-card b{display:block;height:12px;border-radius:6px;background:#d5d9e2}
+  .wf-card b.s{width:45%}.wf-card b.m{width:80%}
+  .wf-card .wf-btn{margin-top:auto;height:44px;border-radius:12px;background:#1b1f2b;color:#fff;font:600 13px/44px 'Onest',sans-serif;text-align:center}
+  .wf-card .wf-tag{position:static;transform:none;align-self:flex-start;margin-top:4px}
+  .wf-none{position:absolute;left:24px;right:24px;text-align:center;font:600 13px/1.4 'Onest',sans-serif;color:#4a5068}
+  .wf-n{position:absolute;left:12px;width:24px;height:24px;border-radius:50%;background:#fff;color:#12151e;box-shadow:0 0 0 1px #12151e;font:700 12px/24px 'Onest',sans-serif;text-align:center;z-index:3}
+  .wf-ruler{position:absolute;left:0;top:0;width:128px;height:800px}
+  .wf-seg{position:absolute;right:0;width:100%;border-right:1.5px solid #6b7290;box-sizing:border-box}
+  .wf-seg::before,.wf-seg::after{content:"";position:absolute;right:-1.5px;width:8px;border-top:1.5px solid #6b7290}
+  .wf-seg::before{top:0}.wf-seg::after{bottom:0}
+  .wf-seg span{position:absolute;right:14px;top:50%;transform:translateY(-50%);text-align:right;color:#aab0c4;font:400 12px/1.3 'Onest',sans-serif;white-space:nowrap}
+  .wf-seg span b em{font-style:normal;font-weight:600;color:#3cdb9e;font-size:12px;margin-left:4px}
+  .wf-seg span b{display:block;color:#fff;font:700 15px/1.2 'Onest',sans-serif}
+  .wf-seg.safe{border-color:#f05252}.wf-seg.safe::before,.wf-seg.safe::after{border-color:#f05252}
+  .wf-seg.safe span b{color:#ff8a8a}
+
+  /* ===== /demo overrides: hide chrome, show only the phone's inner screen ===== */
+  html,body{height:100dvh}
+  /* Body matches the phone's background so the contain-fit letterbox on the sides is invisible */
+  body{background:#0d0f16;gap:40px}
+  /* Before / After (panel toggle): old app screen left of the prototype, same flat look as the phone; off on phones */
+  .before,#beforeBody{border-radius:0;box-shadow:none;background:#0d0f16}
+  @media (max-width:760px){.before,.ba-label{display:none !important}}
+  /* step-by-step panel beside the phone on wide screens (hidden on phones by the max-width:760px rule) */
+  .panel{max-height:calc(100dvh - 32px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+  .panel li{background:#1b1f2b}
+  .panel ul.sub li{background:#151925}
+  .phone{border-radius:0 !important;box-shadow:none !important;background:#0d0f16 !important}
+
+  /* /demo: the Nova img is a leftover from the Nova prototype — hide by default, and only show
+     per-step chat images in the media area (step.image), contained with letterbox. */
+  .media > img{display:none}
+  .media.img-step{background:#0d0f16}
+  .media.img-step > img{display:block;position:absolute;left:0;top:0;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top center;max-width:100%;transform:none}
+
+  /* /demo: rule cards show only the cheat sheet (the sheet itself contains the title + example,
+     so the card's own title/ex text was redundant). Default CSS already hides .rl-text.has-img
+     when body has .rule-img — no override needed here. */
+
+  /* /demo: text card — 18px semibold title (default .card .q) + 16px regular description with 20px gap */
+  .card .q{font:600 20px/1.3 'Onest',sans-serif}
+  .card .q .hint{display:block;margin-top:15px;   /* 15 + the line-height leading = 16pt visible gap between title and body */
+    font:400 16px/1.4 'Onest','Noto Sans Devanagari','Anek Telugu',sans-serif;color:#fff}
+  .card .q .hint .ex-lbl{font-weight:inherit;color:#8c94ae}   /* "Ex:" label in grey, rest of the line white */
+
+  /* /demo: intro title card is left-aligned (not centered) */
+  .title-card .tc-text{align-items:center;text-align:center;margin-left:0;width:288px}
+  .title-card .tc-title{white-space:normal}
+  .title-card .tc-title{line-height:34px}
+  .title-card .tc-sub{line-height:20px}
+  .title-card .tc-text{margin-bottom:20px}   /* 222pt min: 36 + title 34 + 6 + subtitle 2 × 20 + 20 + CTA 50 + 36; a 2-line title / 3-line subtitle grows the card upward */
+
+  /* /demo: MCQ option text is left-aligned inside each pill (default was centered) */
+  .opt{justify-content:flex-start}
+
+  /* /demo: drop the fake in-phone status bar entirely (9:30 clock + wifi icons were a double
+     status bar against the real device chrome). Shift the top-anchored chrome (close, progress
+     bar, replay) up into that reclaimed space so the lesson area starts higher. */
+  .status{display:none}
+  .close{top:22px}
+  .track,.prog-cps,.prog-fx{top:30px}
+  .replay{top:68px}
+
+  /* /demo: the LEARN transition reused the top strip of start.png, which carries a stale
+     "5:13 PM / wifi / battery" status bar. Hide it and let the dark bg sit flush against the real status bar. */
+  .ov-trans .st2{display:none}
+
+  /* /demo: start screen is clean — hide the baked-in "Prepositions of time / were+talking"
+     artwork and show a simple dark screen with a real styled START LESSON button. */
+  .ov-start img.bg{display:none}
+  .ov-start{background:#0d0f16}
+  .ov-start .txt{position:absolute;left:24px;right:24px;top:45%;width:auto;height:auto;background:none;text-align:center;transform:translateY(-50%)}
+  .ov-start .txt h2{color:#40b9f8;font:700 32px/1.15 'Roboto Condensed',sans-serif;height:auto}
+  .ov-start .txt p{font:400 16px/1.4 'Onest',sans-serif;color:#fff;margin:14px auto 0;width:auto}
+  .ov-start .go{background:#3CDB9E;color:#12151e;font:600 16px/52px 'Onest',sans-serif;letter-spacing:.3px;text-align:center;border-radius:12px}
+
+  /* ===== Cards view (panel "View" → Cards): every card type side by side with its fonts and colours.
+     The specs are read from the rendered cards (getComputedStyle), so they always match the CSS above. ===== */
+  .main{flex:1;min-width:0;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;scrollbar-width:thin}
+  .screens{display:flex;align-items:center;justify-content:center;gap:40px;flex:none;min-height:100dvh}
+  .specs{display:none;width:100%;padding:16px 24px 48px;border-top:1px solid #1f2433}
+  .main{justify-content:flex-start}
+  .specs{display:block!important}
+  body:not(.view-docs) .specs{display:none!important}
+  body.view-docs .screens{display:none}
+  body.view-docs .specs{border-top:0;padding-top:8px}
+  .seg.seg-view{width:180px}
+  .sp-title{font:700 28px/1.2 'Onest',sans-serif;color:#fff;margin:16px 0 24px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+  .sp-title span{font-weight:400;font-size:14px;color:#8c94ae}
+  .sp-grid{display:flex;flex-wrap:wrap;gap:40px 32px;align-items:flex-start;justify-content:flex-start}
+  .sp-col{width:360px;flex:none}
+  .sp-stack{display:flex;flex-direction:column;gap:56px;flex:none}
+  .sp-h{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+  .sp-h b{font:700 18px/1.2 'Onest',sans-serif;color:#fff}
+  .sp-h span{font-size:12px;color:#8c94ae}
+  .sp-num{width:24px;height:24px;border-radius:50%;background:#fff;color:#12151e;font:700 12px/24px 'Onest',sans-serif;text-align:center;flex:none;align-self:center}
+  .sp-stage{position:relative;background:#0d0f16;border:1px dashed #2a3045;border-radius:16px;padding:44px 0 24px}
+  .specs .card{position:relative;left:20px;bottom:auto;transform:none;opacity:1;transition:margin-top .35s cubic-bezier(.2,.8,.2,1)}
+  .sp-states{display:flex;flex-direction:column;gap:20px;align-items:flex-start;margin:24px 16px 0 36px}
+  .sp-state{display:flex;flex-direction:column;gap:10px}
+  .sp-state-h{display:flex;align-items:center;justify-content:space-between;width:288px}
+  .sp-replay{border:0;border-radius:6px;background:#23293b;color:#bfc4d6;font:600 11px/1 'Onest',sans-serif;padding:5px 9px;cursor:pointer}
+  .sp-replay:hover{background:#333952;color:#fff}
+  .sp-sample{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .sp-sample .opt{width:288px}
+  .sp-sample.done .opt{width:270px}
+  .sp-sample .opt.wrong ~ .opt.right .qz-tick{--rot:-5.55deg}
+  .sp-steps{list-style:none;display:flex;flex-direction:column;gap:6px;width:288px;font-size:11.5px;line-height:1.45;color:#bfc4d6}
+  .sp-steps li{display:grid;grid-template-columns:86px 1fr;gap:8px}
+  .sp-steps b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+  .sp-shared{width:auto;margin:36px 0 0}
+  .sp-shared .sp-h{margin-bottom:12px}
+  .sp-shared .sp-h span{max-width:520px}
+  .sp-shared .sp-stage{display:inline-block;padding:24px 36px}
+  .sp-shared .sp-sample .btn{width:288px}
+  .specs.show-wire .sp-shared{display:none}
+  .sp-states .lbl{font-size:11px;color:#8c94ae;text-transform:uppercase;letter-spacing:.08em}
+  .sp-tbl{margin-top:16px;border-radius:12px;background:#151925;overflow:hidden}
+  .sp-row{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 12px;border-top:1px solid #1f2433;font-size:12px;line-height:1.45;cursor:default}
+  .sp-row:first-child{border-top:0}
+  .sp-row:hover{background:#1c2130}
+  .sp-k{color:#fff;font-weight:600}
+  .sp-v{color:#bfc4d6}
+  .sp-v div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .sp-v .m{color:#8c94ae}
+  .sp-sw{display:inline-flex;align-items:center;gap:5px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#fff}
+  .sp-sw b{font:600 11px 'Onest',sans-serif;color:#fff}
+  .sp-sw i{width:12px;height:12px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25);display:inline-block}
+  .sp-hl{outline:2px solid #ff4d4f!important;outline-offset:2px}
+  /* ===== Card wireframe: a clone of the real card (same layout, text, CTAs) drawn in wireframe style ===== */
+  .wire .card{background:#fff!important;box-shadow:inset 0 0 0 1.5px #1b1f2b!important;transition:none!important;transform:none!important;opacity:1!important}
+  .wire *,.wire .card{animation:none!important}
+  .wire .card *,.wire .sp-states *{color:#1b1f2b!important}
+  .wire .hint,.wire .tc-sub{color:#4a5068!important}
+  .wire .ex-lbl{color:#8c92aa!important}
+  .wire .hl{text-decoration:underline;text-underline-offset:3px}
+  .wire .opt{background:#f4f5f8!important;border:1.5px solid #a3a9ba!important}
+  .wire .opt.right{border:2px solid #1b1f2b!important}
+  .wire .opt.wrong{border:2px dashed #1b1f2b!important}
+  .wire .opt.right::after{content:"✓";position:absolute;right:14px;font:700 16px 'Onest',sans-serif;color:#1b1f2b}
+  .wire .qz-tick{display:none!important}
+  .wire .btn{background:#1b1f2b!important;color:#fff!important}
+  .wire .btn:disabled{background:#d5d9e2!important;color:#6b7290!important}
+  .wire .qz-tag,.wire .rl-tag{background:#fff!important;box-shadow:inset 0 0 0 1.5px #1b1f2b}
+  .wire .qz-ico,.wire .rl-ico{visibility:hidden}
+  .wire .qz-tag::before,.wire .rl-tag::before{content:"";position:absolute;left:7px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:1.5px solid #1b1f2b;box-sizing:border-box;
+    background:linear-gradient(45deg,transparent calc(50% - .75px),#a3a9ba calc(50% - .75px),#a3a9ba calc(50% + .75px),transparent calc(50% + .75px))}
+  .wire .rl-tag::before{left:12px}
+  .wire .tc-icon{background:#fff!important;border:1.5px solid #1b1f2b!important}
+  .wire .tc-icon img{visibility:hidden}
+  .wire .rl-paper{background:#f4f5f8!important;box-shadow:0 0 0 1.5px #1b1f2b!important;
+    background-image:linear-gradient(to top right,transparent calc(50% - .75px),#a3a9ba calc(50% - .75px),#a3a9ba calc(50% + .75px),transparent calc(50% + .75px)),
+      linear-gradient(to bottom right,transparent calc(50% - .75px),#a3a9ba calc(50% - .75px),#a3a9ba calc(50% + .75px),transparent calc(50% + .75px))!important}
+  .wire .rl-paper img{visibility:hidden}
+  .wire .rl-paper::after{content:attr(data-wire);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 8px;border-radius:6px;background:#f4f5f8;
+    border:1.5px solid #c3c8d4;font:600 11px/1.3 'Onest',sans-serif;color:#1b1f2b;white-space:nowrap}
+  .wire .rl-clip{display:none!important}
+  .wire .sp-states .lbl{color:#4a5068!important}
+  .sp-stage.wire{background:#e9ebf0;border:0;margin-top:12px}
+  .sp-dev{margin:36px auto 0;max-width:760px;padding:14px 16px;border-radius:12px;background:#151925;font-size:12px;line-height:1.5;color:#bfc4d6}
+  .sp-dev > b{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+  .sp-dev > span b{color:#fff}
+  .sp-dev table{width:100%;border-collapse:collapse;margin-top:10px}
+  .sp-dev th{text-align:left;font-weight:600;color:#8c94ae;font-size:11px;padding:4px 8px;border-bottom:1px solid #23293b}
+  .sp-dev td{padding:5px 8px;border-bottom:1px solid #1f2433;color:#fff}
+  .sp-dev tr.me td{color:#3cdb9e}
+  .sp-height{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#151925;font-size:12px;line-height:1.5;color:#bfc4d6}
+  .sp-height .sp-meter{margin-top:10px}
+  .sp-height p b{color:#fff}
+  .sp-hrow{display:flex;align-items:center;gap:8px}
+  .sp-hrow > b{color:#fff;font-size:13px}
+  .sp-mode{padding:1px 8px;border-radius:5px;font:600 10px/1.6 'Onest',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+  .sp-mode.fixed{background:rgba(140,148,174,.18);color:#c3c8d4}
+  .sp-mode.dynamic{background:rgba(60,219,158,.14);color:#3cdb9e}
+  .sp-now{margin-left:auto;color:#8c94ae}.sp-now b{color:#fff}
+  .sp-over{font-style:normal;color:#ffb74d;font-weight:600}
+  .sp-meter.over i{background:#ffb74d}
+  .sp-meter{position:relative;height:6px;border-radius:6px;background:#23293b;margin-right:52px}
+  .sp-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#3cdb9e;transition:width .3s}
+  .sp-meter .sp-max{position:absolute;left:100%;top:50%;transform:translateY(-50%);padding-left:8px;font-size:11px;color:#8c94ae;white-space:nowrap}
+  .sp-meter::after{content:"";position:absolute;right:0;top:-4px;bottom:-4px;border-right:1.5px solid #ff8a8a}
+  .sp-try{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .sp-try > span{color:#8c94ae;font-size:11px}
+  .sp-try .seg{width:auto}
+  .sp-try .seg button{padding:3px 12px;white-space:nowrap}
+  .sp-top{display:flex;justify-content:flex-start;margin:0 0 20px}
+  .sp-top .sp-title{margin:0}
+  .sp-show{width:auto}.sp-show button{padding:4px 14px;font-size:12px}
+  .specs .sp-sub.w,.specs .sp-stage.wire{display:none}
+  .specs.show-wire .sp-sub.w,.specs.show-wire .sp-stage.wire{display:block}
+  .specs.show-wire .sp-sub.d,.specs.show-wire .sp-stage.d{display:none}
+  .sp-stage.wire{margin-top:0!important}
+  .sp-sub{font-size:11px;color:#8c94ae;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+  .wf-frame .wire .card{position:absolute;bottom:auto;margin:0}
+
+  /* Progress Bar section */
+  .pb-spec{display:flex;flex-wrap:wrap;gap:40px 48px;align-items:flex-start;margin:0 0 48px}
+  .pb-col{display:flex;flex-direction:column;gap:16px;width:360px}
+  .pb-states{display:flex;flex-direction:column;gap:14px}
+  .pb-states .lbl,.pb-anim .lbl{display:block;margin:0 0 6px;font-size:11px;color:#8c94ae;text-transform:uppercase;letter-spacing:.08em}
+  .pb-slice{position:relative;width:360px;height:60px;background:#0d0f16;border:1px dashed #2a3045;border-radius:12px;box-sizing:border-box;overflow:visible}
+  .pb-slice .close{position:absolute;left:16px;top:18px;cursor:default}
+  .pb-slice .track,.pb-slice .prog-cps,.pb-slice .prog-fx{top:26px;width:200px}
+  .pb-slice .prog-cps{display:block}
+  .pb-anim{margin-top:0}
+  .pb-anim .sp-state-h{width:360px}
+  .pb-anim .sp-steps{width:360px}
+  .pb-wire{position:relative;width:360px;height:96px;border-radius:12px;overflow:hidden}
+  .pb-wire .pb-slice{height:96px;background:#fff;border:0;border-radius:12px}
+  .pb-wire .pb-slice .close{top:22px}.pb-wire .pb-slice .track,.pb-wire .pb-slice .prog-cps{top:30px}
+  .pb-wire .close img{filter:brightness(0)}
+  .pb-wire .track{background:#fff;box-shadow:inset 0 0 0 1.5px #1b1f2b}
+  .pb-wire .fill{background:#8c94ae}
+  .pb-wire .cp{background:#fff;box-shadow:inset 0 0 0 1.5px #1b1f2b;color:#1b1f2b}
+  .pb-wire .cp.done{background:#8c94ae;color:#fff}
+  .pb-wire .prog-fx{display:none}
+  .pb-dim{position:absolute;height:0;border-top:1px solid #f05252;display:flex;justify-content:center}
+  .pb-dim b{position:relative;top:-7px;padding:1px 4px;border-radius:4px;background:#f05252;color:#fff;font:700 10px/1.1 'Onest',sans-serif}
+  .pb-note{position:absolute;font:700 10px/1 'Onest',sans-serif;color:#f05252;white-space:nowrap}
+  .pb-rows{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:12px;line-height:1.45;color:#bfc4d6}
+  .pb-rows dt{color:#fff;font-weight:600}
+  .pb-rows dd{margin:0}
+  /* no grey descriptions or Design / Wireframe captions in the Progress Bar and Cards sections */
+  .sp-title > span,.sp-h > span:not(.sp-num),.specs .sp-sub{display:none!important}
+  .sp-cards-title{margin-top:0;padding-top:40px;border-top:1px solid #333952}
+
+  /* Edge Cases section */
+  .ec-wrap{margin-top:56px}
+  .sp-sec{padding-top:40px;border-top:1px solid #333952;margin-top:0}
+  .ec{margin:0 0 48px}
+  .ec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ec-h > b{font:700 18px/1.2 'Onest',sans-serif;color:#fff}
+  .ec-hh{font-size:13px;color:#bfc4d6;margin-left:6px}.ec-hh b{color:#fff}
+  .ec-desc{margin:10px 0 16px;max-width:760px;font-size:14px;line-height:1.5;color:#e4e6ee}
+  .ec-pair{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+  .ec-stage{position:relative;width:360px;padding:76px 0 24px;border-radius:16px;box-sizing:border-box}
+  .ec-stage.d{background:#0d0f16;border:1px dashed #2a3045}
+  .ec-stage.wire{background:#e9ebf0}
+  .ec-stage button{pointer-events:none}
+  .ec-stack{width:360px;margin:10px 0 0;font-size:12px;line-height:1.5;color:#e4e6ee}
+  .ec-stack i{font-style:normal;color:#ff8a8a;font-weight:600}
+  .ec-stack b{color:#fff}
+  /* spacing markers on card wireframes: red bands for every padding and gap, with its size in pt */
+  .wsp{position:absolute;z-index:8;pointer-events:none;background:rgba(240,82,82,.13);box-sizing:border-box}
+  .wsp.v{left:0;right:0;border-top:1px dashed rgba(240,82,82,.55);border-bottom:1px dashed rgba(240,82,82,.55)}
+  .wsp.h{top:0;bottom:0;border-left:1px dashed rgba(240,82,82,.55);border-right:1px dashed rgba(240,82,82,.55)}
+  .wsp b{position:absolute;padding:2px 4px;border-radius:4px;background:#f05252;color:#fff!important;font:700 10px/1 'Onest',sans-serif;white-space:nowrap}
+  .wsp.v b{left:50%;top:50%;transform:translate(-50%,-50%)}   /* centred, away from the side-padding labels */
+  .wsp.h b{left:50%;top:50%;transform:translate(-50%,-50%)}
+  .wsp.guide{top:0;bottom:0;width:0;background:none;border-left:1.5px dotted #f05252;margin-left:-.75px}
+  .wsp.in{left:auto;right:auto}
+  .wsp.edge{background:rgba(240,82,82,.2);border-left:0;border-right:0;border-top:1px dashed rgba(240,82,82,.55);border-bottom:1px dashed rgba(240,82,82,.55)}
+  .wsp.edge b{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+  .sp-stage.wire{position:relative;width:360px}
+  /* comment on a wireframe: a yellow note with a pointer down to the band it explains */
+  .wnote{position:absolute;z-index:9;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:8px;
+    background:#ffe58f;box-shadow:0 2px 6px rgba(18,21,30,.25);font:400 11px/1.3 'Onest',sans-serif;color:#12151e;white-space:nowrap;pointer-events:none}
+  .wnote b{font-weight:700;font-size:12px;color:#12151e}
+  .wnote span{color:#4a4020}
+  .wnote::after{content:"";position:absolute;left:50%;bottom:-14px;height:14px;border-left:1.5px dashed #c9a400;margin-left:-.75px}
+  .specs .sp-stage{cursor:pointer}
+  .specs .sp-stage button:not(.sp-replay){pointer-events:none}
+  .sp-pop{position:fixed;z-index:100;width:280px;padding:12px 14px;border-radius:12px;background:#151925;box-shadow:0 0 0 1px #2a3045,0 12px 32px rgba(0,0,0,.5);font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+  .sp-pop .sp-k{font-size:13px}
+  .sp-pop .sp-v{display:flex;flex-direction:column;gap:4px}
+  .sp-pal{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#151925}
+  .sp-pal > b{width:100%;font-size:11px;color:#8c94ae;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+</style>
+</head>
+<body>
+
+<main class="main" id="main"><div class="screens">
+<div class="before" id="before"><span class="ba-label b">Before</span><div id="beforeBody"></div></div>
+<div class="wf" id="wf"><div class="wf-ruler" id="wfRuler"></div><div class="wf-frame" id="wfFrame"></div></div>
+<div class="stage" id="stage">
+  <span class="ba-label a">After</span>
+  <div class="phone">
+    <div class="media" id="media">
+      <img src="assets/nova.webp" alt="Nova">
+      <video id="vA" class="front" playsinline preload="auto"></video>
+      <video id="vB" playsinline preload="auto"></video>
+    </div>
+
+    <div class="status"><span>9:30</span><img src="assets/status.svg" alt=""></div>
+    <div class="close" id="closeBtn" role="button" tabindex="0" aria-label="Close lesson"><img src="assets/close.svg?v=2" alt=""></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="prog-cps" id="progCps"></div>
+    <div class="prog-fx" id="progFx"><span class="sparkle s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#fff"/></svg></span><span class="sparkle s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="#3CDB9E"/></svg></span></div>
+
+    <button class="replay hidden" id="replay" aria-label="Replay"><img src="assets/replay-grey.svg" alt=""></button>
+
+    <div class="card out" id="card"></div>
+
+    <!-- Lesson start screen -->
+    <div class="ov ov-start" id="ovStart">
+      <img class="bg" src="assets/start.png" alt="Start lesson">
+      <div class="txt"><h2>Opinions &amp; Feelings</h2><p>Learn how to share what you think and what you feel.</p></div>
+      <button class="go" id="startBtn" aria-label="Start lesson">START LESSON</button>
+    </div>
+    <!-- Transition screen -->
+    <div class="ov ov-trans" id="ovTrans">
+      <div class="st2"><img src="assets/start.png" alt=""></div>
+      <div class="bk" id="learnBook"></div>
+      <div class="lb">Learn Rule</div>
+      <p class="prep">Preparing your lesson<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+    </div>
+
+    <!-- Practice exercise screen (after "Let's practice") -->
+    <div class="px" id="px">
+      <div class="px-top">
+        <div class="px-status"><span>9:30</span><img src="assets/status.svg" alt=""></div>
+        <div class="px-head">
+          <div class="px-x" id="pxClose"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#8c92aa" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+          <div class="px-book"><svg width="26" height="28" viewBox="0 0 26 28"><rect x="3" y="1" width="21" height="23" rx="3" fill="#4f6bff"/><rect x="3" y="20" width="21" height="6" rx="2" fill="#c9d3ff"/><rect x="5" y="21" width="3" height="6" fill="#ff5c8a"/><text x="13.5" y="15" font-family="Onest" font-weight="700" font-size="9.5" fill="#ffd36b" text-anchor="middle">Aa</text></svg></div>
+          <div class="px-bar"><i></i></div>
+        </div>
+        <p class="px-title">Choose the correct answer</p>
+        <div class="px-nova">
+          <div class="px-ava"><img src="assets/nova.webp" alt="Nova"></div>
+          <div class="px-bubble">
+            <svg id="pxSpeak" width="18" height="16" viewBox="0 0 18 16"><path d="M1 5.5h3.5L9 1.5v13L4.5 10.5H1z" fill="#2ea8ff"/><path d="M12 5c1 .9 1 5.1 0 6M14.5 2.8c2.3 2.3 2.3 8.1 0 10.4" stroke="#2ea8ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+            <span>Look at the image below and choose the sentence that is in simple past tense</span>
+          </div>
+        </div>
+      </div>
+      <div class="px-body">
+        <div class="px-hint" id="pxHint">
+          <span class="px-tab">HINT</span>
+          <div class="px-table">
+            <div><span>I<b>/</b>He<b>/</b>She<b>/</b>It<b>/</b>You<b>/</b>We<b>/</b>They</span><span class="v">[verb]+ed</span></div>
+            <div><span>I</span><span class="v2">played</span></div>
+          </div>
+        </div>
+        <div class="px-opts" id="pxOpts">
+          <button class="px-opt" data-ok="0">I play</button>
+          <button class="px-opt" data-ok="1">I played</button>
+        </div>
+      </div>
+      <div class="px-bottom" id="pxBottom">
+        <div class="px-fb" id="pxFb"></div>
+        <button class="px-bulb" id="pxBulb" aria-label="Hint"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="10" r="4.6" fill="#12151e"/><rect x="8.6" y="14" width="4.8" height="3.4" rx="1" fill="#12151e"/><rect x="9.3" y="18.2" width="3.4" height="1.6" rx=".8" fill="#12151e"/><path d="M11 1.5v2M3.5 4.5l1.4 1.4M18.5 4.5l-1.4 1.4M1.5 10h2M18.5 10h2" stroke="#12151e" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button class="px-check" id="pxCheck">CHECK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="specs" id="specs"></div>
+</main>
+
+<aside class="panel">
+  <h1>Opinions &amp; Feelings – Hindi · V2</h1>
+  <p class="sub lesson-sw"><a href="./">← V1 Tamil</a> · <b>V2 Hindi</b></p>
+  <p class="sub">Click a step to jump. Questions open to their 3 states: question, right answer, wrong answer. The panel is hidden on phones.</p>
+  <div class="ctrls"><div class="ctrl"><b>View</b>
+    <div class="seg seg-view" id="viewMode"><button data-v="flow">User flow</button><button data-v="docs">Documentation</button></div></div>
+    <div class="ctrl"><b>Wireframe</b>
+    <div class="seg" id="wfMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+    <div class="ctrl"><b>Rule pic</b>
+    <div class="seg" id="rulePos"><button data-v="below">Below Q</button><button data-v="above">Above Q</button></div></div>
+    <div class="ctrl"><b>Before / After</b>
+    <div class="seg" id="baMode"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
+  <ol id="steps"></ol>
+  <button class="restart" id="restart">Restart flow</button>
+</aside>
+
+<script>
+/* ===== Flow config — videos get added here one by one ===== */
+const NO_VIDEO_MS = 3000;
+const QUESTION_IDLE = "assets/v5-idle.mp4"; // loops after every question video
+const CTA_EARLY_S = 1;   // CTA becomes active this many seconds before the video ends
+
+// ===== V2 HINDI VIDEOS =====================================================
+// Paste each new Hindi video (a full URL, or a path like "assets/hi/intro.mp4") between the quotes.
+// A slot left empty "" plays the Tamil V1 video as a stand-in, so the flow keeps working meanwhile.
+const HI = {
+  V_INTRO:       "",  // 3  Intro
+  V_WHAT_OPI:    "",  // 4  What is an opinion?
+  V_MCQ_OPI_Q:   "",  // 5  MCQ – Which is an opinion? (question)
+  V_MCQ_OPI_OK:  "",  //    right answer
+  V_MCQ_OPI_X:   "",  //    wrong answer
+  V_WHAT_FEEL:   "",  // 6  What is a feeling?
+  V_MCQ_FEEL_Q:  "",  // 7  MCQ – Which is a feeling? (question)
+  V_MCQ_FEEL_OK: "",  //    right answer
+  V_MCQ_FEEL_X:  "",  //    wrong answer
+  V_ADJ:         "",  // 8  Adjectives help us express
+  V_MCQ_ADJ_Q:   "",  // 9  MCQ – Which is an adjective? (question)
+  V_MCQ_ADJ_OK:  "",  //    right answer
+  V_MCQ_ADJ_X:   "",  //    wrong answer
+  V_RULE_OPI:    "",  // 10 Rule 1 – Opinion
+  V_MCQ_R1_Q:    "",  // 11 MCQ – Correct opinion (question)
+  V_MCQ_R1_OK:   "",  //    right answer
+  V_MCQ_R1_X:    "",  //    wrong answer
+  V_RULE_FEEL:   "",  // 12 Rule 2 – Feeling
+  V_MCQ_R2_Q:    "",  // 13 MCQ – Correct feeling (question)
+  V_MCQ_R2_OK:   "",  //    right answer
+  V_MCQ_R2_X:    "",  //    wrong answer
+  V_PRACTICE:    "",  // 14 Wrap-up
+  V_WAITING:     "",  //    idle loop after each question
+};
+const hi = (k, standIn) => HI[k] || standIn;
+// ============================================================================
+
+// V1 content: Tamil "Opinions and Feelings" lesson from the production flow (stand-ins for empty HI slots).
+// Each step has its own Tamil video (video_media / video_mcq from the content JSON).
+// Two rule cards use the matching curriculum cheat sheets; the same sheets show as hint
+// images on the two final practice MCQs.
+const V_BASE  = "https://sn-main.b-cdn.net/system-uploads/studio-asset-optimizer/";
+const V_INTRO     = hi("V_INTRO", V_BASE + "01a24677-bef5-741e-80eb-703ba84ce71a-d101768793583f45f1cdafcc70179be7.mp4");  // "Today let's learn..."
+const V_WHAT_OPI  = hi("V_WHAT_OPI", V_BASE + "01a2509c-ce70-76a3-92d4-e871b6052f2e-8d6e4ccc2dddb580aee93f19c60c45c9.mp4");  // What is an opinion?
+const V_MCQ_OPI_Q = hi("V_MCQ_OPI_Q", V_BASE + "01a24677-9b50-76ac-b81c-3b914397d8af-406d342c135ddc90b9f87b4c09e1cdfd.mp4");
+const V_MCQ_OPI_OK= hi("V_MCQ_OPI_OK", V_BASE + "01a24677-9b1d-774c-ad30-ed29280c9486-a26896fde48aefa7041843061d36b9af.mp4");
+const V_MCQ_OPI_X = hi("V_MCQ_OPI_X", V_BASE + "01a24677-bc8f-7349-b25f-82883b43636f-a3bf98e9c4f529318242e53ac79c2f85.mp4");
+const V_WHAT_FEEL = hi("V_WHAT_FEEL", V_BASE + "01a24677-dc8b-7068-8a71-b62f925ccbf9-f37e1bc8a8ac9d6bd9c7694b7938a061.mp4");  // What is a feeling?
+const V_MCQ_FEEL_Q = hi("V_MCQ_FEEL_Q", V_BASE + "01a24677-71c2-75ea-a469-314e29d342ee-2207db98a92b0a61d2c0481c39067a7c.mp4");
+const V_MCQ_FEEL_OK= hi("V_MCQ_FEEL_OK", V_BASE + "01a24691-ae12-76c8-b88a-50a3b64f098e-8595ff639c605d39c54e7f7eaeaf0ac6.mp4");
+const V_MCQ_FEEL_X = hi("V_MCQ_FEEL_X", V_BASE + "01a24677-f3b6-742c-8f50-e4d25e563ef5-e7fb7630854fdc9324b62f37cdd9dafa.mp4");
+const V_ADJ      = hi("V_ADJ", V_BASE + "01a2501e-e64c-74b8-ac8d-9d90161c7bec-732897ba5b99b3a8edef90e3e24c63c2.mp4");  // Adjectives help us…
+const V_MCQ_ADJ_Q = hi("V_MCQ_ADJ_Q", V_BASE + "01a24677-e925-72fb-8bb7-2f77407bdcbc-176122783bb2a279ef77d23ee602a0d1.mp4");
+const V_MCQ_ADJ_OK= hi("V_MCQ_ADJ_OK", V_BASE + "01a24677-edb0-758b-b50b-431b57a10526-76af5b185bc26e00e318c55cef6ae9b0.mp4");
+const V_MCQ_ADJ_X = hi("V_MCQ_ADJ_X", V_BASE + "01a24677-8ff2-72ea-8bab-6e127251504d-5295809bf6e59aa3d4dc6c0f6211638e.mp4");
+const V_RULE_OPI  = hi("V_RULE_OPI", V_BASE + "01a24677-a320-752a-ae69-9ade4b7a61c8-8a1a28435cea1704773d3fdf61932abf.mp4");  // Rule 1 video
+const V_MCQ_R1_Q  = hi("V_MCQ_R1_Q", V_BASE + "01a24677-8c19-7611-ae38-5a0dc2c69547-1114d54ae2dc708032eb36aa2787954b.mp4");
+const V_MCQ_R1_OK = hi("V_MCQ_R1_OK", V_BASE + "01a24677-6d39-7077-a666-a5ece9121825-887455c029ad89c04c17393996e96b1f.mp4");
+const V_MCQ_R1_X  = hi("V_MCQ_R1_X", V_BASE + "01a24677-df6b-73ab-b9aa-77b14c4dd135-f1ca85ffcf4fe6c1e5b6efb6d4591caa.mp4");
+const V_RULE_FEEL = hi("V_RULE_FEEL", V_BASE + "01a24677-e7d7-77d4-b23c-c621c8ee8325-577481f23cd1e6a20a0e6e927d1c27c1.mp4");  // Rule 2 video
+const V_MCQ_R2_Q  = hi("V_MCQ_R2_Q", V_BASE + "01a24677-a0f2-759e-b9f2-b5ad2955e52b-38b0085d43b17c010696d11c2ac9a0f9.mp4");
+const V_MCQ_R2_OK = hi("V_MCQ_R2_OK", V_BASE + "01a24677-a6d3-75ad-b2a9-c31fce419a5b-6652dc7b390b549202202a92fd30bb0c.mp4");
+const V_MCQ_R2_X  = hi("V_MCQ_R2_X", V_BASE + "01a24677-819d-74a8-9b51-88d3cc25b185-58ea65097af5338fc942b6e9e6abcd84.mp4");
+const V_PRACTICE  = hi("V_PRACTICE", V_BASE + "01a24677-9b15-75cd-a4f8-cb9d0c6ff252-a6e4b88e87399d70a75014ab587be9dd.mp4");  // Let's practise
+const V_WAITING   = hi("V_WAITING", V_BASE + "01a12043-d2b0-72cc-804c-f59afbf7fb6c-df00dabe5df115b599b78dfd001c908a.mp4");  // shared idle loop
+
+const SHEET_OPI   = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/01a250da-0fbf-735a-8217-cd3d6fb79ce6-Copy-of-CURRICULUM-CHEAT-SHEET-(26).png";
+const SHEET_FEEL  = "https://r2-activity-data.gosupernova.live/system-uploads/scenario-data/01a250da-710f-7787-a79f-fefaf79c8884-Copy-of-CURRICULUM-CHEAT-SHEET-(25).png";
+
+const STEPS = [
+  { name: "Start lesson", screen: "start" },
+  { name: "Transition – Learn Rule", screen: "transition", autoMs: 1800 },
+
+  // 1. Intro — "Today let's learn how to express opinions and feelings."
+  { name: "Intro – Opinions and Feelings", video: V_INTRO, replayAfterEnd: true,
+    card: { type: "title", icon: "assets/intro-icon-theory.svg",
+            title: "Opinions & Feelings",
+            sub: "आज हम सीखेंगे opinions और feelings कैसे बताते हैं",
+            btn: "Let's start!", lockUntilEnd: true } },
+
+  // 2. What is an opinion?
+  { name: "What is an opinion?", video: V_WHAT_OPI,
+    card: { type: "text", html: "Opinion क्या है?<span class='hint'><b class='ex-lbl'>Ex:</b> I think the movie is good.</span>", btn: "Got it!" } },
+
+  // 3. MCQ – which is an opinion?  (original order matches the Nova narration: a, b where b is correct)
+  { name: "MCQ – Which is an opinion?", video: V_MCQ_OPI_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_OPI_OK, wrongVideo: V_MCQ_OPI_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which of the following is an opinion?",
+            options: [ { t: "I feel tired." }, { t: "I think the food is tasty.", correct: true } ], btn: "Next" } },
+
+  // 4. What is a feeling?
+  { name: "What is a feeling?", video: V_WHAT_FEEL,
+    card: { type: "text", html: "Feeling क्या है?<span class='hint'><b class='ex-lbl'>Ex:</b> I feel happy after running.</span>", btn: "Got it!" } },
+
+  // 5. MCQ – which is a feeling?  (original order matches narration: a is correct)
+  { name: "MCQ – Which is a feeling?", video: V_MCQ_FEEL_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_FEEL_OK, wrongVideo: V_MCQ_FEEL_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which of the following is a feeling?",
+            options: [ { t: "I feel nervous.", correct: true }, { t: "I think the book is boring." } ], btn: "Next" } },
+
+  // 6. Adjectives help us…
+  { name: "Adjectives help us express", video: V_ADJ,
+    card: { type: "text", html: "Adjectives से हम opinions और feelings बता पाते हैं।<span class='hint'><b class='ex-lbl'>Ex:</b> good, happy, tasty, scared</span>", btn: "Okay!" } },
+
+  // 7. MCQ – which is an adjective?  (original order matches narration: b is correct)
+  { name: "MCQ – Which is an adjective?", video: V_MCQ_ADJ_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_ADJ_OK, wrongVideo: V_MCQ_ADJ_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which one is an adjective?",
+            options: [ { t: "movie" }, { t: "happy", correct: true } ], btn: "Next" } },
+
+  // 8. Rule 1 — opinion structure (cheat sheet #26)
+  { name: "Rule 1 – Opinion structure", video: V_RULE_OPI,
+    card: { type: "rule", title: "I think the [movie] is [good].",
+            ex: "Ex. I think the soup is tasty.",
+            img: SHEET_OPI, btn: "Understood!" } },
+
+  // 9. MCQ – correct opinion  (correct at index 1)
+  { name: "MCQ – Correct opinion", video: V_MCQ_R1_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_R1_OK, wrongVideo: V_MCQ_R1_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which is the correct way to express an opinion?",
+            options: [ { t: "I thinking the movie is good." }, { t: "I think the movie is good.", correct: true } ], btn: "Next" } },
+
+  // 10. Rule 2 — feeling structure (cheat sheet #25)
+  { name: "Rule 2 – Feeling structure", video: V_RULE_FEEL,
+    card: { type: "rule", title: "I feel [good] before/after [running].",
+            ex: "Ex. I feel calm after meditating.",
+            img: SHEET_FEEL, btn: "Understood!" } },
+
+  // 11. MCQ – correct feeling  (original order matches narration: b is correct)
+  { name: "MCQ – Correct feeling", video: V_MCQ_R2_Q, unlockAfterMs: 2000,
+    correctVideo: V_MCQ_R2_OK, wrongVideo: V_MCQ_R2_X, idleVideo: V_WAITING,
+    card: { type: "mcq", q: "Which is the correct way to express a feeling?",
+            options: [ { t: "I am feel happy after shopping." }, { t: "I feel happy after shopping.", correct: true } ], btn: "Next" } },
+
+  // 12. Wrap-up
+  { name: "Wrap-up", video: V_PRACTICE,
+    card: { type: "text", html: "शाबाश! आपने opinions और feelings बताना सीख लिया।", btn: "Next lesson" } },
+];
+// An MCQ right after a rule card with a picture recaps that rule between its question and options (see .qz-rule)
+const RULE_STEPS = STEPS.filter(x => x.card && x.card.type === "rule" && !x.card.tag);
+STEPS.forEach((s, i) => { const p = STEPS[i - 1];
+  if (s.card && s.card.type === "mcq" && p && p.card && p.card.type === "rule" && p.card.img){
+    s.card.ruleImg = p.card.img; s.card.ruleN = RULE_STEPS.indexOf(p) + 1; } });   // pill reads "Rule 1", "Rule 2"…
+
+/* ===== LEARN icon: inline SVG so its letters can animate ===== */
+// Quiz pill icon is inlined (when served over http) so only its "?" can be animated
+let quizIconSvg = "";
+fetch("assets/quiz-doubts.svg").then(r => r.text()).then(t => { quizIconSvg = t;
+  document.querySelectorAll(".qz-ico img").forEach(img => img.outerHTML = t); }).catch(() => {});
+fetch("assets/learn-book.svg").then(r => r.text()).then(t => { $("#learnBook").innerHTML = t; })
+  .catch(() => { $("#learnBook").innerHTML = '<img src="assets/learn-book.svg" alt="" style="position:absolute;left:32.634px;top:22.772px;width:89.1489px;height:104.609px">'; });
+
+/* ===== Engine ===== */
+const $ = s => document.querySelector(s);
+const media = $("#media"), card = $("#card");
+// Two video players: the next clip loads in the back one and only swaps in once its
+// first frame is ready, so the screen never flashes the purple background between clips.
+let video = $("#vA"), back = $("#vB"), loadId = 0;
+function load(src, loop = false){
+  const id = ++loadId;
+  if (video.getAttribute("src") === src){ video.loop = loop; video.currentTime = 0; playVideo(); return; }
+  const next = back; next.loop = loop; next.src = src;
+  next.addEventListener("loadeddata", () => {
+    if (id !== loadId) return;
+    video.pause(); next.classList.add("front"); video.classList.remove("front");
+    back = video; video = next; video.currentTime = 0; playVideo();
+  }, { once: true });
+}
+const replayBtn = $("#replay");
+let cur = 0, timer = null, ctaTimer = null, ended = false, answered = false;
+let ctaEarly = null;   // { src, fn }: run fn once the clip `src` is within CTA_EARLY_S of its end
+
+function fit(){
+  // Demo: fit the 360x800 phone to the viewport.
+  // Mobile: contain mode — scale so the whole phone (incl. progress bar at top) is visible,
+  //   with ~1px breathing room; a bit of side letterbox is accepted so nothing gets cropped.
+  // Desktop: cap at 1x and center with a small margin.
+  const vw = innerWidth, vh = innerHeight;
+  const mobile = vw <= 760;
+  const pad = mobile ? 2 : 32;
+  const panel = mobile ? 0 : 300;   // step panel + gap beside the phone on wide screens
+  const wfW = !mobile && document.body.classList.contains("wf-on") ? 540 : 0;   // wireframe (500) + gap, left of the phone; scales with it
+  const cmp = !mobile && document.body.classList.contains("compare");   // Before screen (360) + gap, and room for the Before / After labels
+  const s = Math.min(1 + (mobile ? 0.5 : 0), (vh - pad - (cmp ? 72 : 0)) / 800, (vw - pad - panel) / (360 + wfW + (cmp ? 400 : 0)));
+  const el = $("#stage");
+  el.style.transform = `scale(${s})`;
+  el.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;
+  const wf = $("#wf"); if (wf){ wf.style.transform = `scale(${s})`; wf.style.margin = `${(s - 1) * 400}px ${(s - 1) * 250}px`; }
+  const bf = $("#before"); bf.style.transform = `scale(${s})`; bf.style.margin = `${(s - 1) * 400}px ${(s - 1) * 180}px`;
+}
+// Before / After: shows the step's old app screen (step.before) on the left of the prototype
+let baMode = localStorage.getItem("baMode") || "off";
+function setBaMode(v){
+  baMode = v; localStorage.setItem("baMode", v);
+  document.body.classList.toggle("compare", v === "on");
+  document.querySelectorAll("#baMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  renderBefore(); fit(); setTimeout(renderWF, 50);
+}
+// every quiz shares the old quiz screens (question / "That's not correct"), every rule card the old rule screen
+function beforeFor(st){
+  if (!st) return "";
+  if (st.before) return st.before;
+  const t = st.card && st.card.type;
+  if (t === "mcq") return qState === 2 ? "assets/before/quiz-wrong.webp" : "assets/before/quiz.webp";
+  if (t === "rule") return "assets/before/rule.webp";
+  if (t === "title" || t === "text") return "assets/before/intro.webp";   // old app: text + Continue, no separate content card
+  if (t === "summary") return "assets/before/practice.webp";
+  return "";
+}
+function renderBefore(){
+  const body = $("#beforeBody"); if (!body) return;   // /demo has no before column
+  const st = STEPS[cur], src = beforeFor(st);
+  body.innerHTML = src
+    ? `<img src="${src}" alt="Before: ${st.name}">`
+    : `<p class="none">No "before" screen for this step yet.</p>`;
+}
+addEventListener("resize", fit); fit();
+
+// Question steps get a dropdown with their three states: x.0 question, x.1 right, x.2 wrong
+const openQ = new Set(), closedQ = new Set();   // user-opened / user-closed dropdowns
+let qState = 0;   // which state of the current question is showing (0 / 1 / 2)
+const vidTag = v => `<em class="${v?'ok':''}">${v?'video ✓':'no video'}</em>`;
+// Card-type tag for each step in the panel; the type prefix ("MCQ – ", "Rule 1 – ") moves out of the name into the tag
+function stepTag(s){
+  const t = s.card ? s.card.type : (s.screen ? "screen" : "video");
+  const L = { mcq: "MCQ", text: "Generic content", rule: "Rule", title: "Generic Content Intro", summary: "All rules", screen: "Screen", video: "Video" };
+  let name = s.name, label = L[t] || t;
+  if (t === "mcq") name = name.replace(/^MCQ\s*[–-]\s*/, "");
+  if (t === "rule"){ const m = name.match(/^(Rule \d+)\s*[–-]\s*(.*)$/); if (m){ label = m[1]; name = m[2]; } }
+  return { name, tag: `<i class="st-tag t-${t}">${label}</i>` };
+}
+function renderPanel(){
+  const stepsEl = $("#steps"); if (!stepsEl) return;
+  stepsEl.innerHTML = STEPS.map((s,i) => {
+    if (s.card && s.card.type === "mcq"){
+      const n = i + 1, open = i === cur ? !closedQ.has(i) : openQ.has(i);
+      const sub = [["Question", s.video], ["Answer is right", s.correctVideo], ["Answer is wrong", s.wrongVideo]]
+        .map(([label, v], k) => `<li class="${i===cur && qState===k?'on':''}" data-i="${i}" data-state="${k}"><span>${n}.${k} ${label}</span>${vidTag(v)}</li>`).join("");
+      return `<li class="has-sub${i===cur?' on':''}${open?' open':''}" data-i="${i}">
+        <div class="row"><span><button class="caret" data-toggle="${i}" aria-label="Show states">▸</button>${n}. ${stepTag(s).tag}${stepTag(s).name}</span>${vidTag(s.video)}</div>
+        <ul class="sub">${sub}</ul></li>`;
+    }
+    return `<li class="${i===cur?'on':''}" data-i="${i}"><span>${i+1}. ${stepTag(s).tag}${stepTag(s).name}</span>${vidTag(s.video)}</li>`;
+  }).join("");
+}
+// Step-by-step panel (wide screens): click a step to jump; question steps open to x.0 question / x.1 right / x.2 wrong
+$("#steps").addEventListener("click", e => {
+  const t = e.target.closest("[data-toggle]");
+  if (t){
+    const i = +t.dataset.toggle, li = t.closest("li.has-sub"), open = li.classList.toggle("open");
+    if (open){ openQ.add(i); closedQ.delete(i); } else { openQ.delete(i); closedQ.add(i); }
+    return;
+  }
+  const li = e.target.closest("li"); if (!li) return;
+  const st = li.dataset.state ? +li.dataset.state : 0;
+  if (view !== "flow") setView("flow");   // jumping to a step shows the user flow
+  go(+li.dataset.i, st ? { answer: st === 1 ? "right" : "wrong" } : {});
+});
+/* View switch in the control panel: User flow (phone + wireframe) or Documentation (Progress Bar, Cards, Edge Cases) */
+let view = localStorage.getItem("view") || "flow";
+function setView(v){
+  view = v; localStorage.setItem("view", v);
+  document.body.classList.toggle("view-docs", v === "docs");
+  document.querySelectorAll("#viewMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#main").scrollTop = 0;
+  if (v === "docs"){ video.pause(); renderSpecs(); }   // measured while visible
+  else { fit(); renderWF(); if (STEPS[cur] && STEPS[cur].video) video.play().catch(() => {}); }
+}
+document.querySelectorAll("#viewMode button").forEach(b => b.onclick = () => setView(b.dataset.v));
+$("#restart").onclick = () => go(0);
+
+/* ===== Wireframe view: measures the live phone and draws its zones with sizes in pt (1 CSS px of the 360×800 frame = 1 pt) ===== */
+const SAFE_BOTTOM = 34;   // keep in sync with --safe-bottom
+let wfMode = localStorage.getItem("wfMode") || "off";
+function setWfMode(v){
+  wfMode = v; localStorage.setItem("wfMode", v);
+  document.body.classList.toggle("wf-on", v === "on");
+  document.querySelectorAll("#wfMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  fit(); renderWF();
+  if (document.querySelector("#spShow")) setSpecShow(v === "on" ? "wire" : "design");   // cards follow the switch (their toggle can still override)
+}
+// Wireframe copy of a card: same layout, text and CTAs, drawn in wireframe style (.wire skin); images become X boxes
+function wireClone(el){
+  const c = el.cloneNode(true);
+  c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  c.classList.remove("out", "intro-anim", "sp-hl"); c.querySelectorAll(".sp-hl").forEach(x => x.classList.remove("sp-hl"));
+  const papers = el.querySelectorAll(".rl-paper");
+  c.querySelectorAll(".rl-paper").forEach((p, k) => { const r = papers[k]; p.dataset.wire = `Image · ${Math.round(r.offsetWidth)} × ${Math.round(r.offsetHeight)} pt`; });
+  return c;
+}
+// Marks every vertical padding and gap of a wireframe card (and the side padding) with a red band + size in pt.
+// Measures the laid-out card, so it shows the real numbers for whatever content the card holds.
+function annotateWire(cd){
+  if (!cd || !cd.isConnected) return;
+  cd.querySelectorAll(".wsp").forEach(x => x.remove());
+  const C = cd.getBoundingClientRect(), k = C.width / cd.offsetWidth || 1, R = Math.round;
+  const rel = r => ({ t: (r.top - C.top) / k, b: (r.bottom - C.top) / k, l: (r.left - C.left) / k, r: (r.right - C.left) / k });
+  const add = (cls, style, n, label) => { if (n < 1) return; const d = document.createElement("div"); d.className = "wsp " + cls;
+    Object.assign(d.style, style); d.innerHTML = `<b>${label || R(n)}</b>`; cd.appendChild(d); };
+  // in-flow blocks top to bottom; text blocks split into their lines (title / body), option lists into options
+  const blocks = [];
+  for (const el of cd.children){
+    const cs = getComputedStyle(el);
+    if (cs.position === "absolute" || cs.display === "none" || !el.offsetHeight) continue;
+    if (el.classList.contains("opts")){ el.querySelectorAll(".opt").forEach(o => blocks.push({ ...rel(o.getBoundingClientRect()), side: true })); continue; }
+    if (el.classList.contains("q") && el.querySelector(".hint")){
+      const hint = el.querySelector(".hint"), rg = document.createRange();
+      rg.setStart(el, 0); rg.setEndBefore(hint); const tr = rg.getBoundingClientRect();
+      const qb = rel(el.getBoundingClientRect());
+      if (tr.height){ const t = rel(tr); blocks.push({ ...t, l: qb.l, r: qb.r, side: true }); }
+      blocks.push({ ...rel(hint.getBoundingClientRect()), side: true }); continue;
+    }
+    if (el.classList.contains("rl-img")){ blocks.push({ ...rel(el.querySelector(".rl-paper").getBoundingClientRect()), side: true }); continue; }
+    blocks.push({ ...rel(el.getBoundingClientRect()), side: true });
+  }
+  if (!blocks.length) return;
+  const H = cd.offsetHeight;
+  add("v", { top: "0px", height: blocks[0].t + "px" }, blocks[0].t, `${R(blocks[0].t)} TP`);
+  for (let i = 1; i < blocks.length; i++){
+    const g = blocks[i].t - blocks[i - 1].b;
+    add("v", { top: blocks[i - 1].b + "px", height: g + "px" }, g);
+  }
+  const last = blocks[blocks.length - 1];
+  add("v", { top: last.b + "px", height: (H - last.b) + "px" }, H - last.b, `${R(H - last.b)} BP`);
+  // side padding: one vertical dotted guide on each side of the content (every row lines up on it) and the value once,
+  // on the CTA row
+  const W = cd.offsetWidth, rows = blocks.filter(bl => bl.side);
+  if (rows.length){
+    const gl = Math.min(...rows.map(bl => bl.l)), gr = Math.max(...rows.map(bl => bl.r));
+    for (const x of [gl, gr]){
+      const g = document.createElement("div"); g.className = "wsp guide"; g.style.left = x + "px"; cd.appendChild(g);
+    }
+    const cta = rows[rows.length - 1], st = { top: cta.t + "px", height: (cta.b - cta.t) + "px", bottom: "auto" };
+    add("h in", { ...st, left: "0px", width: gl + "px" }, gl);
+    add("h in", { ...st, left: gr + "px", width: (W - gr) + "px" }, W - gr);
+  }
+}
+// Marks the gap between a card and the screen edges (left / right) on a wireframe, in pt
+function annotateEdges(frame, cd, frameW = 360){
+  if (!cd || !frame) return;
+  frame.querySelectorAll(".wsp.edge").forEach(x => x.remove());
+  const F = frame.getBoundingClientRect(), C = cd.getBoundingClientRect(), k = F.width / frameW || 1;
+  const t = (C.top - F.top) / k, h = C.height / k, l = (C.left - F.left) / k, r = (F.right - C.right) / k;
+  for (const [x, w, side] of [[0, l, "left"], [frameW - r, r, "right"]]){
+    if (w < 1) continue;
+    const d = document.createElement("div"); d.className = "wsp h edge";
+    Object.assign(d.style, { left: x + "px", width: w + "px", top: t + "px", height: h + "px", bottom: "auto" });
+    d.innerHTML = `<b>${Math.round(w)}</b>`; d.title = `${Math.round(w)} pt from the ${side} screen edge`; frame.appendChild(d);
+  }
+  // Generic content (text card) is the one card with 24 TP: a comment above it points at that band
+  frame.querySelectorAll(".wnote").forEach(x => x.remove());
+  const isText = !["quiz-card", "title-card", "rule-card", "sum-card"].some(c => cd.classList.contains(c));
+  if (isText){
+    const n = document.createElement("div"); n.className = "wnote";
+    n.innerHTML = `<b>Exception · 24 TP</b><span>Every other card uses 36 TP</span>`;
+    frame.appendChild(n);
+    Object.assign(n.style, { left: (l + (C.width / k) / 2) + "px", top: (t - n.offsetHeight - 14) + "px" });
+  }
+}
+function renderWF(){
+  if (wfMode !== "on") return;
+  const phone = $(".phone"), P = phone.getBoundingClientRect(), k = P.width / 360 || 1;
+  const box = el => { const b = el.getBoundingClientRect(); return { x: (b.left - P.left) / k, w: b.width / k, y: el.offsetTop, h: el.offsetHeight }; };
+  const H = 800, s = STEPS[cur], R = Math.round;
+  const tr = box($(".track")), cl = box($("#closeBtn"));
+  const topEnd = R(Math.max(tr.y + tr.h, cl.y + cl.h) + 14);
+  const hasCard = !!s.card && !s.screen && !card.classList.contains("out");
+  const cd = hasCard ? box(card) : null;
+  const safeTop = H - SAFE_BOTTOM, vidEnd = hasCard ? R(cd.y) : safeTop;
+  const segs = [ { n: 1, cls: "top", y: 0, h: topEnd, t: "Top bar", sub: "close · progress" },
+                 { n: 2, cls: "vid", y: topEnd, h: vidEnd - topEnd, t: "Video", sub: hasCard ? "visible above card" : "full height" } ];
+  if (hasCard){
+    segs.push({ n: 3, cls: "fc", y: R(cd.y), h: R(cd.h), t: "Floating card", sub: s.card.type });
+    const gap = safeTop - R(cd.y + cd.h); if (Math.abs(gap) > 1) segs.push({ cls: "gap", y: R(cd.y + cd.h), h: gap, t: "Space", sub: "" });
+  }
+  segs.push({ n: hasCard ? 4 : 3, cls: "safe", y: safeTop, h: SAFE_BOTTOM, t: "Safe area", sub: "iOS / Android" });
+  $("#wfRuler").innerHTML = segs.filter(g => g.h > 0).map(g =>
+    `<div class="wf-seg ${g.cls}" style="top:${g.y}px;height:${g.h}px"><span><b>${R(g.h)} pt <em>${pctH(g.h)}</em></b>${g.t}${g.sub ? " · " + g.sub : ""}</span></div>`).join("");
+  const vidH = Math.max(0, vidEnd - topEnd);   // never negative (card not laid out yet)
+  let html = `<div class="wf-z top" style="top:0;height:${topEnd}px">
+      <div class="wf-x" style="left:${cl.x}px;top:${cl.y}px"></div>
+      <div class="wf-bar" style="left:${tr.x}px;top:${tr.y}px;width:${tr.w}px"><i style="width:${parseFloat($("#fill").style.width) || 0}%"></i></div></div>
+    <div class="wf-z vid" style="top:${topEnd}px;height:${vidH}px"><svg viewBox="0 0 360 ${vidH}" preserveAspectRatio="none"><line x1="0" y1="0" x2="360" y2="${vidH}"/><line x1="360" y1="0" x2="0" y2="${vidH}"/></svg>
+      <div class="wf-tag">▶ Video<small>full width · ${R(vidH)} pt visible</small></div></div>`;
+  if (hasCard) html += `<div class="wire" id="wfCardSlot"></div>`;
+  else html += `<div class="wf-none" style="top:${safeTop - 70}px">${s.screen ? "Full-screen step: no floating card" : "No card on this step"}</div>`;
+  html += `<div class="wf-z safe" style="top:${safeTop}px;height:${SAFE_BOTTOM}px"><div class="wf-safe-t">SAFE AREA · ${SAFE_BOTTOM} pt</div></div>`;
+  html += segs.filter(g => g.n).map(g => `<div class="wf-n" style="top:${g.y + 8}px">${g.n}</div>`).join("");
+  $("#wfFrame").innerHTML = html;
+  if (hasCard){
+    const w = wireClone(card); w.style.left = cd.x + "px"; w.style.top = cd.y + "px"; w.style.width = cd.w + "px";
+    $("#wfCardSlot").appendChild(w); annotateWire(w); annotateEdges($("#wfFrame"), w);
+  }
+}
+new ResizeObserver(() => renderWF()).observe(card);
+card.addEventListener("transitionend", () => renderWF());
+new MutationObserver(() => renderWF()).observe(card, { attributes: true, attributeFilter: ["class"] });   // card shown / hidden
+document.querySelectorAll("#wfMode button").forEach(b => b.onclick = () => setWfMode(b.dataset.v));
+
+/* ===== Cards view: the three card types side by side, each with its fonts and colours read from the rendered card ===== */
+// Cards section: always shown below the flow screens (scroll down)
+
+// placeholder picture for the Rule card height samples
+function spPic(w, h, t){   // one-line label, sized to fit short pictures
+  const f = Math.min(18, Math.round(h * .3));
+  return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="4" fill="#eef1ff"/><text x="${w / 2}" y="${h / 2}" dominant-baseline="central" font-family="sans-serif" font-size="${f}" font-weight="700" text-anchor="middle" fill="#4f6bff">${t} · ${w} × ${h}</text></svg>`);
+}
+const SPEC_SLOT = 352;   // Cards section: every card is bottom-aligned in a slot this tall (fits the MCQ edge case)
+const CARD_MAX_H = 320;   // keep in sync with --card-max-h
+const SCREEN_H = 800;     // the 360×800 frame; card heights are also given as % of it, since screens differ per device
+const pctH = h => (Math.round(h / SCREEN_H * 1000) / 10) + "%";
+// common phone screens (pt / dp) – what a 320pt card is as a share of each, and the video height left above it
+const DEVICES = [["iPhone SE", 667], ["iPhone 15 / 16", 852], ["iPhone 16 Pro Max", 956], ["Galaxy S24", 780], ["Pixel 8", 915], ["This prototype", 800]];
+const SPEC_CARDS = [
+  { name: "MCQ", num: "2", note: "quiz card · " + (STEPS.find(s => s.card && s.card.type === "mcq") || {}).name,
+    step: STEPS.find(s => s.card && s.card.type === "mcq"), cls: "quiz-card",
+    rows: [["Card", "", "box"], ["Tag · QUIZ", ".qz-tag", "text+box"], ["Question", ".qz-q", "text"],
+           ["Option", ".opt", "text+box"], ["CTA · Next", ".btn", "text+box"]],
+    states: [
+      { label: "Right answer", html: `<button class="opt right" disabled><span>I feel scared.</span><img class="qz-tick" src="assets/quiz-tick.svg" alt=""></button>`,
+        targets: [["Right answer", ".opt.right"]],
+        steps: [["0 ms", "Tap. Two-note chime plays."],
+                ["0–400 ms", "Option scales 1 → 1.1 → 1; outline and text turn UI/Green #3CDB9E (colour fades in 200 ms)."],
+                ["0–300 ms", "All options shrink 288 → 270 pt wide."],
+                ["400–850 ms", "Tick pops in over the right edge: scale 0.2 → 1, rotate −30° → 0°."],
+                ["≈1.1 s", "👍 flies from the option to the progress bar; on landing the bar pulses to 2× height with sparkles and the question's circle turns green."],
+                ["video end − 1 s", "Next turns active (UI/Green); after the right-answer video ends it shimmers."]] },
+      { label: "Wrong answer", html: `<button class="opt wrong" disabled><span>I think the phone is expensive.</span></button><button class="opt right" disabled><span>I feel scared.</span><img class="qz-tick" src="assets/quiz-tick.svg" alt=""></button>`,
+        targets: [["Wrong answer · picked", ".opt.wrong"], ["Wrong answer · correct option", ".opt.right"]],
+        steps: [["0 ms", "Tap. Soft two-note falling “uh-oh” plays."],
+                ["0–500 ms", "Picked option shakes sideways (8 → 1 pt, easing out); outline turns Orange #FFB74D."],
+                ["0–400 ms", "The correct option turns UI/Green with the same 1.1 pop."],
+                ["400–850 ms", "Its tick pops in, tilted −5.55°."],
+                ["0–300 ms", "All options shrink 288 → 270 pt wide. No 👍, the progress bar stays as it is."],
+                ["video end − 1 s", "Next turns active; after the wrong-answer video ends it shimmers."]] }],
+    height: { mode: "Fixed", text: "Always <b>320 pt = 40% of the screen height</b>. Question, <b>16 gap</b>, two options with 12 between, <b>16 gap</b>, Next stay together at the bottom, with <b>36 pt</b> top and bottom padding (a 2-line question fills it exactly; a 1-line question leaves its spare space in the top padding). 320 pt is the <b>maximum height</b> for every other card." ,
+      samples: [["Ideal", null], ["Edge · 2-line", { options: [
+        { t: "I feel really nervous before my exam tomorrow." },
+        { t: "I think this new phone is too expensive for me.", correct: true }] }]]} },
+  { name: "Generic content", num: "1.2", note: "text card · screen 4, " + STEPS[3].name,
+    step: STEPS[3], cls: "",
+    rows: [["Card", "", "box"], ["Title", ".q", "text"], ["Body / example", ".hint", "text"], ["“Ex:” label", ".ex-lbl", "text"],
+           ["CTA", ".btn", "text+box"]],
+    states: [],
+    height: { mode: "Dynamic", text: "Grows with the number of characters (title + example lines), with 36 pt top and bottom padding. Max 320 pt (40% of the screen), the Quiz card height: longer text scrolls inside the card and the CTA stays in place.",
+      samples: [["Short", null], ["Long", { html: STEPS[7].card.html }],
+                ["Max", { html: STEPS[7].card.html.replace("</span>", " Adjectives describe people, places and things. They tell us how something looks, feels or tastes, so we can say what we think and how we feel about it.</span>") + "<span class='hint'><b class='ex-lbl'>Ex:</b> I think the soup is tasty. I feel calm after meditating. I think the phone is expensive.</span>" }]] } },
+  { name: "Rule card with image", num: "3", note: "rule card · " + (STEPS.find(s => s.card && s.card.type === "rule" && s.card.img) || {}).name,
+    step: STEPS.find(s => s.card && s.card.type === "rule" && s.card.img), cls: "rule-card", tag: "Rule 1/2",
+    rows: [["Card", "", "box"], ["Tag · Rule", ".rl-tag", "text+box"], ["Image frame", ".rl-paper", "box"], ["CTA", ".btn", "text+box"]],
+    states: [],
+    height: { mode: "Dynamic", text: "Follows the picture's height: the picture is 288 pt wide and its height comes from its aspect ratio. Max 320 pt (40% of the screen), the Quiz card height: the picture keeps its 288 pt width; past 162 pt the frame stops growing and the picture scrolls inside it. Padding 36 pt top and bottom, <b>36 pt</b> from picture to CTA.",
+      samples: [["Short", { img: spPic(290, 70, "Hint image") }], ["Medium", { img: spPic(290, 90, "Hint image") }], ["Tall", { img: spPic(290, 130, "Hint image") }]] } },,
+  { name: "Generic Content Intro", num: "1.1", note: "title card · screen 3, " + (STEPS.find(s => s.card && s.card.type === "title") || {}).name,
+    step: STEPS.find(s => s.card && s.card.type === "title"), cls: "title-card",
+    rows: [["Card", "", "box"], ["Icon", ".tc-icon", "box"], ["Title", ".tc-title", "text"], ["Subtitle", ".tc-sub", "text"], ["CTA", ".btn", "text+box"]],
+    states: [],
+    height: { mode: "Fixed", h: 222, text: "Fixed 222 pt: round icon on the top edge, centred title and subtitle, CTA.",
+      samples: [["Ideal", null], ["Edge · 2 + 3 lines", { title: "Opinions & Feelings in Everyday Conversations",
+        sub: "आज हम सीखेंगे opinions और feelings कैसे बताते हैं, और उन्हें daily life में कैसे use करते हैं" }]] } }
+];
+SPEC_CARDS.sort((a, b) => parseFloat(a.num) - parseFloat(b.num));   // 1.1 Generic Content Intro, 1.2 Generic content, 2 MCQ, 3 Rule
+
+const spHex = c => {
+  const m = (c || "").match(/[\d.]+/g); if (!m || m.length < 3) return c;
+  const [r, g, b, a = 1] = m.map(Number); if (a === 0) return null;
+  const h = "#" + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, "0")).join("").toUpperCase();
+  return a < 1 ? `${h} ${Math.round(a * 100)}%` : h;
+};
+const SP_NAMES = { "#3CDB9E": "UI/Green", "#FFB74D": "Orange", "#12151E": "Primary Dark", "#23293B": "Secondary-v2",
+  "#333952": "Surface-v2", "#FFFFFF": "White", "#8C94AE": "grey-V2" };
+const spSw = c => c ? `<span class="sp-sw"><i style="background:${c.split(" ")[0]}"></i>${SP_NAMES[c] ? `<b>${SP_NAMES[c]}</b> ` : ""}${c}</span>` : "";
+const spPx = v => Math.round(parseFloat(v) * 10) / 10 + "px";
+function spOutline(cs){   // real border, or the first box-shadow with a spread (the cards' 1px inside stroke)
+  if (parseFloat(cs.borderTopWidth) > 0) return { w: spPx(cs.borderTopWidth), c: spHex(cs.borderTopColor) };
+  const first = cs.boxShadow.split(/,(?![^(]*\))/)[0] || "";
+  const m = first.match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+([\d.]+)px/);
+  return m && +m[5] > 0 ? { w: m[5] + "px " + (/inset/.test(first) ? "inside" : "outside"), c: spHex(m[1]) } : null;
+}
+function spDescribe(el, kind, pal, sizeEl = el){
+  const cs = getComputedStyle(el), out = [];
+  if (kind.includes("text")){
+    const lh = cs.lineHeight === "normal" ? "auto" : spPx(cs.lineHeight);
+    const col = spHex(cs.color); pal.add(col);
+    out.push(`<div><span>${cs.fontFamily.split(",")[0].replace(/["']/g, "")} ${cs.fontWeight}</span><span>${spPx(cs.fontSize)}<span class="m"> / ${lh}</span></span>${spSw(col)}</div>`);
+  }
+  if (kind.includes("box")){
+    const bg = spHex(cs.backgroundColor), ol = spOutline(cs); if (bg) pal.add(bg); if (ol) pal.add(ol.c);
+    const parts = [];
+    if (bg) parts.push(`<span class="m">fill</span>${spSw(bg)}`);
+    if (ol) parts.push(`<span class="m">outline ${ol.w}</span>${spSw(ol.c)}`);
+    out.push(`<div>${parts.join("")}</div>`);
+    out.push(`<div><span class="m">${Math.round(sizeEl.offsetWidth)} × ${Math.round(sizeEl.offsetHeight)} pt · radius ${spPx(cs.borderTopLeftRadius)}${parseFloat(cs.paddingTop) ? ` · padding ${cs.padding.split(" ").map(spPx).join(" ")}` : ""}</span></div>`);
+  }
+  return out.join("");
+}
+
+// ---- Progress Bar section (above Cards): design states + replays, wireframe with sizes, details ----
+const PB_SPEC = {
+  rows: [["Close icon", "24 × 24 pt · stroke 2 · grey-V2 #8C94AE · 16 pt from the left, 22 pt from the top"],
+         ["Track", "200 × 8 pt · Surface-v2 #333952 · radius 80 · centred, 30 pt from the top (centre in line with the close icon)"],
+         ["Fill", "8 pt · UI/Green #3CDB9E · radius 100 · width = video screens done ÷ all video screens"],
+         ["Question circle", "20 pt · Surface-v2 #333952 with a 2 pt Primary Dark #12151E ring · number Onest Bold 11 grey-V2; done: UI/Green fill, Primary Dark number · placed where the fill ends on that question's screen"]],
+  anims: [
+    { label: "Advance (each new video screen)", play: "advance",
+      steps: [["0–200 ms", "Track grows to 1.5× height."], ["200–650 ms", "Fill slides to the new width (ease 0.4, 0, 0.2, 1)."],
+              ["≈560 ms", "A circle the fill has passed turns UI/Green and pops 1 → 1.35 → 1 (500 ms)."], ["650 ms", "Track settles back to 1×."]] },
+    { label: "Right answer (cheer)", play: "cheer",
+      steps: [["0–550 ms", "Track pulses 1× → 2× → 1× height; width and fill don't move."], ["100–800 ms", "Big sparkle pops up at the end of the fill, a small one 12 pt beside it 120 ms later, then both fade."],
+              ["0–500 ms", "The question's circle turns UI/Green and pops 1.35."], ["with 👍", "All of this plays when the first 👍 lands (and again on the last)."]] }]
+};
+function pbBar(pct, doneN){   // a 360 pt wide slice of the phone's top bar
+  const L = STEPS.filter(x => x.video); let n = 0;
+  const cps = L.map((x, k) => x.card && x.card.type === "mcq" ? (++n, `<span class="cp${n <= doneN ? " done" : ""}" style="left:${(k + 1) / L.length * 100}%">${n}</span>`) : "").join("");
+  return `<div class="pb-slice"><div class="close"><img src="assets/close.svg?v=2" alt=""></div>
+    <div class="track"><div class="fill" style="width:${pct}%"></div></div><div class="prog-cps">${cps}</div>
+    <div class="prog-fx">${$("#progFx").innerHTML}</div></div>`;
+}
+function pbQuestionAt(q){ const L = STEPS.filter(x => x.video); let n = 0;
+  for (let k = 0; k < L.length; k++) if (L[k].card && L[k].card.type === "mcq" && ++n === q) return (k + 1) / L.length * 100; return 100; }
+function progSpecHTML(){
+  const nQ = STEPS.filter(x => x.video && x.card && x.card.type === "mcq").length, mid = pbQuestionAt(2);
+  return `<p class="sp-title">Progress Bar<span>Top of every video screen: close + progress with one circle per question</span></p>
+  <div class="pb-spec">
+    <section class="pb-col"><p class="sp-sub">Design</p>
+      ${PB_SPEC.anims.map((a, k) => `<div class="sp-state pb-anim" data-k="${k}"><div class="sp-state-h"><span class="lbl">${a.label}</span><button class="sp-replay" data-play="${a.play}">▶ Replay</button></div>
+        ${pbBar(a.play === "cheer" ? mid : pbQuestionAt(1), a.play === "cheer" ? 1 : 1)}
+        <ol class="sp-steps">${a.steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol></div>`).join("")}
+    </section>
+    <section class="pb-col"><p class="sp-sub">Wireframe</p>
+      <div class="wire pb-wire">${pbBar(mid, 2)}
+        <div class="wsp h edge" style="left:0;width:16px;top:22px;bottom:auto;height:24px"><b>16</b></div>
+        <div class="wsp v" style="left:16px;right:auto;width:24px;top:0;height:22px"><b>22</b></div>
+        <div class="wsp v" style="left:80px;right:auto;width:200px;top:0;height:30px"><b>30 TP</b></div>
+        <span class="pb-dim" style="left:80px;width:200px;top:62px"><b>200 × 8 pt · centred</b></span>
+        <span class="pb-note" style="left:16px;top:52px">24 × 24</span>
+        <span class="pb-note" style="left:${80 + 200 * mid / 100 - 10}px;top:80px;width:20px;text-align:center">Ø 20</span>
+      </div>
+      <dl class="pb-rows">${PB_SPEC.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    </section>
+  </div>`;
+}
+function wireProgSpec(host){
+  host.querySelectorAll(".pb-anim .sp-replay").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const sl = b.closest(".pb-anim").querySelector(".pb-slice"), tr = sl.querySelector(".track"), fill = sl.querySelector(".fill"), fx = sl.querySelector(".prog-fx");
+    const cps = [...sl.querySelectorAll(".cp")], pop = c => { c.classList.remove("hit"); void c.offsetWidth; c.classList.add("done", "hit"); };
+    if (b.dataset.play === "advance"){   // from just before question 1 to question 1
+      const to = pbQuestionAt(1), L = STEPS.filter(x => x.video);
+      fill.style.transition = "none"; fill.style.width = (to - 100 / L.length) + "%"; cps[0].classList.remove("done", "hit"); void fill.offsetWidth; fill.style.transition = "";
+      tr.classList.add("grow");
+      setTimeout(() => fill.style.width = to + "%", PROG_GROW_MS);
+      setTimeout(() => pop(cps[0]), PROG_GROW_MS + PROG_SLIDE_MS * .8);
+      setTimeout(() => tr.classList.remove("grow"), PROG_GROW_MS + PROG_SLIDE_MS);
+    } else {                              // right answer on question 2
+      const pct = parseFloat(fill.style.width);
+      placeSparkles(fx, pct);
+      cps[1].classList.remove("done"); [tr, fx].forEach(el => el.classList.remove("cheer", "on")); void tr.offsetWidth;
+      tr.classList.add("cheer"); fx.classList.add("on"); pop(cps[1]);
+    }
+  });
+  // first view: the cheer sample shows question 2 still grey, ready to replay
+  host.querySelectorAll('.pb-anim[data-k="1"] .cp')[1]?.classList.remove("done");
+}
+function renderSpecs(){
+  const host = $("#specs");
+  host.innerHTML = progSpecHTML() + `<p class="sp-title sp-cards-title">Cards<span>Click any part of a card to see its font, size and colours</span></p>
+  <div class="sp-top"><div class="seg sp-show" id="spShow"><button data-v="design">Design</button><button data-v="wire">Wireframe</button></div></div>
+  <div class="sp-grid">${SPEC_CARDS.map((sc, i) => `<section class="sp-col" data-i="${i}">
+    <div class="sp-h"><span class="sp-num">${sc.num}</span><b>${sc.name}</b><span>${sc.note}</span></div>
+    <div class="sp-height"><div class="sp-hrow"><b>Height</b><span class="sp-mode ${sc.height.mode.toLowerCase()}">${sc.height.mode}</span><span class="sp-now"></span></div>
+      <div class="sp-meter"><i></i><span class="sp-max">max ${CARD_MAX_H} · ${pctH(CARD_MAX_H)}</span></div>
+      ${sc.height.samples ? `<div class="sp-try"><span>Try</span><div class="seg">${sc.height.samples.map(([l], k) => `<button data-s="${k}"${k ? "" : ' class="on"'}>${l}</button>`).join("")}</div></div>` : `<div class="sp-try" style="visibility:hidden" aria-hidden="true"><span>Try</span><div class="seg"><button>–</button></div></div>`}</div>
+    <p class="sp-sub d">Design</p><div class="sp-stage d"><div class="card ${sc.cls}"></div>
+      ${sc.states.length ? `<div class="sp-states">${sc.states.map((st, k) => `<div class="sp-state" data-k="${k}">
+        <div class="sp-state-h"><span class="lbl">${st.label}</span><button class="sp-replay" data-k="${k}">▶ Replay</button></div>
+        <div class="sp-sample">${st.html}</div>
+        <ol class="sp-steps">${st.steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol></div>`).join("")}</div>` : ""}</div>
+    <p class="sp-sub w">Wireframe</p><div class="sp-stage wire"></div></section>`).join("")}</div>
+  <section class="sp-col sp-shared" data-shared="1"><div class="sp-h"><b>CTA · disabled</b><span>one state for every card: shown until the CTA turns active (1 s before the video ends; on a question, until it's answered)</span></div>
+    <div class="sp-stage d"><div class="sp-sample"><button class="btn" disabled>Got it!</button></div></div></section>
+  <div class="sp-dev"><b>Card height as % of screen height</b><span>The prototype screen is 800 pt tall, so the 320 pt card = <b>40%</b>. On other phones the same 320 pt is a different share; if the card is set as 40% instead, its height in pt changes. Video left = screen − 60 top bar − card − 34 safe area.</span>
+    <table><tr><th>Screen</th><th>Height</th><th>320 pt card is</th><th>40% card is</th><th>Video left (320 pt card)</th></tr>
+    ${DEVICES.map(([n, h]) => `<tr${h === SCREEN_H ? ' class="me"' : ""}><td>${n}</td><td>${h} pt</td><td>${(Math.round(CARD_MAX_H / h * 1000) / 10)}%</td><td>${Math.round(h * CARD_MAX_H / SCREEN_H)} pt</td><td>${h - 60 - CARD_MAX_H - SAFE_BOTTOM} pt</td></tr>`).join("")}</table></div>`;
+  host.querySelectorAll("#spShow button").forEach(b => b.onclick = e => { e.stopPropagation(); setSpecShow(b.dataset.v); });
+  setSpecShow(wfMode === "on" ? "wire" : "design");   // Wireframe switch On → cards open on their wireframes
+  // same-height column headers (a 1-line name next to 2-line ones), so all cards share one bottom line
+  const eqHeads = () => { const hs = [...host.querySelectorAll(".sp-grid .sp-h")]; hs.forEach(h => h.style.minHeight = "");
+    const m = Math.max(...hs.map(h => h.offsetHeight)); if (m) hs.forEach(h => h.style.minHeight = m + "px"); };
+  eqHeads(); document.fonts.ready.then(eqHeads); addEventListener("resize", eqHeads);
+  // 1.1 and 1.2 share one column, stacked
+  const g = host.querySelector(".sp-grid"), subs = [...g.querySelectorAll(":scope > .sp-col")].filter(c => SPEC_CARDS[+c.dataset.i].num.includes("."));
+  const groups = {};
+  subs.forEach(c => { const k = SPEC_CARDS[+c.dataset.i].num.split(".")[0];
+    if (!groups[k]){ groups[k] = document.createElement("div"); groups[k].className = "sp-stack"; c.before(groups[k]); }
+    groups[k].appendChild(c); });
+  wireProgSpec(host);
+  const sh = host.querySelector(".sp-shared"), shBtn = sh.querySelector(".btn");
+  sh._targets = [{ label: "CTA disabled", t: shBtn, kind: "text+box" }];
+  host.querySelectorAll(".sp-col:not(.sp-shared)").forEach(col => {
+    renderSpecCol(col, 0);
+    col.querySelectorAll(".sp-try button").forEach(b => b.onclick = e => {
+      e.stopPropagation(); spClose();
+      col.querySelectorAll(".sp-try button").forEach(x => x.classList.toggle("on", x === b));
+      renderSpecCol(col, +b.dataset.s);
+    });
+  });
+  renderEdgeCases(host);
+}
+
+// ---- Edge Cases section (after Cards): each edge case's description, design and annotated wireframe ----
+const EDGE_CASES = [
+  { num: "1.1", sample: 1, rows: ["Title + description", "CTA"], title: "Generic Content Intro · 2-line title, 3-line description",
+    desc: () => "The title wraps to 2 lines and the description to 3. The card grows upward from 222 pt; TP, the 20 pt gap to the CTA and BP stay the same." },
+  { num: "1.2", fit: true, rows: ["Title", "Body", "CTA"], title: "Generic content · text at the 320 pt max",
+    desc: (n, h) => `A 1-line title and as much body as fits under the 320 pt max: one more line would pass it, so the card stops at ${h} pt. Cards don't scroll, so this is the most text that fits: ${n} characters of body (about 175 with a 2-line title).` },
+  { num: "2", sample: 1, rows: ["Question", "Option", "Option", "Next"], title: "MCQ · 2-line options",
+    desc: () => "Both options are wider than one 240 pt line (more than about 30 characters), so each wraps to 2 lines and grows from 48 to 64 pt. The card grows upward from 320 to 352 pt, 32 over the max." },
+  { num: "3", sample: 2, rows: ["Picture", "CTA"], title: "Rule card with image · tall picture",
+    desc: () => "The tallest sample picture, 290 × 130, shown at 288 × 129. The card grows upward to 287 pt. A picture taller than 162 pt at 288 wide would pass the 320 max, so keep pictures under that." }];
+const EC_FILL = "Ex: I think the movie is really good because the story is funny and the actors are great. She feels happy after shopping with her friends on the weekend. We think the food at this place is tasty but the service is slow, and they feel tired after the long trip home.";
+function renderEdgeCases(host){
+  const wrap = document.createElement("div"); wrap.className = "ec-wrap";
+  wrap.innerHTML = `<p class="sp-title sp-sec">Edge Cases</p>` + EDGE_CASES.map((ec, k) => {
+    const sc = SPEC_CARDS.find(x => x.num === ec.num);
+    return `<section class="ec" data-k="${k}"><div class="ec-h"><span class="sp-num">${ec.num}</span><b>${ec.title}</b><span class="ec-hh"></span></div>
+      <p class="ec-desc"></p>
+      <div class="ec-pair"><div class="ec-stage d"><div class="card ${sc.cls}"></div></div>
+        <div><div class="ec-stage wire"></div><p class="ec-stack"></p></div></div></section>`; }).join("");
+  host.appendChild(wrap);
+  wrap.querySelectorAll(".ec").forEach(sec => {
+    const ec = EDGE_CASES[+sec.dataset.k], sc = SPEC_CARDS.find(x => x.num === ec.num), el = sec.querySelector(".ec-stage.d .card");
+    const base = Object.assign({}, sc.step.card, sc.tag ? { tag: sc.tag } : {});
+    const put = extra => { el.innerHTML = cardHTML(Object.assign({}, base, extra || {}));
+      el.querySelectorAll(".btn").forEach(b => { b.disabled = false; b.removeAttribute("id"); }); };
+    let bodyN = 0, idealH = 0;
+    const fit = () => {   // longest body (whole words) that keeps the card at or under 320 with nothing scrolling
+      const title = sc.step.card.html.split("<span")[0], words = EC_FILL.slice(4).split(" ");
+      let n = words.length;
+      const tryN = m => { put({ html: `${title}<span class='hint'><b class='ex-lbl'>Ex:</b> ${words.slice(0, m).join(" ").replace(/[,;]$/, ".")}</span>` });
+        const q = el.querySelector(".q"); return el.offsetHeight <= CARD_MAX_H && q.scrollHeight <= q.clientHeight + 1; };
+      while (n > 1 && !tryN(n)) n--;
+      bodyN = words.slice(0, n).join(" ").length;
+    };
+    const update = () => {
+      put(null); idealH = Math.round(el.offsetHeight);   // today's card, for the "before → after" height
+      el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", update, { once: true }); });
+      if (ec.fit) fit(); else put(sc.height.samples[ec.sample][1]);
+      const dst = sec.querySelector(".ec-stage.wire"); dst.innerHTML = ""; dst.appendChild(wireClone(el));
+      const wc = dst.querySelector(".card");
+      wc.querySelectorAll(".rl-paper").forEach(p => { if (p.offsetWidth) p.dataset.wire = `Image · ${Math.round(p.offsetWidth)} × ${Math.round(p.offsetHeight)} pt`; });
+      annotateWire(wc); annotateEdges(dst, wc);
+      const h = Math.round(el.offsetHeight);
+      sec.querySelector(".ec-hh").innerHTML = `${idealH} → <b>${h} pt</b> · ${pctH(h)}${h > CARD_MAX_H ? ` <em class="sp-over">+${h - CARD_MAX_H} over max</em>` : ""}`;
+      sec.querySelector(".ec-desc").textContent = ec.desc(bodyN, h);
+      // wireframe description: the vertical stack, top to bottom, from the markers
+      const bands = [...wc.querySelectorAll(":scope > .wsp.v")].map(b => ({ t: b.offsetTop, h: b.offsetHeight, l: b.textContent.trim() })).sort((a, b) => a.t - b.t);
+      const parts = [];
+      bands.forEach((b, i) => { parts.push(`<i>${b.l}</i>`);
+        const nx = bands[i + 1]; if (nx){ const rowH = Math.round(nx.t - (b.t + b.h)); if (rowH > 0) parts.push(`${ec.rows[i] || "Row"} ${rowH}`); } });
+      sec.querySelector(".ec-stack").innerHTML = `${parts.join(" · ")} = <b>${h} pt</b>`;
+    };
+    update(); document.fonts.ready.then(update);
+    el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", update, { once: true }); });
+  });
+}
+// Cards view shows either the design or the wireframe of each card (toggle next to the "Cards" title)
+let specShow = "design";
+function setSpecShow(v){
+  specShow = v; spClose();
+  $("#specs").classList.toggle("show-wire", v === "wire");
+  document.querySelectorAll("#spShow button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "wire") document.querySelectorAll(".sp-grid .sp-col").forEach(col => {   // re-measure the markers now that they are visible
+    const w = col.querySelector(".sp-stage.wire"); annotateWire(w.querySelector(".card")); annotateEdges(w, w.querySelector(".card"));
+  });
+}
+function spStateTargets(col, sc){
+  col._targets = (col._targets || []).filter(x => !x.state);
+  col.querySelectorAll(".sp-stage.d .sp-state").forEach(box => {
+    for (const [label, sel] of sc.states[+box.dataset.k].targets){
+      const t = box.querySelector(sel); if (t){ t.classList.add("sp-t"); col._targets.push({ label, t, kind: "text+box", state: true }); }
+    }
+  });
+}
+function renderSpecCol(col, sample){
+  const sc = SPEC_CARDS[+col.dataset.i], el = col.querySelector(".card");
+  const extra = sc.height.samples ? sc.height.samples[sample][1] : null;
+  el.innerHTML = cardHTML(Object.assign({}, sc.step.card, sc.tag ? { tag: sc.tag } : {}, extra || {}));
+  el.querySelectorAll(".btn").forEach(b => { b.disabled = false; b.removeAttribute("id"); });   // the live phone keeps the only #cta
+  // clickable parts: the card's own elements, then the state samples under it
+  col._targets = [];
+  for (const [label, sel, kind] of sc.rows){
+    const t = sel ? el.querySelector(sel) : el; if (t){ t.classList.add("sp-t"); col._targets.push({ label, t, kind }); }
+  }
+  spStateTargets(col, sc);
+  col.querySelectorAll(".sp-sample").forEach(b => requestAnimationFrame(() => b.classList.add("done")));   // answered: options at 270
+  col.querySelectorAll(".sp-replay").forEach(b => b.onclick = e => {   // replay a state's animation from the start
+    e.stopPropagation(); spClose();
+    const st = sc.states[+b.dataset.k], box = col.querySelector(`.sp-state[data-k="${b.dataset.k}"] .sp-sample`);
+    box.classList.remove("done"); box.innerHTML = st.html; spStateTargets(col, sc);
+    void box.offsetWidth; requestAnimationFrame(() => box.classList.add("done"));
+  });
+  const update = () => {
+    const src = col.querySelector(".sp-stage:not(.wire)"), dst = col.querySelector(".sp-stage.wire");
+    dst.innerHTML = ""; dst.appendChild(wireClone(src.querySelector(".card")));   // wireframe: the card only, no state samples
+    const wc = dst.querySelector(".card");
+    wc.querySelectorAll(".rl-paper").forEach(p => { if (p.offsetWidth) p.dataset.wire = `Image · ${Math.round(p.offsetWidth)} × ${Math.round(p.offsetHeight)} pt`; });
+    annotateWire(wc); annotateEdges(dst, wc);
+    const h = Math.round(el.offsetHeight || wc.offsetHeight), capped = h >= CARD_MAX_H;   // whichever of design / wireframe is showing
+    // bottom-aligned: the space above each card fills the 320pt slot, so all cards share a bottom line and grow upward
+    for (const c of [el, wc]) c.style.marginTop = Math.max(0, SPEC_SLOT - h) + "px";
+    annotateEdges(dst, wc);
+    const over = h > CARD_MAX_H;
+    col.querySelector(".sp-now").innerHTML = `now <b>${h} pt · ${pctH(h)}</b>${capped && sc.height.mode !== "Fixed" && !over ? " · at max" : ""}`;
+    col.querySelector(".sp-max").innerHTML = over ? `<em class="sp-over">+${h - CARD_MAX_H} over max 320</em>` : `max ${CARD_MAX_H} · ${pctH(CARD_MAX_H)}`;
+    col.querySelector(".sp-meter i").style.width = Math.min(100, h / CARD_MAX_H * 100) + "%";
+    col.querySelector(".sp-meter").classList.toggle("over", over);
+  };
+  update();
+  document.fonts.ready.then(update);
+  el.querySelectorAll("img").forEach(img => img.complete || img.addEventListener("load", update, { once: true }));
+}
+// Click a part of a card in the Cards view → popover with its font, size, colours, fill, outline and size
+function spClose(){ $("#spPop")?.remove(); document.querySelectorAll(".sp-hl").forEach(x => x.classList.remove("sp-hl")); }
+$("#specs").addEventListener("click", e => {
+  const col = e.target.closest(".sp-col"); if (!col || !col._targets) return;
+  e.preventDefault(); e.stopPropagation();
+  // smallest part under the pointer (e.g. the "Ex:" label inside the body inside the title); by position, since
+  // disabled buttons (options, disabled CTA) never receive clicks themselves
+  const area = t => { const r = t.getBoundingClientRect(); return r.width * r.height; };
+  const wireMode = specShow === "wire";
+  const dS = col.querySelector(".sp-stage.d"), wS = col.querySelector(".sp-stage.wire");
+  const twin = t => {   // the wireframe copy of a design element (same position in the cloned tree)
+    const top = [...dS.children].find(ch => ch === t || ch.contains(t)); if (!top) return null;
+    const w = wS.children[[...dS.children].indexOf(top)]; if (!w) return null;
+    return t === top ? w : w.querySelectorAll("*")[[...top.querySelectorAll("*")].indexOf(t)];
+  };
+  const cands = col._targets.map(x => ({ ...x, v: wireMode ? twin(x.t) : x.t })).filter(x => x.v);
+  const hit = cands.filter(x => { const r = x.v.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; })
+    .sort((a, b) => area(a.v) - area(b.v))[0];
+  spClose(); if (!hit) return;
+  hit.v.classList.add("sp-hl");
+  const pop = document.createElement("div"); pop.id = "spPop"; pop.className = "sp-pop";
+  const sc = SPEC_CARDS[+col.dataset.i];
+  const hRule = hit.label === "Card" ? `<div><span class="m">height</span><span>${sc.height.mode === "Fixed" ? `fixed ${sc.height.h || CARD_MAX_H} pt · ${pctH(sc.height.h || CARD_MAX_H)} of screen` : `dynamic · now ${pctH(hit.v.offsetHeight)} · max ${CARD_MAX_H} pt · ${pctH(CARD_MAX_H)}`}</span></div>` : "";
+  pop.innerHTML = `<div class="sp-k">${hit.label}</div><div class="sp-v">${spDescribe(hit.t, hit.kind, new Set(), hit.v)}${hRule}</div>`;
+  document.body.appendChild(pop);
+  const r = hit.v.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let x = r.right + 12; if (x + pw > innerWidth - 8) x = Math.max(8, r.left - pw - 12);
+  let y = Math.min(Math.max(8, r.top + r.height / 2 - ph / 2), innerHeight - ph - 8);
+  pop.style.left = x + "px"; pop.style.top = y + "px";
+});
+document.addEventListener("click", e => { if (!e.target.closest("#specs, #spPop")) spClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") spClose(); });
+$("#main").addEventListener("scroll", spClose, { passive: true });
+$("#closeBtn").onclick = () => go(0);
+$("#closeBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(0); } };
+
+const RULE_BADGE_ICON = `<span class="rl-ico"><img class="rb-union" src="assets/rule-badge/union.svg" alt=""><span class="rb-bulb"><span><img src="assets/rule-badge/bulb.svg" alt=""></span></span><span class="rb-p1"><img src="assets/rule-badge/page-1.svg" alt=""></span><span class="rb-p2"><img src="assets/rule-badge/page-2.svg" alt=""></span><img class="rb-spine" src="assets/rule-badge/spine.svg" alt=""></span>`;
+let optCtx;
+function optTextW(t){   // width of an option's text on one line (Onest SemiBold 16)
+  optCtx = optCtx || document.createElement("canvas").getContext("2d");
+  optCtx.font = "600 16px Onest, sans-serif"; return optCtx.measureText(t).width;
+}
+function cardHTML(c){
+  if (c.type === "title")
+    return `<div class="tc-icon"><img src="${c.icon}" alt=""></div>
+      <div class="tc-text"><p class="tc-title">${c.title}</p><p class="tc-sub">${c.sub}</p></div>
+      <button class="btn" id="cta">${c.btn}</button>`;
+  if (c.type === "text")
+    return `${c.html ? `<p class="q">${c.html}</p>` : ""}<button class="btn" id="cta">${c.btn}</button>`;
+  if (c.type === "summary"){
+    const hl = t => t.replace(/\[([^\]]+)\]/g, '<span class="hl">$1</span>');
+    return `<div class="rl-tag">${RULE_BADGE_ICON}${c.tag}</div>
+      <div class="sum-list">${c.items.map(it => `<div class="sum-row">
+        <span class="sum-chip${it.chip === "none" ? " none" : ""}">${it.chip}</span>
+        <div><p class="sum-t">${hl(it.t)}</p><p class="sum-ex">Ex. ${hl(it.ex)}</p></div></div>`).join("")}
+      </div>
+      <div class="sum-imgs-wrap"><div class="sum-imgs">${STEPS.filter(x => x.card && x.card.type === "rule" && x.card.img).map(x =>
+        `<div class="sum-img rl-paper"><img src="${x.card.img}" alt="${x.card.ex ? x.card.ex.replace(/[\[\]"]/g, "") : ""}"></div>`).join("")}
+      </div></div><button class="btn" id="cta">${c.btn}</button>`;
+  }
+  if (c.type === "rule"){
+    const rs = STEPS.filter(x => x.card && x.card.type === "rule" && !x.card.tag), n = rs.indexOf(STEPS[cur]) + 1;
+    const hl = t => t.replace(/\[([^\]]+)\]/g, '<span class="hl">$1</span>');
+    return `<div class="rl-tag">${RULE_BADGE_ICON}${c.tag || `Rule ${n}/${rs.length}`}</div>
+      <div class="rl-text${c.img ? " has-img" : ""}"><p class="rl-title">${hl(c.title)}</p>${c.ex ? `<p class="rl-ex${c.img ? " has-img" : ""}">${hl(c.ex)}</p>` : ""}</div>
+      ${c.img ? `<div class="rl-img"><svg class="rl-clip back" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V6A4.5 4.5 0 0 1 13 6V35A6 6 0 0 1 1 35V12"/></svg><div class="rl-paper"><img src="${c.img}" alt="${c.ex ? c.ex.replace(/[\[\]"]/g, "") : ""}"></div><svg class="rl-clip front" viewBox="0 0 14 42"><path d="M9 10V31A2.5 2.5 0 0 1 4 31V15"/></svg></div>` : ""}
+      <button class="btn" id="cta">${c.btn}</button>`;
+  }
+  if (c.type === "mcq"){
+    return `<div class="qz-tag"><span class="qz-ico"><span>${quizIconSvg || '<img src="assets/quiz-doubts.svg" alt="">'}</span></span><span class="qz-lbl">QUIZ</span></div>
+      <p class="qz-q">${c.q}</p>
+      ${c.ruleImg ? `<div class="qz-div"></div><div class="qz-rule"><span class="qz-rule-pill">Rule${c.ruleN ? " " + c.ruleN : ""}</span><div class="rl-paper"><img src="${c.ruleImg}" alt="Rule"></div></div>` : ""}
+      <div class="opts">${c.options.map((o,i)=>
+        `<button class="opt${o.t.length > 22 ? " long" : ""}${optTextW(o.t) > 240 ? " two-line" : ""}" data-i="${i}" disabled><span>${o.t}</span>${o.correct ? '<img class="qz-tick" src="assets/quiz-tick.svg" alt="">' : ''}</button>`).join("")}
+      </div><button class="btn" id="cta">${c.btn}</button>`;
+  }
+}
+
+// Question card: Next is hidden until the answer, then pops up from the bottom
+function revealCta(){ const b = $("#cta"); if (!b) return; b.classList.add("pop"); b.disabled = false; requestAnimationFrame(() => b.classList.remove("pending")); }
+function setCta(enabled){ const b = $("#cta"); if (b) b.disabled = !enabled; }
+function shimmerCta(on = true){ const b = $("#cta"); if (b) b.classList.toggle("shimmer", on); }
+
+function startSpeaking(){
+  ended = false;
+  shimmerCta(false);
+  clearTimeout(timer);
+  const s = STEPS[cur];
+  if (s.unlockAfterMs){   // options become tappable shortly after the video starts
+    timer = setTimeout(() => { if (!answered) card.querySelectorAll(".opt").forEach(o => o.disabled = false); }, s.unlockAfterMs);
+  }
+  if (s.card && s.card.type !== "mcq" && s.video) ctaEarly = { src: s.video, fn: () => setCta(true) };
+  if (s.video) load(s.video);
+  else timer = setTimeout(onSpeechEnd, NO_VIDEO_MS);
+}
+
+// Generic content (text cards): the card stays hidden while Nova speaks and slides in once the video ends
+const cardAfterVideo = s => !!(s && s.card && s.card.type === "text" && s.video);
+function onSpeechEnd(){
+  ended = true;
+  const s = STEPS[cur];
+  if (cardAfterVideo(s)){ card.classList.remove("out"); setTimeout(renderWF, 450); }
+  if (!s.card){ go(cur + 1); return; }                 // no-card step auto-advances
+  if (s.card.type === "mcq"){
+    if (!answered) card.querySelectorAll(".opt").forEach(o => o.disabled = false);
+    else { revealCta(); shimmerCta(); }   // feedback video finished
+  } else { setCta(true); shimmerCta(); }
+  if (s.replayAfterEnd) replayBtn.classList.remove("hidden");
+}
+// Progress bar: each step is an equal slice; it fills as that step's main video plays
+// Progress bar: moves one notch per lesson screen. On each move the bar grows to 1.5x height,
+// the fill slides to its new width, then the bar settles back to 1x.
+const PROG_GROW_MS = 200, PROG_SLIDE_MS = 450;
+let progTimers = [];
+// Checkpoints style: every numbered rule (rule cards without a tag) is a circle on the bar, placed where the fill
+// ends on that rule's screen. A circle turns green (and pops) once the fill reaches it.
+// Questions style ("Quiz"): the same circles, numbered per question instead of per rule. A question's circle turns
+// green when that question is answered right (with the bar's cheer), or once the learner has moved past it.
+function buildCheckpoints(){
+  const L = STEPS.filter(x => x.video), box = $("#progCps"); let n = 0;
+  const isCp = pbStyle === "questions" ? (x => x.card && x.card.type === "mcq") : (x => x.card && x.card.type === "rule" && !x.card.tag);
+  box.innerHTML = L.map((x, k) => isCp(x)
+    ? `<span class="cp" data-at="${(k + 1) / L.length * 100}" data-step="${STEPS.indexOf(x)}" style="left:${(k + 1) / L.length * 100}%">${++n}</span>` : "").join("");
+}
+function updateCheckpoints(pct, animate){
+  document.querySelectorAll("#progCps .cp").forEach(c => {
+    const pending = pbStyle === "questions" && +c.dataset.step === cur && qState !== 1;   // current question not yet answered right
+    const done = +c.dataset.at <= pct + .01 && !pending, was = c.classList.contains("done");
+    c.classList.toggle("done", done);
+    if (done && !was && animate){ c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); }
+  });
+}
+// /demo: hard-coded defaults (Progress=Steps, Before=Hide, Card=Grey, Content=Image, Clip=Off, Delight=👍).
+// Writes are skipped so the main page's own localStorage settings aren't touched.
+let pbStyle = "questions";
+function setPbStyle(v){
+  pbStyle = v;
+  document.body.classList.toggle("pb-checkpoints", v === "checkpoints" || v === "questions");
+  buildCheckpoints(); updateCheckpoints(parseFloat($("#fill").style.width) || 0, false);
+  document.querySelectorAll("#pbStyle button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+function setProgress(){   // only the video-lesson steps count
+  const L = STEPS.filter(x => x.video), k = L.indexOf(STEPS[cur]);
+  if (k < 0){ if (cur === 0){ $("#fill").style.width = "0%"; updateCheckpoints(0, false); } return; }   // restart clears the bar
+  const w = ((k + 1) / L.length * 100) + "%", fill = $("#fill"), track = $(".track");
+  progTimers.forEach(clearTimeout); progTimers = [];
+  if (fill.style.width === w){ updateCheckpoints(parseFloat(w), false); return; }
+  if (parseFloat(w) < (parseFloat(fill.style.width) || 0)) updateCheckpoints(parseFloat(w), false);   // jumped back
+  track.classList.add("grow");
+  progTimers.push(setTimeout(() => { fill.style.width = w; }, PROG_GROW_MS));
+  progTimers.push(setTimeout(() => updateCheckpoints(parseFloat(w), true), PROG_GROW_MS + PROG_SLIDE_MS * .8));
+  progTimers.push(setTimeout(() => track.classList.remove("grow"), PROG_GROW_MS + PROG_SLIDE_MS));
+}
+for (const v of [video, back]) v.addEventListener("timeupdate", e => {
+  if (e.target !== video || !ctaEarly || video.getAttribute("src") !== ctaEarly.src) return;
+  if (isFinite(video.duration) && video.duration - video.currentTime <= CTA_EARLY_S){ const f = ctaEarly.fn; ctaEarly = null; f(); }
+});
+for (const v of [video, back]) v.addEventListener("ended", e => {
+  if (e.target !== video) return;
+  const s = STEPS[cur];
+  onSpeechEnd();
+  // after the main video, switch to the looping idle video
+  const idle = s.idleVideo || (s.card && s.card.type === "mcq" ? QUESTION_IDLE : null);
+  if (idle && video.getAttribute("src") === s.video) load(idle, true);
+});
+
+function go(i, opt = {}){
+  setTimeout(renderWF, 50); setTimeout(renderWF, 600);   // wireframe follows the step once the card has entered
+  if (i >= STEPS.length) i = 0;
+  cur = i; answered = false; ended = false; qState = 0;
+  $("#fill").classList.remove("right");
+  clearTimeout(timer); clearTimeout(ctaTimer); ctaEarly = null; video.pause(); video.loop = false;
+  setProgress();
+  const s = STEPS[cur];
+  renderPanel();
+  renderBefore();
+
+  // practice exercise screen is its own layer
+  $("#px").classList.toggle("on", s.screen === "practice");
+  $("#ovStart").classList.toggle("on", s.screen === "start");
+  $("#ovTrans").classList.toggle("on", s.screen === "transition");
+  if (s.screen){
+    card.classList.add("out"); replayBtn.classList.add("hidden");
+    if (s.screen === "practice") resetPractice();
+    if (s.autoMs) timer = setTimeout(() => go(cur + 1), s.autoMs);
+    return;
+  }
+
+  // media
+  media.classList.toggle("small", !!s.small);
+  media.classList.toggle("has-video", !!s.video);
+  // /demo: show the step's chat image above the card when there's no video for this step
+  media.classList.toggle("img-step", !!s.image && !s.video);
+  if (s.image && !s.video){
+    const mImg = media.querySelector("img");
+    if (mImg && mImg.getAttribute("src") !== s.image) mImg.src = s.image;
+  }
+  if (!s.video) loadId++;   // cancel any pending clip
+
+  // top buttons
+  replayBtn.classList.toggle("hidden", !!s.replayAfterEnd);
+
+  // card: slide out, swap, slide in
+  card.classList.add("out");
+  setTimeout(() => {
+    if (!s.card){ card.innerHTML = ""; }
+    else {
+      card.innerHTML = cardHTML(s.card);
+      const sc = card.querySelector(".sum-imgs");   // All rules pictures: hide the fade once scrolled to the end
+      if (sc){ const upd = () => sc.parentElement.classList.toggle("at-end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
+        sc.addEventListener("scroll", upd, { passive: true }); upd();
+        const ro = new ResizeObserver(upd); ro.observe(sc); [...sc.children].forEach(f => ro.observe(f)); }   // recheck once laid out / images load
+      card.classList.toggle("rule-card", s.card.type === "rule");
+      card.classList.toggle("sum-card", s.card.type === "summary");
+      card.classList.toggle("title-card", s.card.type === "title");
+            card.classList.toggle("quiz-card", s.card.type === "mcq");
+      card.classList.remove("answered", "got-wrong");
+      card.classList.toggle("intro-anim", s.card.type === "title");   // plays once as the card enters, never loops
+      setCta(false);   // unlocks CTA_EARLY_S before the video ends
+      wireCard(s.card);
+      if (!cardAfterVideo(s)) requestAnimationFrame(() => card.classList.remove("out"));   // Generic content waits for the video to end
+      // jumped straight to x.1 / x.2 from the panel: answer right away
+      if (opt.answer){
+        const k = s.card.options.findIndex(o => opt.answer === "right" ? o.correct : !o.correct);
+        answer(k);
+      }
+    }
+  }, 220);
+
+  if (opt.answer) return;   // skip the question video, the answer video plays instead
+  startSpeaking();
+}
+
+function wireCard(c){
+  $("#cta").onclick = () => go(cur + 1);
+  if (c.type !== "mcq") return;
+  card.querySelectorAll(".opt").forEach(btn => btn.onclick = () => answer(+btn.dataset.i));
+}
+// x.1 (right): green outline + tick.  x.2 (wrong): picked option shakes with an orange outline,
+// and the right one turns green with the tick.
+// Right-answer chime: two quick rising bell notes made with Web Audio (no sound file needed)
+let audioCtx = null;
+function playCorrectSound(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [[880, 0], [1318.5, 0.11]].forEach(([f, dt]) => {
+      [["sine", 1], ["triangle", .35]].forEach(([type, mix]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + dt;
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(.22 * mix, t + .012);
+        g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+        o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + .5);
+      });
+    });
+  } catch (e) {}
+}
+// Wrong-answer sound: a soft low "uh-oh" – two falling notes, gentle rather than a harsh buzzer
+function playWrongSound(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [[392, 0, .16], [293.7, .15, .3]].forEach(([f, dt, len]) => {
+      [["triangle", 1], ["sine", .6]].forEach(([type, mix]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + dt;
+        o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .94, t + len);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(.2 * mix, t + .015);
+        g.gain.exponentialRampToValueAtTime(.0001, t + len);
+        o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + len + .05);
+      });
+    });
+  } catch (e) {}
+}
+// Right answer: progress bar pulses to 2x height and back (same width, no movement) with two sparkles on the fill
+function placeSparkles(fx, pct){   // big sparkle at the end of the fill, the small one right next to it (12pt apart on the 200pt bar)
+  const a = Math.max(pct - 3, 4), b = a - 6 < 2 ? a + 6 : a - 6;
+  fx.querySelector(".s1").style.left = a + "%"; fx.querySelector(".s2").style.left = b + "%";
+}
+function cheerProgress(){
+  const track = $(".track"), fx = $("#progFx"), fill = $("#fill");
+  const pct = parseFloat(fill.style.width) || 0;
+  placeSparkles(fx, pct);
+  [track, fx].forEach(el => el.classList.remove("cheer", "on"));
+  void track.offsetWidth;
+  track.classList.add("cheer"); fx.classList.add("on");
+  if (pbStyle === "questions") updateCheckpoints(pct, true);   // the question's circle turns green and pops
+}
+// Delight option: on a right answer a 👍 pops out of the correct option and flies in an arc to the end of the
+// progress-bar fill; the bar cheers when it lands
+let delight = "thumb";
+function setDelight(v){ delight = v; }
+setDelight(delight);
+function flyThumb(fromEl, done, delay = 0, bow = 60, kind = delight){
+  const phone = $(".phone"), pr = phone.getBoundingClientRect(), k = pr.width / phone.offsetWidth;   // undo the stage scale
+  const at = el => { const b = el.getBoundingClientRect(); return { x: (b.left - pr.left) / k, y: (b.top - pr.top) / k, w: b.width / k, h: b.height / k }; };
+  const o = at(fromEl), t = at($(".track")), fill = $("#fill");
+  const pct = (parseFloat(fill.style.width) || 0) / 100;
+  const x0 = o.x + o.w - 40, y0 = o.y + o.h / 2 - 17;                  // starts at the right end of the option
+  const x1 = t.x + t.w * pct - 17, y1 = t.y + t.h / 2 - 17;            // lands on the end of the green fill
+  const mx = (x0 + x1) / 2 + bow, my = Math.min(y0, y1) + (y0 - y1) * .35; // control point bows the path out to the right
+  const el = document.createElement("span"); el.className = "thumb-fly";
+  if (kind === "tick") el.innerHTML = '<img src="assets/quiz-tick.svg" alt="" style="width:40px;height:40px;display:block">'; else el.textContent = "👍"; phone.appendChild(el);
+  const pt = (u) => { const a = 1 - u; return [a*a*x0 + 2*a*u*mx + u*u*x1, a*a*y0 + 2*a*u*my + u*u*y1]; };
+  const frames = [{ transform: `translate(${x0}px,${y0}px) scale(0) rotate(-30deg)`, opacity: 0, offset: 0 },
+                  { transform: `translate(${x0}px,${y0 - 14}px) scale(1.35) rotate(12deg)`, opacity: 1, offset: .2 },
+                  { transform: `translate(${x0}px,${y0 - 10}px) scale(1.1) rotate(-6deg)`, opacity: 1, offset: .32 }];
+  for (let n = 1; n <= 6; n++){ const u = n / 6, [x, y] = pt(u);
+    frames.push({ transform: `translate(${x}px,${y - 10 * (1 - u)}px) scale(${1.1 - .7 * u}) rotate(${-6 + 16 * u}deg)`, opacity: n === 6 ? .9 : 1, offset: .32 + .68 * u }); }
+  const anim = el.animate(frames, { duration: 1100, delay, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
+  anim.onfinish = () => { el.animate([{ opacity: .9, transform: frames.at(-1).transform }, { opacity: 0, transform: frames.at(-1).transform.replace(/scale\([^)]*\)/, "scale(.2)") }], { duration: 140, fill: "forwards" }).onfinish = () => el.remove(); done && done(); };
+}
+// How many 👍 fly for a right answer: they double from question to question (1, 2, 4) and stay at 4 in the middle,
+// and the last question of the lesson is a finale of 10. Works for any number of questions:
+//   3 questions → 1, 2, 10   ·   5 → 1, 2, 4, 4, 10   ·   8 → 1, 2, 4, 4, 4, 4, 4, 10
+const THUMB_MID_MAX = 4, THUMB_FINALE = 10;
+function thumbCount(){
+  const qs = STEPS.map((x, i) => x.card && x.card.type === "mcq" ? i : -1).filter(i => i >= 0);
+  const k = qs.indexOf(cur);                       // 0-based position of this question in the lesson
+  if (k < 0) return 1;
+  if (k === qs.length - 1) return THUMB_FINALE;    // last question
+  return Math.min(2 ** k, THUMB_MID_MAX);
+}
+function answer(picked){
+  const s = STEPS[cur], c = s.card;
+  if (answered || !c || c.type !== "mcq") return; answered = true;
+  clearTimeout(timer); clearTimeout(ctaTimer);
+  const ok = !!c.options[picked].correct;
+  card.classList.add("answered"); card.classList.toggle("got-wrong", !ok);
+  card.querySelectorAll(".opt").forEach((o,k) => {
+    o.disabled = true;
+    if (c.options[k].correct) o.classList.add("right");
+    else if (k === picked) o.classList.add("wrong");
+  });
+  $("#fill").classList.toggle("right", ok);
+  qState = ok ? 1 : 2; renderPanel(); renderBefore();
+  if (ok){
+    playCorrectSound();
+    const rightOpt = card.querySelectorAll(".opt")[c.options.findIndex(o => o.correct)];
+    const fly = (delight === "thumb" || delight === "tick") && rightOpt;
+    if (fly){   // a stream of thumbCount() icons, 120ms apart on slightly different arcs; the bar cheers on the first and last landing
+      const n = thumbCount();
+      for (let j = 0; j < n; j++) flyThumb(rightOpt, j === 0 || j === n - 1 ? cheerProgress : null, j * 120, n === 1 ? 60 : 30 + (j % 3) * 35);
+    } else cheerProgress();
+  } else playWrongSound();
+  const fb = ok ? s.correctVideo : s.wrongVideo;
+  if (fb){ media.classList.add("has-video"); ctaEarly = { src: fb, fn: revealCta }; load(fb); }
+  else revealCta();
+}
+
+// Autoplay: browsers block sound until the first tap, so start muted if needed
+function playVideo(){
+  video.muted = false;
+  video.play().catch(() => { video.muted = true; video.play().catch(()=>{}); });
+}
+document.addEventListener("pointerdown", () => { video.muted = false; back.muted = false; }, { once: true });
+replayBtn.onclick = () => {
+  const s = STEPS[cur];
+  if (s.video){
+    if (cardAfterVideo(s)){ card.classList.add("out"); ended = false; setCta(false); shimmerCta(false); setTimeout(renderWF, 450); }   // hide again until the replay ends
+    load(s.video);   // restarts it, or leaves the idle loop
+  }
+};
+
+/* ===== Practice exercise screen ===== */
+let pxPicked = null, pxChecked = false;
+function resetPractice(){
+  pxPicked = null; pxChecked = false;
+  document.querySelectorAll(".px-opt").forEach(o => o.className = "px-opt");
+  $("#pxBottom").className = "px-bottom"; $("#pxFb").textContent = "";
+  $("#pxCheck").textContent = "CHECK"; $("#pxCheck").classList.remove("on");
+  $("#pxHint").classList.remove("off");
+}
+$("#pxOpts").addEventListener("click", e => {
+  const b = e.target.closest(".px-opt"); if (!b || pxChecked) return;
+  document.querySelectorAll(".px-opt").forEach(o => o.classList.remove("sel"));
+  b.classList.add("sel"); pxPicked = b; $("#pxCheck").classList.add("on");
+});
+$("#pxCheck").onclick = () => {
+  if (!pxPicked) return;
+  if (pxChecked){ go(cur + 1); return; }            // CONTINUE
+  pxChecked = true;
+  const ok = pxPicked.dataset.ok === "1";
+  pxPicked.classList.remove("sel"); pxPicked.classList.add(ok ? "right" : "wrong");
+  if (!ok) document.querySelector('.px-opt[data-ok="1"]').classList.add("right");
+  $("#pxBottom").classList.add(ok ? "ok" : "bad");
+  $("#pxFb").textContent = ok ? "Correct!" : "Correct answer: I played";
+  $("#pxCheck").textContent = "CONTINUE";
+};
+$("#pxBulb").onclick = () => $("#pxHint").classList.toggle("off");
+$("#pxClose").onclick = () => go(0);
+$("#startBtn").onclick = () => go(cur + 1);
+
+buildCheckpoints();
+setPbStyle(pbStyle);
+setBaMode(baMode);
+// Rule recap on MCQs: picture below the question (default) or above it – a toggle to compare the two
+let rulePos = localStorage.getItem("rulePos") || "below";
+function setRulePos(v){
+  rulePos = v; localStorage.setItem("rulePos", v);
+  document.body.classList.toggle("rule-above", v === "above");
+  document.querySelectorAll("#rulePos button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  setTimeout(renderWF, 50);
+}
+setRulePos(rulePos);
+document.querySelectorAll("#rulePos button").forEach(b => b.onclick = () => setRulePos(b.dataset.v));
+document.querySelectorAll("#baMode button").forEach(b => b.onclick = () => setBaMode(b.dataset.v));
+let ruleCta = "white";
+function setRuleCta(v){
+  ruleCta = v;
+  document.body.classList.toggle("rule-yellow", v === "yellow");
+}
+setRuleCta(ruleCta);
+let ruleBody = "image";
+function setRuleBody(v){
+  ruleBody = v;
+  document.body.classList.toggle("rule-img", v === "image");
+}
+setRuleBody(ruleBody);
+let ruleClip = "off";
+function setRuleClip(v){
+  ruleClip = v;
+  document.body.classList.toggle("rule-clip", v === "on");
+}
+setRuleClip(ruleClip);
+go(0);
+setWfMode(wfMode);
+renderSpecs();
+setView(view);
+</script>
+</body>
+</html>

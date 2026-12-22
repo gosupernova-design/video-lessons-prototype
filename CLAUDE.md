@@ -11,6 +11,41 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
 - `index.html` – the default page: the Tamil "Opinions & Feelings" demo, phone-only on phones, with a step-by-step
   panel beside the phone on wide screens (click a step to jump; questions open to x.0 / x.1 / x.2). Built-in defaults:
   Quiz progress circles, Image rule cards, 👍 Delight. `demo.html` just redirects here so old links keep working.
+- `v2.html` – V2 of the lesson, in Hindi (copy of index.html: same 14 screens, cards and panel; Hindi card text from the
+  Hindi POC script; screen 7 options are "I feel nervous." / "I think the book is boring."; screen 14 is a Wrap-up card,
+  "Next lesson"). New Hindi videos go in the `HI` block near the top of the script: one slot per video, named after the
+  V1 constant (`V_INTRO`, `V_MCQ_OPI_Q`, …); an empty slot plays the Tamil V1 video as a stand-in (`hi()`). The panel
+  has a V1 Tamil / V2 Hindi switch (`.lesson-sw`) on both pages. Changes to index.html are not copied to v2.html
+  automatically – apply them to both.
+- `I-were.html` – the 3-video "I wish I were…" lesson. Wide screens show the step panel on the right (as in index.html: card-type
+  tags, click a step to jump, the quiz opens to 5.0 / 5.1 / 5.2, Restart flow; hidden on phones; `fit()` leaves 300 for it).
+  The first video (Intro) has the title card from index.html (Generic Content Intro: icon on the top edge, centred
+  grey "CHAPTER" label (Onest SemiBold 14, #8C94AE) above "I wish I were…", no subtitle, Let's start!, 320 × 200, 20pt sides, 18pt above the bottom like the quiz card). Generic content (text cards, e.g. Rule 1 "Understood!") uses the same CTA bar as
+  Screen 3 V2 (Figma `6167:24557`): full-width #12151E strip, 129pt, square, green #61D1A2 288 × 50 pill, Onest Bold 16. The start screen's
+  START LESSON button is square too. The MCQ sheet keeps its rounded top corners and pill options.
+  The quiz card floats: 19pt from the sides, 18pt above the bottom, 30 radius, 40 / 19 / 34 inner padding. Its options wrap to 2 lines
+  (66pt pills; card 393pt) since the long answers no longer fit one line at that width.
+  Videos fill 100% of the screen width (object-fit contain; nothing cropped): the 9:16 video is 360 × 640 and on every
+  screen its bottom sits on the line where the Screen 3 V2 Continue bar starts (671pt), so it runs 31–671pt; the lilac
+  background fills the rest.
+  Intro and Rule 1 use the new local videos `assets/i-were/intro.mp4` (23 s) and `assets/i-were/rule1.mp4` (24 s),
+  1080 × 1920 (Dec 22); the old CDN URLs are kept in comments next to `V_INTRO` / `V_RULE`. MCQ, waiting, right/wrong and Outro are still CDN videos.
+  Behind the videos is solid #DDBAFC, sampled from the videos' background; the Nova still
+  (`assets/i-were-still.png`) is no longer used as a background or video poster.
+  Last screen (Outro) uses a `done` card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `6152:23831`): floating #12151E card
+  321 × 182 (30 radius, same spot as the quiz card), "Let's practise so that you don't forget." (Onest 16, centred,
+  224 wide), Continue CTA #3CDB9E Onest Bold; a yellow "Great job!" badge (#FFCC56, Barlow Condensed Bold 25.8,
+  tilted −1.04°) on the top edge. Each time the card appears the badge pops in (scale .3 → 1.15 → 1 with a wobble,
+  0.75 s after 0.15 s, `gjPop`) and a white shine sweeps across it once (`gjShine`, at 0.9 s).
+  Progress bar: track #CC9DF8, fill #5672FB (also the right-answer flash and checkpoint circles).
+  Quiz counter (as in index.html, `pbStyle = "questions"`): the bar is 200 wide with a numbered Ø 20 circle per quiz
+  (here one, "1", at 75%); it fills blue and pops when the question is answered right, or once you move past it.
+  Screen 3 V2 (panel switch "Screen 3 (Intro)", V1 / V2, saved in localStorage as `s3Mode`, default V1):
+  no icon or text, just a CTA bar (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `6167:24557`): full-width #12151E strip, 129pt tall
+  on the bottom edge, square, with a 288 × 50 #61D1A2 pill (radius 64) 27pt from its top, "Continue" (`btnV2`) in Onest
+  Bold 16 #12151E. Locked until the video ends: the usual disabled look (#333952, grey text).
+  On wide screens the phone has an iPhone outline (`.device`: 14pt black bezel, 48pt screen corners, side buttons, white
+  home indicator; no Dynamic Island since the close button and progress bar use that strip). `fit()` leaves 36pt for it.
 - `prepositions.html` – the original "Preposition of time" prototype with the full control panel (Progress, Before,
   Card, Content, Clip, Delight). Most notes below describe this file; index.html is a copy with demo overrides.
 - Each page is HTML + CSS + JS in one file. No build step.
@@ -142,6 +177,18 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
 - Every floating card has a 1px #23293B inside stroke (inset box-shadow, so inner layout is unchanged).
   Quiz cards instead have a 1px #333952 inside stroke (same as rule cards), no shimmer.
 - CTA buttons are neon green #42BA8C, text Onest SemiBold 16px dark when active, #333952 when disabled; they turn active 1 s before the video ends (`CTA_EARLY_S`, checked on `timeupdate`; also for the right/wrong answer videos).
+- Rule recap on MCQs (index.html, Figma `6067:16518`): an MCQ right after a rule card with a picture gets
+  `card.ruleImg` and `card.ruleN` (set from the previous step after `STEPS`) and shows that picture in the rule card's
+  lilac paper frame, 288 × 72, with a pill on its top edge reading "Rule 1" / "Rule 2" (#A3B3FF, Onest ExtraBold 11
+  #333952, 11 tall, 4pt side padding, 6pt in from the left, 8pt above). Today: MCQ 11 (Rule 1) and MCQ 13 (Rule 2).
+  Panel toggle "Rule pic" (`setRulePos`, localStorage `rulePos`, default Below Q):
+  - Below Q: question → 16 → 1px 20%-white line (`.qz-div`) → 16 → picture → 16 → options. 36 TP, card 425pt.
+  - Above Q (`body.rule-above`, flex `order`): picture → 16 → line → 16 → question → options. 44 TP so the pill clears
+    the QUIZ icon, card 433pt.
+- QUIZ pill icon is drawn at 80% of its Figma size (`.qz-ico span` scale .8, same centre), on every quiz card.
+- Generic content cards (index.html, `text` cards with a video, `cardAfterVideo()`): the card stays hidden while Nova
+  speaks and slides in when the video ends, with its CTA already active. Replay hides it again until the replay ends.
+  Other cards (intro, MCQ, rule) still enter with the video.
 - Once the main video has ended and the CTA is active, a shimmer sweeps across the CTA on a loop (`shimmerCta`) – white sweep on the neon green CTAs;
   it stops if the video is replayed. On questions it starts after the right/wrong video ends.
 - On questions, Next is shown greyed out until an answer is picked, then turns active

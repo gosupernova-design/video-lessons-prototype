@@ -354,6 +354,7 @@
   .st-tag.t-title{background:rgba(220,186,253,.16);color:#dcbafd}
   .st-tag.t-text{background:rgba(140,148,174,.18);color:#c3c8d4}
   .st-tag.t-done{background:rgba(255,204,86,.16);color:#ffcc56}
+  .st-tag.t-rule{background:rgba(252,194,27,.16);color:#fcc21b}
   .before{display:none !important}
   .phone{border-radius:0 !important;box-shadow:none !important;background:#0d0f16 !important}
   /* /I-were: iPhone outline around the 360 × 800 screen (wide screens only; phones show the bare screen).
@@ -475,7 +476,8 @@
      the question text and options to use the full sheet width. */
   .card.quiz-card .qz-tag{left:38px}
   .card.quiz-card .qz-q{width:auto;margin-left:0}
-  .card.quiz-card .opts{width:100%;align-self:stretch}
+  /* no extra margin around the options: question → options and options → CTA use only the card's 20pt gap */
+  .card.quiz-card .opts{width:100%;align-self:stretch;margin:0}
   .card.quiz-card .opt{width:100%}
   /* /I-were: full-width option text ("I wish he were more helpful at home.") overflows the
      padded area when nowrap, so the default middle-right tick lands on top of "home.".
@@ -502,8 +504,30 @@
 
   /* /I-were: quiz card floats again (original spacing): 19pt from the left / right screen edges, 18pt above
      the bottom, all four corners rounded 30, inner padding 19pt sides / 34pt bottom. QUIZ chip back at 28. */
-  .card.quiz-card{left:19px;right:auto;width:321px;bottom:18px;border-radius:30px;padding:40px 19px 34px}
+  /* gap to the screen edges halved: 9.5pt left, 10pt right, 9pt above the bottom (was 19 / 20 / 18) */
+  .card.quiz-card{left:9.5px;right:auto;width:340.5px;bottom:9px;border-radius:30px;padding:40px 19px 34px}
   .card.quiz-card .qz-tag{left:28px}
+  /* QUIZ pill (Figma QcCRm0MHLKZ5JRN6mEUKvZ node 6173:24716): 89 × 32 #5672FB pill, radius 27.6, centred on the card's
+     top edge; yellow "?" (9.4 × 15.4, tilted −9.8°, in an 11.9 × 16.8 box) + 4pt gap + "QUIZ" Onest SemiBold 18 white.
+     The "?" keeps the old landing animation (drops 1.5× → 1× and wiggles once) each time the quiz card appears. */
+  .card.quiz-card .qz-tag.qz-pill{top:-16px;width:89px;height:32px;padding:0;border-radius:27.586px;background:#5672fb;
+    justify-content:center;gap:4px;font:600 18px/normal 'Onest',sans-serif;color:#fff}
+  .qzp-ico{width:11.939px;height:16.829px;flex:none;display:flex;align-items:center;justify-content:center}
+  .qzp-ico img{width:9.447px;height:15.447px;display:block;transform:rotate(-9.8deg)}
+  .qzp-ico{transform-origin:50% 90%;animation:qzIco .75s .3s both}
+  @media (prefers-reduced-motion:reduce){.qzp-ico{animation:none}}
+  /* Rule recap above the question, same UI as index.html's "Rule pic: Above Q" (Figma 6067:16518): the rule picture in
+     the lilac paper frame with a small "Rule 1" pill on its top edge → line (1px 20% white) → question, spaced by the
+     card's own 20pt gap (the same gap as question → options here).
+     44pt top padding so the pill clears the QUIZ tag; the card grows upward. */
+  .qz-rule{position:relative;align-self:stretch;margin:0;flex:none}
+  .qz-rule .rl-paper,.qz-rule .rl-paper img{border-radius:5px}
+  .qz-div{align-self:stretch;height:1px;flex:none;background:rgba(255,255,255,.2);margin:0}
+  /* "Rule 1" pill: 3pt / 8pt padding around the text (17pt tall), centred on the picture's top edge */
+  .qz-rule-pill{position:absolute;z-index:2;left:8px;top:-9px;min-width:36px;height:17px;padding:3px 8px;border-radius:10px;background:#a3b3ff;
+    font:800 11px/11px 'Onest',sans-serif;letter-spacing:.22px;color:#333952;text-align:center;white-space:nowrap}
+  .card.quiz-card:has(.qz-rule){padding-top:44px}
+  .quiz-card:has(.qz-rule) .qz-q{margin-top:0}
   /* Long options no longer fit one line on the 283pt-wide floating card, so they wrap to 2 lines and the pill
      grows (48 → 64, as in index.html's 2-line edge case) instead of running past its edge. */
   .card.quiz-card .opt{height:auto;min-height:48px;padding-top:10px;padding-bottom:10px}
@@ -518,6 +542,54 @@
   .done-t{width:224px;font:400 16px/20px 'Onest',sans-serif;color:#fff;text-align:center;margin-bottom:24px}
   .done-card .btn{width:288px;border-radius:64px;font-weight:700;letter-spacing:.16px}
   .done-card .btn:not(:disabled){background:#3cdb9e;color:#12151e}
+  /* Screen 4 V3 (Figma QcCRm0MHLKZ5JRN6mEUKvZ nodes 6173:24762 Scenario1, 6173:24772 Rule 1, 6173:24809 Example):
+     338 × 158 white cards, 3pt #5672FB border, radius 10, content image centred; a 102 × 32 #5672FB label tab
+     (radius 4, Onest SemiBold 18 white) sits on the top-left corner, straddling the top edge (as in the reference).
+     Scenario1 starts at the bottom of Nova's hand (top 376, its tab from 360); Rule 1 and Example rise in 37pt lower each, in front. */
+  .sc-stack{display:none;position:absolute;inset:0;z-index:6;pointer-events:none}
+  .s4-v3 .sc-stack{display:block}
+  .sc-card{position:absolute;left:11px;width:338px;height:158px;top:416px;background:#fff;border:3px solid #5672fb;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;opacity:0;padding:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:top .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease,transform .12s ease}
+  .sc-card.on{opacity:1;pointer-events:auto}
+  .sc-card.on:active{transform:scale(.98)}   /* press feedback */
+  /* tapped card: stays in its spot, raised above the others, with a soft blue ring and a small lift */
+  .sc-card.sel{transform:translateY(-4px);box-shadow:0 0 0 4px rgba(86,114,251,.35),0 10px 24px rgba(18,21,30,.28)}
+  .sc-card.sel:active{transform:translateY(-4px) scale(.98)}
+  /* while a card is selected, the rest of the screen (video, other cards, progress bar, CTA bar) is dimmed with
+     10% black; the selected card sits above it. Tapping the dim clears the selection. */
+  .sc-dim{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.1);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .sc-stack.has-sel .sc-dim{opacity:1;pointer-events:auto}
+  .sc-card img{display:block;flex:none;object-fit:contain}
+  .sc-label{position:absolute;left:-3px;top:-19px;width:102px;height:32px;border-radius:4px;background:#5672fb;padding:0 10px;
+    display:flex;align-items:center;font:600 18px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.sc-card{transition:none}}
+  /* Screen 4 V2: one blue pill (same style as the V3 label tab: 102 × 32 #5672FB, radius 4, Onest SemiBold 18 white),
+     placed at its own saved x / y; it pops in each time it changes. Draggable to adjust its position. */
+  .sc-pill{display:none;position:absolute;z-index:7;width:102px;height:32px;border-radius:4px;background:#5672fb;padding:0 10px;
+    align-items:center;font:600 18px/normal 'Onest',sans-serif;color:#fff;white-space:nowrap;cursor:grab;touch-action:none;user-select:none}
+  .s4-v2 .sc-pill.on{display:flex;animation:pillIn .35s cubic-bezier(.3,1.4,.5,1) both}
+  .sc-pill.drag{cursor:grabbing;animation:none;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.3)}
+  @keyframes pillIn{from{opacity:0;transform:translateY(8px) scale(.85)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.s4-v2 .sc-pill.on{animation:none}}
+  /* panel: pill position controls (only with Screen 4 = V2) */
+  .pill-pos{display:none;margin:4px 0 2px;padding:6px 0 0;border-top:1px solid #333}
+  .s4-v2 .pill-pos{display:block}
+  .pp-h{font-size:10px;color:#888;margin:0 0 4px}
+  .pp-row{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:5px;font-size:11px}
+  .pp-row.now{background:#2c2f4a}
+  .pp-row span{flex:1;color:#fff;white-space:nowrap}
+  .pp-row em{color:#777;font-style:normal}
+  .pp-row label{display:flex;align-items:center;gap:3px;color:#888}
+  .pp-row input{width:44px;background:#151515;border:1px solid #333;border-radius:4px;color:#fff;font:inherit;font-size:11px;padding:2px 4px}
+  .pp-go,.pp-btns button{background:#151515;border:1px solid #333;border-radius:4px;color:#ccc;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer}
+  .pp-btns{display:flex;gap:6px;margin:6px 0 2px}
+
+  /* panel "Last screen: rule card" On: the rule card (same UI as the MCQ's rule recap – picture in the lilac paper frame
+     with the "Rule 1" pill) sits between the text and the CTA, 288 wide, 24pt below the text and 24pt above the CTA.
+     Off (default): hidden, the card is the plain Figma Great job card. */
+  .done-rule{display:none;width:288px;align-self:center;margin:0 0 24px}
+  .last-rule .done-rule{display:block}
   .gj-badge{position:absolute;left:50%;top:-20px;width:126.7px;height:37.1px;margin-left:-63.35px;border-radius:5.19px;
     background:#ffcc56;display:flex;align-items:center;justify-content:center;overflow:hidden;transform:rotate(-1.04deg);
     font:700 25.78px/31.5px 'Barlow Condensed',sans-serif;letter-spacing:.52px;color:#1a1e2d;white-space:nowrap;
@@ -581,6 +653,8 @@
     <button class="replay hidden" id="replay" aria-label="Replay"><img src="assets/replay.svg" alt=""></button>
 
     <div class="card out" id="card"></div>
+    <div class="sc-stack" id="scStack" aria-live="polite"></div>
+    <div class="sc-pill" id="scPill" aria-live="polite"></div>
 
     <!-- Lesson start screen -->
     <div class="ov ov-start" id="ovStart">
@@ -640,7 +714,12 @@
   <h1>I wish I were… – English</h1>
   <p class="sub">Click a step to jump. The question opens to its 3 states: question, right answer, wrong answer. The panel is hidden on phones.</p>
   <div class="ctrls"><div class="ctrl"><b>Screen 3 (Intro)</b>
-    <div class="seg" id="s3Mode"><button data-v="v1">V1</button><button data-v="v2">V2</button></div></div></div>
+    <div class="seg" id="s3Mode"><button data-v="v1">V1</button><button data-v="v2">V2</button></div></div>
+    <div class="ctrl"><b>Screen 4 (Rule 1)</b>
+    <div class="seg" id="s4Mode"><button data-v="v1">V1</button><button data-v="v2">V2</button><button data-v="v3">V3</button></div></div>
+    <div class="pill-pos" id="pillPos"></div>
+    <div class="ctrl"><b>Last screen: rule card</b>
+    <div class="seg" id="lastRule"><button data-v="off">Off</button><button data-v="on">On</button></div></div></div>
   <ol id="steps"></ol>
   <button class="restart" id="restart">Restart flow</button>
 </aside>
@@ -674,12 +753,16 @@ const STEPS = [
 
   // 2. Rule 1 — CTA only; the rule text + ✓/✗ examples are burnt into the video
   { name: "Rule 1 – Wishes", video: V_RULE,
-    card: { type: "text", btn: "Understood!" } },
+    card: { type: "text", btn: "Understood!" },
+    // V3 (panel "Screen 4 (Rule 1)"): cards that stack up as Nova reaches each part (at = seconds into the video)
+    cardsV3: [ { label: "Scenario1", img: "assets/i-were/v3-scenario1.png", w: 313, h: 113, at: 2 },
+               { label: "Rule 1",    img: "assets/i-were/v3-rule1.png",     w: 314, h: 118, at: 9 },
+               { label: "Example",   img: "assets/i-were/v3-example1.png",  w: 317, h: 96,  at: 20 } ] },
 
   // 3. MCQ — Which sentence is correct?  (Nova narrates the question + both options in video 3)
   { name: "MCQ – Which sentence is correct?", video: V_MCQ_Q, unlockAfterMs: 2000,
     idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_MCQ_X,
-    card: { type: "mcq", q: "Which sentence is correct?",
+    card: { type: "mcq", q: "Which sentence is correct?", ruleImg: "assets/i-were/rule-wish-ex.png", ruleN: 1,
             options: [
               { t: "I wish he was more helpful at home." },
               { t: "I wish he were more helpful at home.", correct: true }
@@ -687,7 +770,9 @@ const STEPS = [
 
   // 4. Outro — lesson wrap-up video + Continue CTA
   { name: "Outro – End of lesson", video: V_OUTRO,
-    card: { type: "done", badge: "Great job!", text: "Let's practise so that you don't forget.", btn: "Continue" } },
+    // ruleImg: shown below the text when the panel's "Last screen: rule card" switch is On
+    card: { type: "done", badge: "Great job!", text: "Let's practise so that you don't forget.", btn: "Practice Theory",
+            ruleImg: "assets/i-were/rule-wish.webp", ruleN: 1 } },
 ];
 
 /* ===== LEARN icon: inline SVG so its letters can animate ===== */
@@ -765,7 +850,7 @@ let qState = 0;   // which state of the current question is showing (0 / 1 / 2)
 const vidTag = v => `<em class="${v?'ok':''}">${v?'video ✓':'no video'}</em>`;
 function stepTag(s){   // card-type label in front of each step name, as in index.html
   const t = s.card ? s.card.type : (s.screen ? "screen" : "video");
-  const L = { mcq: "MCQ", text: "Generic content", title: "Generic Content Intro", done: "Great job", screen: "Screen", video: "Video" };
+  const L = { mcq: "MCQ", text: "Generic content", title: "Generic Content Intro", done: "Great job", rule: "Rule", screen: "Screen", video: "Video" };
   let name = s.name;
   if (t === "mcq") name = name.replace(/^MCQ\s*[–-]\s*/, "");
   return `<i class="st-tag t-${t}">${L[t] || t}</i>${name}`;
@@ -808,6 +893,135 @@ function setS3Mode(v){
 }
 document.querySelectorAll("#s3Mode button").forEach(b => b.onclick = () => setS3Mode(b.dataset.v));
 setS3Mode(s3Mode);
+// Screen 4 (Rule 1) switch, saved as s4Mode: V3 stacks the Scenario1 / Rule 1 / Example cards over the video as
+// Nova reaches each part (step.cardsV3, `at` = seconds into the video). V1 = the plain video + Understood! bar.
+let s4Mode = localStorage.getItem("s4Mode") || "v1";
+function setS4Mode(v){
+  s4Mode = v; localStorage.setItem("s4Mode", v);
+  document.body.classList.toggle("s4-v3", v === "v3");
+  document.body.classList.toggle("s4-v2", v === "v2");
+  pillIdx = -1; $("#scPill").classList.remove("on");
+  document.querySelectorAll("#s4Mode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  scShown = -1; syncStack();
+}
+document.querySelectorAll("#s4Mode button").forEach(b => b.onclick = () => setS4Mode(b.dataset.v));
+const SC_TOP = 376, SC_STEP = 37;   // Scenario1's top (moved up 20pt): its label tab starts at 360, over the bottom of Nova's hand; each next card 37pt lower, in front
+let scShown = -1, scSel = -1;   // scSel: the tapped (highlighted) card, -1 = none
+function renderStack(){
+  const s = STEPS[cur], box = $("#scStack");
+  box.innerHTML = s && s.cardsV3 ? `<div class="sc-dim" aria-hidden="true"></div>` + s.cardsV3.map((c, i) =>
+    `<button class="sc-card" data-i="${i}" aria-label="${c.label} – tap to bring to front"><span class="sc-label">${c.label}</span><img src="${c.img}" alt="${c.label}" style="width:${c.w}px;height:${c.h}px"></button>`).join("") : "";
+  scShown = -1; scSel = -1; pillIdx = -1; $("#scPill").classList.remove("on"); syncStack();
+}
+// Tap a card to highlight it: it stays in its own spot but is raised above the others with a highlight ring.
+// Tapping it again clears the highlight; a newly reached card clears it too.
+$("#scStack").addEventListener("click", e => {
+  if (e.target.closest(".sc-dim")){ scSel = -1; layoutStack(); return; }   // tap anywhere else: back to the stack
+  const el = e.target.closest(".sc-card.on"); if (!el) return;
+  const i = +el.dataset.i;
+  scSel = scSel === i ? -1 : i; layoutStack();
+});
+function layoutStack(){
+  $("#scStack").classList.toggle("has-sel", scSel >= 0);   // dims everything except the selected card
+  document.querySelectorAll("#scStack .sc-card").forEach((el, i) => {
+    const on = i < scShown;
+    el.classList.toggle("on", on);
+    el.classList.toggle("sel", on && i === scSel);
+    el.style.top = (SC_TOP + i * SC_STEP + (on ? 0 : 40)) + "px";   // not yet shown: waits 40pt below its spot, rises in
+    el.style.zIndex = on && i === scSel ? 10 : i + 1;
+  });
+}
+// ---- Screen 4 V2: one blue pill at a time (Scenario1 at 2 s → Rule 1 at 9 s → Example at 20 s; each replaces the last).
+// Each pill has its own x / y on the 360 × 800 screen (top-left of the pill), set in the panel or by dragging the pill
+// on the phone, saved in localStorage as "s4Pills". "Copy" puts the values on the clipboard to hard-code as defaults.
+const PILL_DEFAULT = [ { x: 11, y: 360 }, { x: 11, y: 360 }, { x: 11, y: 360 } ];
+let pillPos = (() => { try { const v = JSON.parse(localStorage.getItem("s4Pills")); if (Array.isArray(v) && v.length === 3) return v; } catch (e) {} return PILL_DEFAULT.map(p => ({ ...p })); })();
+let pillIdx = -1;
+function savePills(){ localStorage.setItem("s4Pills", JSON.stringify(pillPos)); }
+function placePill(){
+  const el = $("#scPill"); if (pillIdx < 0) return;
+  el.style.left = pillPos[pillIdx].x + "px"; el.style.top = pillPos[pillIdx].y + "px";
+}
+function updatePill(){
+  const s = STEPS[cur], el = $("#scPill");
+  let i = -1;
+  if (s && s.cardsV3 && s4Mode === "v2"){
+    const t = video.getAttribute("src") === s.video ? video.currentTime : 0;
+    s.cardsV3.forEach((c, k) => { if (t >= c.at) i = k; });
+  }
+  if (i === pillIdx) return; pillIdx = i;
+  el.classList.remove("on"); void el.offsetWidth;
+  if (i < 0) return;
+  el.textContent = s.cardsV3[i].label; placePill(); el.classList.add("on");
+  document.querySelectorAll("#pillPos .pp-row").forEach((r, k) => r.classList.toggle("now", k === i));
+}
+function renderPillPanel(){
+  const st = STEPS.find(x => x.cardsV3); if (!st) return;
+  $("#pillPos").innerHTML = `<p class="pp-h">Pill position (pt, top-left) · drag the pill on the phone too</p>` +
+    st.cardsV3.map((c, k) => `<div class="pp-row${k === pillIdx ? " now" : ""}" data-k="${k}"><span>${c.label} <em>${c.at}s</em></span>
+      <label>X <input type="number" data-k="${k}" data-a="x" value="${pillPos[k].x}"></label>
+      <label>Y <input type="number" data-k="${k}" data-a="y" value="${pillPos[k].y}"></label>
+      <button class="pp-go" data-k="${k}" title="Jump to this pill">▶</button></div>`).join("") +
+    `<div class="pp-btns"><button id="ppCopy">Copy values</button><button id="ppReset">Reset</button></div>`;
+}
+$("#pillPos").addEventListener("input", e => {
+  const inp = e.target.closest("input[data-k]"); if (!inp) return;
+  const v = parseFloat(inp.value); if (isNaN(v)) return;
+  pillPos[+inp.dataset.k][inp.dataset.a] = v; savePills(); placePill();
+});
+$("#pillPos").addEventListener("click", e => {
+  const go4 = e.target.closest(".pp-go");
+  if (go4){ const st = STEPS.findIndex(x => x.cardsV3), k = +go4.dataset.k;
+    if (cur !== st) go(st);
+    const jump = () => { video.currentTime = STEPS[st].cardsV3[k].at + .2; updatePill(); };
+    if (video.readyState >= 1 && video.getAttribute("src") === STEPS[st].video) jump(); else video.addEventListener("loadedmetadata", jump, { once: true });
+    setTimeout(jump, 400); return; }
+  if (e.target.id === "ppReset"){ pillPos = PILL_DEFAULT.map(p => ({ ...p })); savePills(); renderPillPanel(); placePill(); }
+  if (e.target.id === "ppCopy"){
+    const txt = JSON.stringify(pillPos.map((p, k) => ({ pill: STEPS.find(x => x.cardsV3).cardsV3[k].label, x: p.x, y: p.y })));
+    navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {});
+    e.target.textContent = "Copied ✓"; setTimeout(() => e.target.textContent = "Copy values", 1200);
+  }
+});
+// drag the pill on the phone (pointer moves are divided by the stage scale so values stay in screen points)
+(() => {
+  const el = $("#scPill"); let start = null;
+  el.addEventListener("pointerdown", e => {
+    if (pillIdx < 0) return;
+    const ph = $(".phone"), k = ph.getBoundingClientRect().width / ph.offsetWidth;
+    start = { x: e.clientX, y: e.clientY, px: pillPos[pillIdx].x, py: pillPos[pillIdx].y, k };
+    el.setPointerCapture(e.pointerId); el.classList.add("drag"); e.preventDefault();
+  });
+  el.addEventListener("pointermove", e => {
+    if (!start) return;
+    pillPos[pillIdx].x = Math.round(start.px + (e.clientX - start.x) / start.k);
+    pillPos[pillIdx].y = Math.round(start.py + (e.clientY - start.y) / start.k);
+    placePill();
+    const r = document.querySelectorAll("#pillPos .pp-row")[pillIdx];
+    if (r){ r.querySelector('[data-a="x"]').value = pillPos[pillIdx].x; r.querySelector('[data-a="y"]').value = pillPos[pillIdx].y; }
+  });
+  const end = () => { if (!start) return; start = null; el.classList.remove("drag"); savePills(); };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+})();
+function syncStack(){   // show the cards whose time has come; Scenario1 at the top, each newer card lands 37pt lower, in front
+  updatePill();
+  const s = STEPS[cur], cards = [...document.querySelectorAll("#scStack .sc-card")];
+  if (!s || !s.cardsV3 || !cards.length) return;
+  const t = video.getAttribute("src") === s.video ? video.currentTime : 0;
+  const n = s4Mode === "v3" ? s.cardsV3.filter(c => t >= c.at).length : 0;
+  if (n === scShown) return; scShown = n;
+  scSel = -1;   // a card arriving (or seeking) clears the highlight, so the new card shows in front
+  layoutStack();
+}
+for (const v of [video, back]) v.addEventListener("timeupdate", e => { if (e.target === video) syncStack(); });
+// Last screen rule card switch, saved as lastRule: On shows the rule card inside the Great job card, below its text
+let lastRule = localStorage.getItem("lastRule") || "off";
+function setLastRule(v){
+  lastRule = v; localStorage.setItem("lastRule", v);
+  document.body.classList.toggle("last-rule", v === "on");
+  document.querySelectorAll("#lastRule button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+document.querySelectorAll("#lastRule button").forEach(b => b.onclick = () => setLastRule(b.dataset.v));
 $("#closeBtn").onclick = () => go(0);
 $("#closeBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(0); } };
 
@@ -840,9 +1054,11 @@ function cardHTML(c){
   }
   if (c.type === "done")   // last screen (Figma QcCRm0MHLKZ5JRN6mEUKvZ 6152:23831)
     return `<div class="gj-badge"><span>${c.badge}</span></div><p class="done-t">${c.text}</p>
+      ${c.ruleImg ? `<div class="qz-rule done-rule"><span class="qz-rule-pill">Rule${c.ruleN ? " " + c.ruleN : ""}</span><div class="rl-paper"><img src="${c.ruleImg}" alt="Rule: I wish [subject] were… (I/you/he/she/it/we/they)"></div></div>` : ""}
       <button class="btn" id="cta">${c.btn}</button>`;
   if (c.type === "mcq"){
-    return `<div class="qz-tag"><span class="qz-ico"><span>${quizIconSvg || '<img src="assets/quiz-doubts.svg" alt="">'}</span></span><span class="qz-lbl">QUIZ</span></div>
+    return `<div class="qz-tag qz-pill"><span class="qzp-ico"><img src="assets/i-were/quiz-q.svg" alt=""></span><span class="qz-lbl">QUIZ</span></div>
+      ${c.ruleImg ? `<div class="qz-rule"><span class="qz-rule-pill">Rule${c.ruleN ? " " + c.ruleN : ""}</span><div class="rl-paper"><img src="${c.ruleImg}" alt="Rule: I wish [subject] were… Ex: I wish it were Sunday"></div></div><div class="qz-div"></div>` : ""}
       <p class="qz-q">${c.q}</p>
       <div class="opts">${c.options.map((o,i)=>
         `<button class="opt${o.t.length > 22 ? " long" : ""}" data-i="${i}" disabled><span>${o.t}</span>${o.correct ? '<img class="qz-tick" src="assets/quiz-tick.svg" alt="">' : ''}</button>`).join("")}
@@ -944,6 +1160,7 @@ function go(i, opt = {}){
   const s = STEPS[cur];
   renderPanel();
   renderBefore();
+  renderStack();
 
   // practice exercise screen is its own layer
   $("#px").classList.toggle("on", s.screen === "practice");
@@ -1173,6 +1390,9 @@ function setRuleClip(v){
   document.body.classList.toggle("rule-clip", v === "on");
 }
 setRuleClip(ruleClip);
+setLastRule(lastRule);
+renderPillPanel();
+setS4Mode(s4Mode);
 go(0);
 </script>
 </body>

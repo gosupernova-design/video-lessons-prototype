@@ -23,8 +23,35 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   grey "CHAPTER" label (Onest SemiBold 14, #8C94AE) above "I wish I were…", no subtitle, Let's start!, 320 × 200, 20pt sides, 18pt above the bottom like the quiz card). Generic content (text cards, e.g. Rule 1 "Understood!") uses the same CTA bar as
   Screen 3 V2 (Figma `6167:24557`): full-width #12151E strip, 129pt, square, green #61D1A2 288 × 50 pill, Onest Bold 16. The start screen's
   START LESSON button is square too. The MCQ sheet keeps its rounded top corners and pill options.
-  The quiz card floats: 19pt from the sides, 18pt above the bottom, 30 radius, 40 / 19 / 34 inner padding. Its options wrap to 2 lines
+  The quiz card floats: 9.5pt / 10pt from the sides, 9pt above the bottom (halved), 30 radius, 40 / 19 / 34 inner padding. Its options wrap to 2 lines
   (66pt pills; card 393pt) since the long answers no longer fit one line at that width.
+  QUIZ pill (Figma `6173:24716`): 89 × 32 #5672FB pill, radius 27.6, centred on the card's top edge; yellow "?"
+  (`assets/i-were/quiz-q.svg`, tilted −9.8°, keeps the drop-and-wiggle entrance) + "QUIZ" Onest SemiBold 18 white.
+  Above the question the MCQ shows a rule recap, same UI as index.html's "Rule pic: Above Q": `assets/i-were/rule-wish-ex.png`
+  ("Rule: I wish [subject] were… / Ex: I wish it were Sunday", 1296 × 444; all three states use it) in the lilac paper frame with a "Rule 1" pill (3 / 8pt padding, 17pt tall),
+  then a 1px 20%-white line, then the question (set per step with `ruleImg` / `ruleN`). Every gap in the quiz card is 20pt
+  (no extra margin around the options, so question → options and options → Next are 20pt too); card is 497pt.
+  Screen 4 (Rule 1) V2 (panel switch "Screen 4 (Rule 1)" → V2): V1 plus one blue pill at a time, same style as the V3
+  label tab (102 × 32 #5672FB, radius 4, Onest SemiBold 18 white): Scenario1 at 2 s, replaced by Rule 1 at 9 s, replaced
+  by Example at 20 s (times from `cardsV3`); pops in on each change. Each pill has its own x / y (top-left, in screen pt;
+  default 11 / 360) set in the panel's "Pill position" rows (shown only with V2; ▶ jumps to that pill) or by dragging
+  the pill on the phone; saved in localStorage as `s4Pills`. "Copy values" copies them as JSON to hard-code into
+  `PILL_DEFAULT`; "Reset" restores the defaults.
+  Screen 4 (Rule 1) V3 (panel switch "Screen 4 (Rule 1)", V1 / V2 / V3, saved as `s4Mode`, default V1): three cards stack
+  over the video as Nova reaches each part – Scenario1 at 2 s, Rule 1 at 9 s, Example at 20 s (`cardsV3`, `at` in
+  seconds, synced to the video's currentTime so seeking/replay works). Figma `6173:24762` / `6173:24772` / `6173:24809`:
+  338 × 158 white, 3pt #5672FB border, radius 10, content image (`assets/i-were/v3-*.png`) centred; 102 × 32 #5672FB
+  label tab (radius 4, Onest SemiBold 18 white) straddling the top-left edge. Scenario1 starts at the bottom of Nova's
+  hand (card top 376, tab from 360) and stays there; Rule 1 (413) and Example (450) land 37pt lower each, in front; each
+  rises in from 40pt below its spot with a fade (.45 s). Example ends at 608, 63pt above the CTA bar.
+  The cards are tappable: a tapped card stays in its own spot but is raised above the others and highlighted (soft
+  blue 4pt ring, 4pt lift; `scSel`). While a card is selected, the rest of the screen is dimmed with 10% black
+  (`.sc-dim`, over the video, other cards, progress bar and CTA bar); tapping anywhere on the dim, or the card again,
+  clears it. A newly reached card (or seeking) clears it too.
+  The last screen is always the Great job card; its CTA reads "Practice Theory". Panel switch "Last screen: rule card"
+  (Off / On, saved as `lastRule`, default Off): On shows the rule card (same UI as the MCQ rule recap – rule picture in
+  the lilac paper frame with the "Rule 1" pill, 288 wide) between the text and the CTA, 24pt each side; the card grows
+  from 182 to 315pt. Set per step with `ruleImg` / `ruleN` on the done card.
   Videos fill 100% of the screen width (object-fit contain; nothing cropped): the 9:16 video is 360 × 640 and on every
   screen its bottom sits on the line where the Screen 3 V2 Continue bar starts (671pt), so it runs 31–671pt; the lilac
   background fills the rest.
@@ -34,7 +61,7 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   (`assets/i-were-still.png`) is no longer used as a background or video poster.
   Last screen (Outro) uses a `done` card (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `6152:23831`): floating #12151E card
   321 × 182 (30 radius, same spot as the quiz card), "Let's practise so that you don't forget." (Onest 16, centred,
-  224 wide), Continue CTA #3CDB9E Onest Bold; a yellow "Great job!" badge (#FFCC56, Barlow Condensed Bold 25.8,
+  224 wide), "Practice Theory" CTA #3CDB9E Onest Bold; a yellow "Great job!" badge (#FFCC56, Barlow Condensed Bold 25.8,
   tilted −1.04°) on the top edge. Each time the card appears the badge pops in (scale .3 → 1.15 → 1 with a wobble,
   0.75 s after 0.15 s, `gjPop`) and a white shine sweeps across it once (`gjShine`, at 0.9 s).
   Progress bar: track #CC9DF8, fill #5672FB (also the right-answer flash and checkpoint circles).
@@ -46,6 +73,24 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   Bold 16 #12151E. Locked until the video ends: the usual disabled look (#333952, grey text).
   On wide screens the phone has an iPhone outline (`.device`: 14pt black bezel, 48pt screen corners, side buttons, white
   home indicator; no Dynamic Island since the close button and progress bar use that strip). `fit()` leaves 36pt for it.
+- `I-were-v3.html` – the expanded 13-step "I wish I were…" lesson (three rules, two questions each; all videos on the CDN).
+  Same UI as `I-were.html` (notes above apply); changes to one page are not copied to the other. Differences:
+  - Not the same as "Screen 4 V3", which is the stacked-cards switch inside both pages.
+  - Ends on the same Outro / Great job card and video as I-were.html; the "Last screen: rule card" switch shows Rule 1 only.
+  - Rule recap on all six questions: `RULE_1` is the picture `rule-wish-ex.png`; `RULE_2` / `RULE_3` are text (`ruleText`,
+    `.qz-rule-txt`; `[ ]` = blue, `**bold**`) worded from the end of their rule videos. Swap for `ruleImg` when pictures exist.
+  - Screen 4 (Rule 1) times are 2 / 10 / 21 s, matching this video, which has its own card burnt in. The Example card
+    uses the combined rule + example picture `assets/i-were/v3-rule-ex.png` (V3 stack, and in V2 a 308 × 152 white card,
+    `#scUnder`, that follows the pill). V2 pills default to 40 / 375 (over the burnt-in pill), saved as `s4PillsV3`.
+  - Screen 3 V2 button reads "Let's Start" ("Continue" on I-were.html).
+  - QUIZ pill is hidden by default; panel switch "Quiz pill" Off / On (`setQuizPill`, saved as `quizPill`). Card top padding
+    is 34 without it, 44 with it. When on it is grey #333952 (Surface-v2); I-were.html always shows it, in blue #5672FB.
+  - Rule pill is the blue pill from Figma `lhC3GhfNXX7qC0gHKbHMYM` node `2036:963` without its bulb icon, scaled to 1/3
+    (27 tall, width hugs the label, #5672FB, Onest SemiBold 14.67 white); the rule box has an even 2pt #5672FB outline.
+  - Question text is 26pt / 31 (24 on the other pages).
+  - Answer option text is Onest Regular (400) and keeps 24pt side padding in every state; the right-answer tick is 45pt
+    (top −14, right −18).
+    I-were.html still has SemiBold, a 12pt left padding on the right answer and a 36pt tick.
 - `prepositions.html` – the original "Preposition of time" prototype with the full control panel (Progress, Before,
   Card, Content, Clip, Delight). Most notes below describe this file; index.html is a copy with demo overrides.
 - Each page is HTML + CSS + JS in one file. No build step.

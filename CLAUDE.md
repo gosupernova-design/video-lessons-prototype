@@ -83,6 +83,11 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
     uses the combined rule + example picture `assets/i-were/v3-rule-ex.png` (V3 stack, and in V2 a 308 × 152 white card,
     `#scUnder`, that follows the pill). V2 pills default to 40 / 375 (over the burnt-in pill), saved as `s4PillsV3`.
   - Screen 3 V2 button reads "Let's Start" ("Continue" on I-were.html).
+  - MCQ hint = the rule recap. Panel switch "MCQ hint" (`setHintMode`, saved as `hintMode`, default V2):
+    V1 rule card + 1px line above the question, always shown; V2 the same, but only once the question video ends;
+    V3 a quiet "Show Hint" pill (28 tall, #5672FB at 16%, #A3B3FF Onest SemiBold 13) just above the options when the video
+    ends, and tapping it opens the rule card in its place (between question and options, no line). The card grows upward
+    (`growCard`); options and Next do not move. V2 / V3 show nothing if the question is answered first; once shown they stay.
   - QUIZ pill is hidden by default; panel switch "Quiz pill" Off / On (`setQuizPill`, saved as `quizPill`). Card top padding
     is 34 without it, 44 with it. When on it is grey #333952 (Surface-v2); I-were.html always shows it, in blue #5672FB.
   - Rule pill is the blue pill from Figma `lhC3GhfNXX7qC0gHKbHMYM` node `2036:963` without its bulb icon, scaled to 1/3

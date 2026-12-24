@@ -533,7 +533,6 @@
   .qz-rule-txt i{font-style:normal;color:#8e8b8b}
   .qz-rule-txt b{font-weight:700}
   .qz-rule-txt em{font-style:normal;font-weight:700;color:#5b8cff}
-  .qz-div{align-self:stretch;height:1px;flex:none;background:rgba(255,255,255,.2);margin:0}
   /* Rule pill (Figma lhC3GhfNXX7qC0gHKbHMYM 2036:963 "Scenario pill with bulb", drawn on a 1080 canvas, so everything
      here is 1/3 of it): #5672FB, 26.76 tall, 12 side padding, Onest SemiBold 14.67 white; its bulb icon is left out.
      Centred on the picture's top edge. */
@@ -544,6 +543,26 @@
   body:not(.quiz-pill) .card.quiz-card .qz-tag{display:none}
   body:not(.quiz-pill) .card.quiz-card:has(.qz-rule){padding-top:34px}
   .quiz-card:has(.qz-rule) .qz-q{margin-top:0}
+  /* V1 / V2: rule card, then a 1px line, above the question. V3: the rule opens where the pill was, between the question
+     and the options (no line; 14pt extra above it so its own pill clears the question) */
+  .qz-div{align-self:stretch;height:1px;flex:none;background:rgba(255,255,255,.2);margin:0}
+  body:not(.hint-tap) .card.quiz-card .qz-rule{order:-2}
+  body:not(.hint-tap) .card.quiz-card .qz-div{order:-1}
+  .hint-tap .card.quiz-card .qz-rule{margin-top:14px}
+  .hint-tap .card.quiz-card .qz-div{display:none}
+  /* panel "MCQ hint" V2 / V3: the rule card is hidden until openHint() adds .hint-on; the card then grows upward
+     (V3: the question rides up with its top edge); the options and Next do not move */
+  :is(.hint-after,.hint-tap) .card.quiz-card:not(.hint-on){min-height:0}
+  :is(.hint-after,.hint-tap) .card.quiz-card:not(.hint-on) :is(.qz-rule,.qz-div){display:none}
+  /* V3: quiet blue-tinted "Show Hint" pill just above the options, from the end of the question video (.pill-on) until it is tapped */
+  .qz-hint{display:none;position:relative;flex:none;align-self:flex-start;height:28px;padding:0 12px;border:0;border-radius:14px;background:rgba(86,114,251,.16);
+    font:600 13px/28px 'Onest',sans-serif;color:#a3b3ff;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .qz-hint::after{content:"";position:absolute;inset:-8px -4px}   /* 44pt tall tap area */
+  .qz-hint:active{background:rgba(86,114,251,.3)}
+  .hint-tap .card.quiz-card.pill-on:not(.hint-on) .qz-hint{display:block}
+  .hint-note{font-size:10px;color:#888;margin:0 0 4px}
+  .card.quiz-card.hint-anim{justify-content:flex-end}   /* while growing, content stays anchored to the bottom */
+  .card.quiz-card.hint-anim > *{flex-shrink:0}   /* … and nothing (e.g. Next) is squeezed */
   /* Long options no longer fit one line on the 283pt-wide floating card, so they wrap to 2 lines and the pill
      grows (48 → 64, as in index.html's 2-line edge case) instead of running past its edge. */
   .card.quiz-card .opt{height:auto;min-height:48px;padding-top:10px;padding-bottom:10px}
@@ -740,6 +759,9 @@
     <div class="ctrl"><b>Screen 4 (Rule 1)</b>
     <div class="seg" id="s4Mode"><button data-v="v1">V1</button><button data-v="v2">V2</button><button data-v="v3">V3</button></div></div>
     <div class="pill-pos" id="pillPos"></div>
+    <div class="ctrl"><b>MCQ hint</b>
+    <div class="seg" id="hintMode"><button data-v="always" title="Rule card always shown">V1</button><button data-v="after" title="Rule card appears when the video ends">V2</button><button data-v="tap" title="Show Hint pill appears when the video ends; tap it to open the rule card">V3</button></div></div>
+    <p class="hint-note" id="hintNote"></p>
     <div class="ctrl"><b>Quiz pill</b>
     <div class="seg" id="quizPill"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
     <div class="ctrl"><b>Last screen: rule card</b>
@@ -1119,6 +1141,51 @@ function syncStack(){   // show the cards whose time has come; Scenario1 at the 
   layoutStack();
 }
 for (const v of [video, back]) v.addEventListener("timeupdate", e => { if (e.target === video) syncStack(); });
+// MCQ hint switch, saved as hintMode:
+//   V1 "always": the rule card is above the question from the start.
+//   V2 "after" (default): it shows up above the question as soon as the question video ends.
+//   V3 "tap": a "Show Hint" pill shows up when the video ends; tapping it opens the rule card in its place.
+// V2 / V3 show nothing if the question was answered before the video ended.
+const HINT_NOTES = { always: "Rule above the question, always shown", after: "Rule above the question, when the video ends", tap: "Show Hint pill appears when the video ends" };
+let hintMode = localStorage.getItem("hintMode"); if (!HINT_NOTES[hintMode]) hintMode = "after";
+let growAnim = null;
+function growCard(cls, sel){   // adds cls to the card and animates it to its new height while `sel` fades in
+  const el = card.querySelector(sel), q = card.querySelector(".qz-q");
+  if (!el || card.classList.contains(cls)) return;
+  const h0 = card.offsetHeight;
+  if (growAnim) growAnim.cancel();
+  card.classList.add(cls);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  card.classList.add("hint-anim");
+  const h1 = card.offsetHeight, grow = { duration: 400, easing: "cubic-bezier(.2,.8,.2,1)" };
+  const a = growAnim = card.animate([{ height: h0 + "px" }, { height: h1 + "px" }], grow);
+  a.onfinish = () => { if (growAnim === a){ growAnim = null; card.classList.remove("hint-anim"); } };
+  if (hintMode === "tap") q.animate([{ transform: `translateY(${h1 - h0}px)` }, { transform: "none" }], grow);   // moves with the card's top edge
+  const line = cls === "hint-on" && hintMode !== "tap" && card.querySelector(".qz-div");
+  for (const x of [el, line]) if (x) x.animate([{ opacity: 0, transform: "translateY(12px) scale(.96)" }, { opacity: 1, transform: "none" }],
+    { duration: 350, delay: 150, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" });
+}
+function resetHint(){   // new question or mode: hide the hint and stop any running growth
+  if (growAnim){ growAnim.cancel(); growAnim = null; }
+  card.classList.remove("hint-on", "pill-on", "hint-anim");
+}
+const openHint = () => growCard("hint-on", ".qz-rule");
+function showHint(){   // the question video has ended
+  if (answered) return;
+  if (hintMode === "after") openHint();
+  if (hintMode === "tap") growCard("pill-on", ".qz-hint");
+}
+card.addEventListener("click", e => { if (e.target.closest(".qz-hint")) openHint(); });
+function setHintMode(v){
+  hintMode = v; localStorage.setItem("hintMode", v);
+  resetHint();
+  document.body.classList.toggle("hint-after", v === "after");
+  document.body.classList.toggle("hint-tap", v === "tap");
+  document.querySelectorAll("#hintMode button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#hintNote").textContent = HINT_NOTES[v];
+  if (ended) showHint();
+}
+document.querySelectorAll("#hintMode button").forEach(b => b.onclick = () => setHintMode(b.dataset.v));
 // Quiz pill switch, saved as quizPill: On shows the grey QUIZ pill on the top edge of every question card
 let quizPill = localStorage.getItem("quizPill") || "off";
 function setQuizPill(v){
@@ -1172,10 +1239,11 @@ function cardHTML(c){
       <button class="btn" id="cta">${c.btn}</button>`;
   if (c.type === "mcq"){
     return `<div class="qz-tag qz-pill"><span class="qzp-ico"><img src="assets/i-were/quiz-q.svg" alt=""></span><span class="qz-lbl">QUIZ</span></div>
+      <p class="qz-q">${c.q}</p>
+      ${c.ruleImg || c.ruleText ? `<button class="qz-hint" type="button">Show Hint</button>` : ""}
       ${c.ruleImg || c.ruleText ? `<div class="qz-rule"><span class="qz-rule-pill">Rule${c.ruleN ? " " + c.ruleN : ""}</span><div class="rl-paper">${c.ruleImg
         ? `<img src="${c.ruleImg}" alt="Rule: I wish [subject] were… Ex: I wish it were Sunday">`
         : `<div class="qz-rule-txt"><p><i>Rule:</i> ${ruleMark(c.ruleText.rule)}</p><p><i>Ex:</i> ${ruleMark(c.ruleText.ex)}</p></div>`}</div></div><div class="qz-div"></div>` : ""}
-      <p class="qz-q">${c.q}</p>
       <div class="opts">${c.options.map((o,i)=>
         `<button class="opt${o.t.length > 22 ? " long" : ""}" data-i="${i}" disabled><span>${o.t}</span>${o.correct ? '<img class="qz-tick" src="assets/quiz-tick.svg" alt="">' : ''}</button>`).join("")}
       </div><button class="btn" id="cta">${c.btn}</button>`;
@@ -1205,7 +1273,7 @@ function onSpeechEnd(){
   const s = STEPS[cur];
   if (!s.card){ go(cur + 1); return; }                 // no-card step auto-advances
   if (s.card.type === "mcq"){
-    if (!answered) card.querySelectorAll(".opt").forEach(o => o.disabled = false);
+    if (!answered){ card.querySelectorAll(".opt").forEach(o => o.disabled = false); showHint(); }
     else { revealCta(); shimmerCta(); }   // feedback video finished
   } else { setCta(true); shimmerCta(); }
   if (s.replayAfterEnd) replayBtn.classList.remove("hidden");
@@ -1270,6 +1338,7 @@ for (const v of [video, back]) v.addEventListener("ended", e => {
 function go(i, opt = {}){
   if (i >= STEPS.length) i = 0;
   cur = i; answered = false; ended = false; qState = 0;
+  resetHint();
   $("#fill").classList.remove("right");
   clearTimeout(timer); clearTimeout(ctaTimer); ctaEarly = null; video.pause(); video.loop = false;
   setProgress();
@@ -1506,6 +1575,7 @@ function setRuleClip(v){
   document.body.classList.toggle("rule-clip", v === "on");
 }
 setRuleClip(ruleClip);
+setHintMode(hintMode);
 setQuizPill(quizPill);
 setLastRule(lastRule);
 renderPillPanel();

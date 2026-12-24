@@ -664,10 +664,14 @@ const V_5_MCQ2_Q     = V_BASE + "01a2a29c-88c0-746c-a5cd-ca92f09995aa-699f7497a6
 const V_6_MCQ2_X     = V_BASE + "01a2a29c-60a1-71bc-9ce4-7eb414649e03-a2a6adc7caff9a9e83947b70910f516d.mp4";  // V6 — MCQ 2 wrong
 const V_7_RULE_IMAG  = V_BASE + "01a2a35e-fa71-777c-b04d-1a9c36e89c2c-f8775bc36c2399808ee74d730f1949ff.mp4";  // V7 — Rule 2: Imagination
 const V_8_MCQ3_Q     = V_BASE + "01a2a29c-7ced-74ed-9115-ab76cdb78e2d-4988e551a4525cd9b3c76056bb368d79.mp4";  // V8 — MCQ 3 question
+const V_8_MCQ3_X     = V_BASE + "01a2a722-2637-725b-a58c-ec54fb12a312-168f5f4007ec1f3cca7fc177061a0182.mp4";  // V8 — MCQ 3 wrong
 const V_9_MCQ4_Q     = V_BASE + "01a2a29c-7783-7599-9dbf-d55ddcb5be13-5a9090cae98603cf1105301144c65703.mp4";  // V9 — MCQ 4 question
+const V_9_MCQ4_X     = V_BASE + "01a2a722-4e83-756e-9223-3d4d41e0ec74-9f6b85ffcb65fda4f3fc0d3f1786abc2.mp4";  // V9 — MCQ 4 wrong
 const V_10_RULE_SUGG = V_BASE + "01a2a354-732c-733f-b9da-4aa2380466bd-bdb673703354b2aecdf66a1105c15278.mp4";  // V10 — Rule 3: Suggestions
-const V_11_MCQ5_Q    = V_BASE + "01a2a29c-7955-732f-b3c9-c8a35356c62b-b70b2d2956436c30cdb1ada75c0092d7.mp4";  // V11 — MCQ 5 question
+const V_11_MCQ5_Q    = V_BASE + "01a2a722-2cd3-707f-810a-7d664d5a32b1-45084f519ffa81fc63abb9fa6e62bc49.mp4";  // V11 — MCQ 5 question (updated Dec 24)
+const V_11_MCQ5_X    = V_BASE + "01a2a722-28dd-77f1-8f43-e1e6d2f0dbb7-f3edbf394da7b0598d47125d5014e7b6.mp4";  // V11 — MCQ 5 wrong
 const V_12_MCQ6_Q    = V_BASE + "01a2a29c-7ff8-725b-8d76-8f90f686e0ec-840f5888a428a1a247518878e8f69b92.mp4";  // V12 — MCQ 6 question
+const V_12_MCQ6_X    = V_BASE + "01a2a722-173e-70ce-b946-495b8a04e744-9423e5add205fb2729b005ce9857507c.mp4";  // V12 — MCQ 6 wrong
 
 // Reused from the original /I-were page (only one correct take exists)
 const V_MCQ_OK  = V_BASE + "01a29c68-58fd-757b-b475-8ceaf7cf4f0b-330866c8d6015268fb9a3e2d2b27e2a3.mp4";
@@ -711,7 +715,7 @@ const STEPS = [
 
   // 6. MCQ 3 — If she were / If she was (the teacher)
   { name: "MCQ 3 – If she were / If she was", video: V_8_MCQ3_Q, unlockAfterMs: 2000,
-    idleVideo: V_WAITING, correctVideo: V_MCQ_OK,
+    idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_8_MCQ3_X,
     card: { type: "mcq", q: "Which sentence is correct?",
             options: [
               { t: "If she were the teacher, she would give less homework.", correct: true },
@@ -720,7 +724,7 @@ const STEPS = [
 
   // 7. MCQ 4 — If he was / If he were (rich)
   { name: "MCQ 4 – If he was / If he were", video: V_9_MCQ4_Q, unlockAfterMs: 2000,
-    idleVideo: V_WAITING, correctVideo: V_MCQ_OK,
+    idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_9_MCQ4_X,
     card: { type: "mcq", q: "Which sentence is correct?",
             options: [
               { t: "If he was rich, he would buy a big house." },
@@ -733,7 +737,7 @@ const STEPS = [
 
   // 9. MCQ 5 — he read / he reads (more books)
   { name: "MCQ 5 – he read / he reads", video: V_11_MCQ5_Q, unlockAfterMs: 2000,
-    idleVideo: V_WAITING, correctVideo: V_MCQ_OK,
+    idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_11_MCQ5_X,
     card: { type: "mcq", q: "Which sentence is correct?",
             options: [
               { t: "The teacher suggested that he read more books.", correct: true },
@@ -742,7 +746,7 @@ const STEPS = [
 
   // 10. MCQ 6 — she drinks / she drink (more water)
   { name: "MCQ 6 – she drinks / she drink", video: V_12_MCQ6_Q, unlockAfterMs: 2000,
-    idleVideo: V_WAITING, correctVideo: V_MCQ_OK,
+    idleVideo: V_WAITING, correctVideo: V_MCQ_OK, wrongVideo: V_12_MCQ6_X,
     card: { type: "mcq", q: "Which sentence is correct?",
             options: [
               { t: "The doctor insisted that she drinks more water." },

@@ -8,9 +8,20 @@ Figma: file `G4v8PK7CVSaM2HdydtKviN`, section node `5164:240` (lesson screens);
 file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197` (LEARN transition).
 
 ## Files
-- `index.html` – the default page: the Tamil "Opinions & Feelings" demo, phone-only on phones, with a step-by-step
+- `index.html` – the default page of the repo: only redirects to `I-were-v3.html` (keeps ?query and #hash). Edit I-were-v3.html, not this.
+- `I-were-v3.html` as default page: built-in settings are Screen 3 V2, Screen 4 V1, MCQ hint V2, Quiz pill Off, Last screen rule card Off.
+  Screen 3 is saved as `s3ModeV3` (not `s3Mode`), so people who opened the page before get V2 too.
+  Panel "View" → User flow / Documentation (`setView`; `#docs` in the address opens it directly, wide screens only). Documentation = the UI cards of this
+  lesson in a grid (`DOCS`, `renderDocs`): progress bar, CTA bar, MCQ, MCQ + rule picture, MCQ + rule text, right answer, wrong answer,
+  Great job. Cards use the real `cardHTML` + CSS, and sizes / fonts / colours are read from the drawn card, so they follow design changes
+  and the panel switches. Keep the text minimal: 3–5 short rows per card. Opening it pauses the lesson; User flow restarts the current step.
+  Panel "Wireframe" Off / On (saved as `wfModeV3`, default Off; ported from tamil.html): in User flow an annotated wireframe of the current screen sits left
+  of the phone (`renderWF`: zones with pt and % on the ruler, dashed red line = 34pt safe area, live card copy that follows the rule opening and answers);
+  in Documentation it switches every card to its wireframe (same switch as Design / Wireframe next to the title, `docWire`). Red bands = paddings and gaps,
+  measured from the drawn cards to the nearest 0.5pt (`annotateWire`, `annotateEdges`). Screen 4 V2 / V3 overlay cards are not drawn in the wireframe.
+- `tamil.html` – the Tamil "Opinions & Feelings" demo (was index.html until Dec 28 2026; notes below that say "index.html" mean this file), phone-only on phones, with a step-by-step
   panel beside the phone on wide screens (click a step to jump; questions open to x.0 / x.1 / x.2). Built-in defaults:
-  Quiz progress circles, Image rule cards, 👍 Delight. `demo.html` just redirects here so old links keep working.
+  Quiz progress circles, Image rule cards, 👍 Delight. `demo.html` redirects here so old links keep working.
 - `v2.html` – V2 of the lesson, in Hindi (copy of index.html: same 14 screens, cards and panel; Hindi card text from the
   Hindi POC script; screen 7 options are "I feel nervous." / "I think the book is boring."; screen 14 is a Wrap-up card,
   "Next lesson"). New Hindi videos go in the `HI` block near the top of the script: one slot per video, named after the
@@ -64,10 +75,10 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   224 wide), "Practice Theory" CTA #3CDB9E Onest Bold; a yellow "Great job!" badge (#FFCC56, Barlow Condensed Bold 25.8,
   tilted −1.04°) on the top edge. Each time the card appears the badge pops in (scale .3 → 1.15 → 1 with a wobble,
   0.75 s after 0.15 s, `gjPop`) and a white shine sweeps across it once (`gjShine`, at 0.9 s).
-  Progress bar: track #CC9DF8, fill #5672FB (also the right-answer flash and checkpoint circles).
+  Progress bar: track #CC9DF8, fill #5672FB (also the right-answer flash and checkpoint circles). In I-were-v3 both right-answer sparkles are #5672FB too (were white and green).
   Quiz counter (as in index.html, `pbStyle = "questions"`): the bar is 200 wide with a numbered Ø 20 circle per quiz
   (here one, "1", at 75%); it fills blue and pops when the question is answered right, or once you move past it.
-  Screen 3 V2 (panel switch "Screen 3 (Intro)", V1 / V2, saved in localStorage as `s3Mode`, default V1):
+  Screen 3 V2 (panel switch "Screen 3 (Intro)", V1 / V2, saved in localStorage as `s3Mode`, default V1; I-were-v3: `s3ModeV3`, default V2):
   no icon or text, just a CTA bar (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `6167:24557`): full-width #12151E strip, 129pt tall
   on the bottom edge, square, with a 288 × 50 #61D1A2 pill (radius 64) 27pt from its top, "Continue" (`btnV2`) in Onest
   Bold 16 #12151E. Locked until the video ends: the usual disabled look (#333952, grey text).
@@ -264,7 +275,7 @@ Q (day or date) → Rule 3 → Q3 (month or year) → Rule 4 → Q4 → Let's pr
   ~1.1s, Web Animations); the bar's cheer and sparkles play when it lands instead of right away.
   How many fly grows through the lesson (`thumbCount`): question 1 → 1, then doubling (2, 4) capped at 4 (`THUMB_MID_MAX`),
   and the last question → 10 (`THUMB_FINALE`); e.g. 5 questions = 1, 2, 4, 4, 10. A stream is 120ms apart on slightly different arcs;
-  the bar cheers on the first and last landing.
+  the bar cheers on the first and last landing. I-were-v3 uses the same logic (6 questions = 1, 2, 4, 4, 4, 10).
 - Progress bar has three styles, picked in the side panel's "Progress" control (Classic / Rules / Quiz, saved in
   localStorage as `pbStyle` = classic / checkpoints / questions). Rules: the bar is 200px wide and each numbered rule (Rule 1–4) is a numbered circle on it,
   placed where the fill ends on that rule's screen; it turns #42BA8C and pops when the fill reaches it (`buildCheckpoints`,

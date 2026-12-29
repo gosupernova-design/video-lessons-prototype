@@ -9,16 +9,17 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
 
 ## Files
 - `index.html` – the default page of the repo: only redirects to `I-were-v3.html` (keeps ?query and #hash). Edit I-were-v3.html, not this.
-- `I-were-v3.html` as default page: built-in settings are Screen 3 V2, Screen 4 V1, MCQ hint V2, Quiz pill Off, Last screen rule card Off.
-  Screen 3 is saved as `s3ModeV3` (not `s3Mode`), so people who opened the page before get V2 too.
+- `I-were-v3.html` as default page: the only design switch left is MCQ hint (V2 by default). Removed Dec 29 2026 (still in `I-were.html`):
+  Screen 3 V1 (intro title card), Screen 4 V2 / V3 (pill and stacked cards), the Quiz pill and the last-screen rule card. Intro is now only the
+  CTA bar (`text-card` class), same as the rule screens.
   Panel "View" → User flow / Documentation (`setView`; `#docs` in the address opens it directly, wide screens only). Documentation = the UI cards of this
-  lesson in a grid (`DOCS`, `renderDocs`): progress bar, CTA bar, MCQ, MCQ + rule picture, MCQ + rule text, right answer, wrong answer,
+  lesson in a grid (`DOCS`, `renderDocs`): progress bar, CTA bar, MCQ, MCQ + rule picture, MCQ + rule loading, MCQ + rule text, right answer, wrong answer,
   Great job. Cards use the real `cardHTML` + CSS, and sizes / fonts / colours are read from the drawn card, so they follow design changes
   and the panel switches. Keep the text minimal: 3–5 short rows per card. Opening it pauses the lesson; User flow restarts the current step.
   Panel "Wireframe" Off / On (saved as `wfModeV3`, default Off; ported from tamil.html): in User flow an annotated wireframe of the current screen sits left
   of the phone (`renderWF`: zones with pt and % on the ruler, dashed red line = 34pt safe area, live card copy that follows the rule opening and answers);
   in Documentation it switches every card to its wireframe (same switch as Design / Wireframe next to the title, `docWire`). Red bands = paddings and gaps,
-  measured from the drawn cards to the nearest 0.5pt (`annotateWire`, `annotateEdges`). Screen 4 V2 / V3 overlay cards are not drawn in the wireframe.
+  measured from the drawn cards to the nearest 0.5pt (`annotateWire`, `annotateEdges`). The status bar safe area (44pt) is the red zone on top.
 - `tamil.html` – the Tamil "Opinions & Feelings" demo (was index.html until Dec 28 2026; notes below that say "index.html" mean this file), phone-only on phones, with a step-by-step
   panel beside the phone on wide screens (click a step to jump; questions open to x.0 / x.1 / x.2). Built-in defaults:
   Quiz progress circles, Image rule cards, 👍 Delight. `demo.html` redirects here so old links keep working.
@@ -78,7 +79,7 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   Progress bar: track #CC9DF8, fill #5672FB (also the right-answer flash and checkpoint circles). In I-were-v3 both right-answer sparkles are #5672FB too (were white and green).
   Quiz counter (as in index.html, `pbStyle = "questions"`): the bar is 200 wide with a numbered Ø 20 circle per quiz
   (here one, "1", at 75%); it fills blue and pops when the question is answered right, or once you move past it.
-  Screen 3 V2 (panel switch "Screen 3 (Intro)", V1 / V2, saved in localStorage as `s3Mode`, default V1; I-were-v3: `s3ModeV3`, default V2):
+  Screen 3 V2 (panel switch "Screen 3 (Intro)", V1 / V2, saved in localStorage as `s3Mode`, default V1; I-were-v3 always uses V2):
   no icon or text, just a CTA bar (Figma `QcCRm0MHLKZ5JRN6mEUKvZ` node `6167:24557`): full-width #12151E strip, 129pt tall
   on the bottom edge, square, with a 288 × 50 #61D1A2 pill (radius 64) 27pt from its top, "Continue" (`btnV2`) in Onest
   Bold 16 #12151E. Locked until the video ends: the usual disabled look (#333952, grey text).
@@ -86,21 +87,21 @@ file `1byavCvSNCNbLo3riKzIzY`, nodes `3112:8722` (start lesson) and `3091:25197`
   home indicator; no Dynamic Island since the close button and progress bar use that strip). `fit()` leaves 36pt for it.
 - `I-were-v3.html` – the expanded 13-step "I wish I were…" lesson (three rules, two questions each; all videos on the CDN).
   Same UI as `I-were.html` (notes above apply); changes to one page are not copied to the other. Differences:
-  - Not the same as "Screen 4 V3", which is the stacked-cards switch inside both pages.
-  - Ends on the same Outro / Great job card and video as I-were.html; the "Last screen: rule card" switch shows Rule 1 only.
+  - Status bar safe area: the top 44pt (`SAFE_TOP`) stay empty (no status bar is drawn); close is at 52, progress bar at 60, replay at 98.
+    The close cross is dark #12151E (`assets/close-dark.svg`; the other pages keep the grey `close.svg`).
+  - Next is active as soon as a question is answered, right or wrong (no waiting for the feedback video). Tapping it early also clears flying 👍.
+  - Rule picture: until it has loaded the box keeps its size and shows a blue spinner (`.rl-paper.loading`); if it fails to load, the rule,
+    its line and the Show Hint pill are left out (`dropRule`). Text rules (2 and 3) have no line between rule and question.
+  - Ends on the same Outro / Great job card and video as I-were.html.
   - Rule recap on all six questions: `RULE_1` is the picture `rule-wish-ex.png`; `RULE_2` / `RULE_3` are text (`ruleText`,
     `.qz-rule-txt`; `[ ]` = blue, `**bold**`) worded from the end of their rule videos. Swap for `ruleImg` when pictures exist.
-  - Screen 4 (Rule 1) times are 2 / 10 / 21 s, matching this video, which has its own card burnt in. The Example card
-    uses the combined rule + example picture `assets/i-were/v3-rule-ex.png` (V3 stack, and in V2 a 308 × 152 white card,
-    `#scUnder`, that follows the pill). V2 pills default to 40 / 375 (over the burnt-in pill), saved as `s4PillsV3`.
-  - Screen 3 V2 button reads "Let's Start" ("Continue" on I-were.html).
+  - Intro button reads "Let's Start" ("Continue" on I-were.html).
   - MCQ hint = the rule recap. Panel switch "MCQ hint" (`setHintMode`, saved as `hintMode`, default V2):
-    V1 rule card + 1px line above the question, always shown; V2 the same, but only once the question video ends;
+    V1 rule card (+ 1px line for a picture rule) above the question, always shown; V2 the same, but only once the question video ends;
     V3 a quiet "Show Hint" pill (28 tall, #5672FB at 16%, #A3B3FF Onest SemiBold 13) just above the options when the video
     ends, and tapping it opens the rule card in its place (between question and options, no line). The card grows upward
     (`growCard`); options and Next do not move. V2 / V3 show nothing if the question is answered first; once shown they stay.
-  - QUIZ pill is hidden by default; panel switch "Quiz pill" Off / On (`setQuizPill`, saved as `quizPill`). Card top padding
-    is 34 without it, 44 with it. When on it is grey #333952 (Surface-v2); I-were.html always shows it, in blue #5672FB.
+  - No QUIZ pill (I-were.html shows it, in blue); card top padding is 34.
   - Rule pill is the blue pill from Figma `lhC3GhfNXX7qC0gHKbHMYM` node `2036:963` without its bulb icon, scaled to 1/3
     (27 tall, width hugs the label, #5672FB, Onest SemiBold 14.67 white); the rule box has an even 2pt #5672FB outline.
   - Question text is 26pt / 31 (24 on the other pages).
